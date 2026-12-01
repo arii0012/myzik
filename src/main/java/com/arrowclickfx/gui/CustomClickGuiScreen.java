@@ -9,6 +9,9 @@ import com.arrowclickfx.swarm.RemoteWorkerController;
 import com.arrowclickfx.swarm.SwarmAggressionLevel;
 import com.arrowclickfx.swarm.SwarmBehaviorType;
 import com.arrowclickfx.swarm.SwarmDifficultyMode;
+import com.arrowclickfx.combat.HostileMobScanner;
+import com.arrowclickfx.combat.CombatStyleTracker;
+import com.arrowclickfx.combat.SmartKillEngine;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -16,14 +19,14 @@ import net.minecraft.text.Text;
 
 public class CustomClickGuiScreen extends Screen {
 
-    private enum Tab { VISUALS, AUTOMATION, SWARM, PERFORMANCE, THEME }
+    private enum Tab { VISUALS, AUTOMATION, SWARM, COMBAT, PERFORMANCE, THEME }
     private Tab currentTab = Tab.VISUALS;
 
     private float openAnim = 0f;
     private long openTime;
     private int panelX = -1, panelY = -1;
-    private final int panelW = 340;
-    private final int panelH = 300;
+    private final int panelW = 360;
+    private final int panelH = 310;
 
     public CustomClickGuiScreen() {
         super(Text.literal("ArrowClickFX"));
@@ -72,21 +75,23 @@ public class CustomClickGuiScreen extends Screen {
         ctx.fill(x, y, x + panelW, y + 3, accent);
 
         ctx.drawText(textRenderer, "§lArrowClickFX", x + 12, y + 10, 0xFFFFFFFF, true);
-        ctx.drawText(textRenderer, "v1.4 Swarm AI", x + 12, y + 22, 0xFF888888, false);
+        ctx.drawText(textRenderer, "v1.5 Combat", x + 12, y + 22, 0xFF888888, false);
 
         // Tabs
         int tabY = y + 38;
-        drawTab(ctx, x + 10, tabY, "Visuals", currentTab == Tab.VISUALS);
-        drawTab(ctx, x + 70, tabY, "Auto", currentTab == Tab.AUTOMATION);
-        drawTab(ctx, x + 118, tabY, "Swarm AI", currentTab == Tab.SWARM);
-        drawTab(ctx, x + 185, tabY, "Perf", currentTab == Tab.PERFORMANCE);
-        drawTab(ctx, x + 230, tabY, "Theme", currentTab == Tab.THEME);
+        drawTab(ctx, x + 8, tabY, "Visuals", currentTab == Tab.VISUALS);
+        drawTab(ctx, x + 60, tabY, "Auto", currentTab == Tab.AUTOMATION);
+        drawTab(ctx, x + 100, tabY, "Swarm", currentTab == Tab.SWARM);
+        drawTab(ctx, x + 148, tabY, "Combat", currentTab == Tab.COMBAT);
+        drawTab(ctx, x + 205, tabY, "Perf", currentTab == Tab.PERFORMANCE);
+        drawTab(ctx, x + 245, tabY, "Theme", currentTab == Tab.THEME);
 
         int contentY = tabY + 20;
         switch (currentTab) {
             case VISUALS -> renderVisuals(ctx, x, contentY, cfg);
             case AUTOMATION -> renderAuto(ctx, x, contentY, cfg);
             case SWARM -> renderSwarm(ctx, x, contentY, cfg);
+            case COMBAT -> renderCombat(ctx, x, contentY, cfg);
             case PERFORMANCE -> renderPerf(ctx, x, contentY, cfg);
             case THEME -> renderTheme(ctx, x, contentY, cfg);
         }
@@ -201,11 +206,12 @@ public class CustomClickGuiScreen extends Screen {
 
         // Tabs
         if (mouseY >= tabY && mouseY <= tabY + 12) {
-            if (mouseX >= x + 10 && mouseX < x + 65) currentTab = Tab.VISUALS;
-            else if (mouseX >= x + 70 && mouseX < x + 115) currentTab = Tab.AUTOMATION;
-            else if (mouseX >= x + 118 && mouseX < x + 180) currentTab = Tab.SWARM;
-            else if (mouseX >= x + 185 && mouseX < x + 225) currentTab = Tab.PERFORMANCE;
-            else if (mouseX >= x + 230 && mouseX < x + 280) currentTab = Tab.THEME;
+            if (mouseX >= x + 8 && mouseX < x + 55) currentTab = Tab.VISUALS;
+            else if (mouseX >= x + 60 && mouseX < x + 95) currentTab = Tab.AUTOMATION;
+            else if (mouseX >= x + 100 && mouseX < x + 145) currentTab = Tab.SWARM;
+            else if (mouseX >= x + 148 && mouseX < x + 200) currentTab = Tab.COMBAT;
+            else if (mouseX >= x + 205 && mouseX < x + 240) currentTab = Tab.PERFORMANCE;
+            else if (mouseX >= x + 245 && mouseX < x + 295) currentTab = Tab.THEME;
             return true;
         }
 

@@ -7,5 +7,6 @@
   "key.arrowclickfx.toggle_auto": "Автоматизация",
   "key.arrowclickfx.cinematic": "Режим синематика",
   "key.arrowclickfx.swarm_toggle": "Рой курсоров",
-  "key.arrowclickfx.swarm_remote": "Дальняя экспедиция роя"
+  "key.arrowclickfx.swarm_remote": "Дальняя экспедиция роя",
+  "key.arrowclickfx.combat_pulse": "Радар-импульс"
 }

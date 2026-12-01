@@ -10,6 +10,11 @@ import com.arrowclickfx.swarm.CursorSwarmManager;
 import com.arrowclickfx.swarm.KillDeathFxRenderer;
 import com.arrowclickfx.swarm.RemoteWorkerController;
 import com.arrowclickfx.swarm.SwarmRenderer;
+import com.arrowclickfx.combat.CombatStyleTracker;
+import com.arrowclickfx.combat.HostileMobScanner;
+import com.arrowclickfx.combat.SmartKillEngine;
+import com.arrowclickfx.combat.WorldComboRenderer;
+
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -34,6 +39,7 @@ public class ArrowClickFXClient implements ClientModInitializer {
     public static KeyBinding cinematicKey;
     public static KeyBinding swarmToggleKey;
     public static KeyBinding swarmRemoteKey;
+    public static KeyBinding combatPulseKey;
 
     private static boolean wasLeftPressed = false;
     private static boolean wasRightPressed = false;
@@ -44,6 +50,7 @@ public class ArrowClickFXClient implements ClientModInitializer {
         CONFIG = ModConfig.load();
         WorldMarkers.register();
         SwarmRenderer.register();
+        WorldComboRenderer.register();
 
         menuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.arrowclickfx.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, "category.arrowclickfx"));
@@ -61,6 +68,8 @@ public class ArrowClickFXClient implements ClientModInitializer {
                 "key.arrowclickfx.swarm_toggle", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F9, "category.arrowclickfx"));
         swarmRemoteKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.arrowclickfx.swarm_remote", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F10, "category.arrowclickfx"));
+        combatPulseKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.arrowclickfx.combat_pulse", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F7, "category.arrowclickfx"));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.player == null) return;
@@ -140,6 +149,17 @@ public class ArrowClickFXClient implements ClientModInitializer {
                 }
             }
 
+            // Combat
+            if (CONFIG.combatEnabled) {
+                HostileMobScanner.tick(client);
+                SmartKillEngine.tick(client);
+                CombatStyleTracker.tick(client);
+                WorldComboRenderer.tick();
+            }
+            while (combatPulseKey.wasPressed()) {
+                if (CONFIG.combatEnabled) HostileMobScanner.triggerPulse();
+            }
+
             // Swarm
             if (CONFIG.swarmEnabled) {
                 CursorSwarmManager.tick(client);
@@ -169,6 +189,7 @@ public class ArrowClickFXClient implements ClientModInitializer {
                 CursorRenderer.render(context, tickCounter.getTickProgress(false));
             }
             KillDeathFxRenderer.renderOverlay(context);
+            WorldComboRenderer.renderHud(context);
         });
     }
 

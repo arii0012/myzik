@@ -4,6 +4,7 @@ import com.arrowclickfx.swarm.RemoteWorkerController;
 import com.arrowclickfx.swarm.SwarmAggressionLevel;
 import com.arrowclickfx.swarm.SwarmBehaviorType;
 import com.arrowclickfx.swarm.SwarmDifficultyMode;
+import com.arrowclickfx.combat.HostileMobScanner;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import net.fabricmc.loader.api.FabricLoader;
@@ -111,6 +112,30 @@ public class ModConfig {
     public boolean swarmKillFx = true;
     public boolean swarmDeathFx = true;
 
+    
+    // ===== COMBAT & RADAR =====
+    public boolean combatEnabled = false;
+    public float combatScanRadius = 24f;
+    public HostileMobScanner.PriorityMode combatPriority = HostileMobScanner.PriorityMode.NEAREST;
+    public boolean combatScanHostiles = true;
+    public boolean combatScanPlayers = true;
+    public boolean combatScanBosses = true;
+    public boolean combatIgnoreTeammates = true;
+    public boolean combatAutoPulse = true;
+    public int combatPulseIntervalMs = 4000;
+    public boolean combatShowMarkers = true;
+    public boolean combatExecuteEnabled = true;
+    public float combatExecuteThreshold = 0.20f;
+    public boolean combatChainKill = true;
+    public boolean combatCombo3D = true;
+    public float combatComboScale = 1.0f;
+    public boolean combatDamageNumbers = true;
+    public boolean combatStyleRank = true;
+    public boolean combatHitstop = true;
+    public int combatHitstopMs = 40;
+    public boolean combatWeaponMorph = false;
+    public boolean combatStreakAura = true;
+
     public String getPresetDisplayName() {
         return switch (preset) {
             case "CLEAN" -> "Clean";
@@ -154,6 +179,7 @@ public class ModConfig {
                     if (cfg.swarmAggression == null) cfg.swarmAggression = SwarmAggressionLevel.DEFENSIVE;
                     if (cfg.swarmDifficulty == null) cfg.swarmDifficulty = SwarmDifficultyMode.STAMINA;
                     if (cfg.swarmRemoteTask == null) cfg.swarmRemoteTask = RemoteWorkerController.TaskFilter.MOBS;
+                    if (cfg.combatPriority == null) cfg.combatPriority = HostileMobScanner.PriorityMode.NEAREST;
                     cfg.syncAliases();
                     return cfg;
                 }
