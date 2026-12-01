@@ -5,5 +5,7 @@
   "key.arrowclickfx.next_preset": "Next Preset",
   "key.arrowclickfx.add_point": "Add Action Point",
   "key.arrowclickfx.toggle_auto": "Toggle Automation",
-  "key.arrowclickfx.cinematic": "Cinematic Mode"
+  "key.arrowclickfx.cinematic": "Cinematic Mode",
+  "key.arrowclickfx.swarm_toggle": "Toggle Swarm",
+  "key.arrowclickfx.swarm_remote": "Swarm Remote Work"
 }

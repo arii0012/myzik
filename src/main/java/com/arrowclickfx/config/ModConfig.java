@@ -1,5 +1,9 @@
 package com.arrowclickfx.config;
 
+import com.arrowclickfx.swarm.RemoteWorkerController;
+import com.arrowclickfx.swarm.SwarmAggressionLevel;
+import com.arrowclickfx.swarm.SwarmBehaviorType;
+import com.arrowclickfx.swarm.SwarmDifficultyMode;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import net.fabricmc.loader.api.FabricLoader;
@@ -8,9 +12,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/**
- * Central configuration. Public fields for Gson.
- */
 public class ModConfig {
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -44,29 +45,29 @@ public class ModConfig {
     public boolean enableFrustumCulling = true;
     public boolean useObjectPooling = true;
 
-    // ===== Automation (new names + legacy aliases used by ActionManager) =====
+    // ===== Automation (Action Points) =====
     public boolean enableAutomation = false;
     public float actionRadius = 4.5f;
-    public float actionRange = 4.5f;          // alias
+    public float actionRange = 4.5f;
     public int actionDelayMs = 180;
     public boolean preferHostile = true;
-    public boolean prioritizeMobs = true;     // alias
+    public boolean prioritizeMobs = true;
     public boolean canBreakBlocks = true;
-    public boolean autoBreak = true;          // alias
+    public boolean autoBreak = true;
     public boolean canPlaceBlocks = false;
-    public boolean autoPlace = false;         // alias
+    public boolean autoPlace = false;
     public boolean canAttack = true;
-    public boolean autoAttack = true;         // alias
+    public boolean autoAttack = true;
     public boolean smartTargeting = true;
     public int maxActionPoints = 12;
-    public int maxActivePoints = 12;          // alias
-    public float pointLifetimeSec = 0;           // 0 = infinite
+    public int maxActivePoints = 12;
+    public float pointLifetimeSec = 0;
     public boolean showPointMarkers = true;
     public float markerScale = 1.0f;
     public boolean markerRotate = true;
     public boolean markersThroughWalls = false;
 
-    // ===== Combo / Overdrive =====
+    // ===== Combo =====
     public boolean enableCombo = true;
     public int comboTimeoutMs = 900;
     public boolean overdriveEnabled = true;
@@ -95,6 +96,21 @@ public class ModConfig {
     public float uiRoundness = 8f;
     public float uiAnimSpeed = 1.0f;
 
+    // ===== SWARM AI =====
+    public boolean swarmEnabled = false;
+    public int swarmCount = 24;
+    public float swarmSpeed = 1.0f;
+    public SwarmBehaviorType swarmBehavior = SwarmBehaviorType.LOYAL;
+    public SwarmAggressionLevel swarmAggression = SwarmAggressionLevel.DEFENSIVE;
+    public SwarmDifficultyMode swarmDifficulty = SwarmDifficultyMode.STAMINA;
+    public boolean swarmPvpAssist = false;
+    public int swarmMaxCps = 8;               // multiplayer safety
+    public boolean swarmRemoteEnabled = true;
+    public float swarmRemoteRadius = 24f;
+    public RemoteWorkerController.TaskFilter swarmRemoteTask = RemoteWorkerController.TaskFilter.MOBS;
+    public boolean swarmKillFx = true;
+    public boolean swarmDeathFx = true;
+
     public String getPresetDisplayName() {
         return switch (preset) {
             case "CLEAN" -> "Clean";
@@ -117,7 +133,6 @@ public class ModConfig {
         };
     }
 
-    /** Keep aliases in sync when saving from new UI */
     public void syncAliases() {
         actionRange = actionRadius;
         prioritizeMobs = preferHostile;
@@ -134,6 +149,11 @@ public class ModConfig {
                 String json = Files.readString(CONFIG_PATH);
                 ModConfig cfg = GSON.fromJson(json, ModConfig.class);
                 if (cfg != null) {
+                    // Defaults for new fields if loading old config
+                    if (cfg.swarmBehavior == null) cfg.swarmBehavior = SwarmBehaviorType.LOYAL;
+                    if (cfg.swarmAggression == null) cfg.swarmAggression = SwarmAggressionLevel.DEFENSIVE;
+                    if (cfg.swarmDifficulty == null) cfg.swarmDifficulty = SwarmDifficultyMode.STAMINA;
+                    if (cfg.swarmRemoteTask == null) cfg.swarmRemoteTask = RemoteWorkerController.TaskFilter.MOBS;
                     cfg.syncAliases();
                     return cfg;
                 }

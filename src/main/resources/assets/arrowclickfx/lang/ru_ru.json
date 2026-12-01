@@ -5,5 +5,7 @@
   "key.arrowclickfx.next_preset": "Следующий пресет",
   "key.arrowclickfx.add_point": "Добавить точку",
   "key.arrowclickfx.toggle_auto": "Автоматизация",
-  "key.arrowclickfx.cinematic": "Режим синематика"
+  "key.arrowclickfx.cinematic": "Режим синематика",
+  "key.arrowclickfx.swarm_toggle": "Рой курсоров",
+  "key.arrowclickfx.swarm_remote": "Дальняя экспедиция роя"
 }

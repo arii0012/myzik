@@ -1,36 +1,35 @@
-# ArrowClickFX 1.3 — Fabric 1.21.11
+# ArrowClickFX 1.4 — Swarm AI
 
-High-performance click visualizer + Action Points automation.
+Fabric 1.21.11 · Java 21 · Client-side
 
 ## Requirements
 - Fabric Loader ≥ 0.18.2
 - **Fabric API** ≥ 0.140.0+1.21.11
-- Cloth Config (optional, for Mod Menu)
+- Cloth Config (optional)
 - Java 21
 
 ## Keybinds
 | Key | Action |
 |-----|--------|
-| Right Shift | Open custom ClickGUI |
-| Right Ctrl | Clear all FX & points |
+| Right Shift | Custom ClickGUI |
+| Right Ctrl | Clear all |
 | Right Alt | Next preset |
 | Insert | Add Action Point |
 | Delete | Toggle automation |
-| F8 | Cinematic / Zen mode |
+| F8 | Cinematic mode |
+| F9 | Toggle Swarm |
+| F10 | Swarm Remote Work / Recall |
 
-## Features in 1.3
-- Custom ClickGUI (no external UI libs)
-- Combo system + Overdrive visuals
-- Ghost echo + improved trail
-- 3D world markers for Action Points
-- Cinematic mode (F8)
-- Object pooling + low-FPS protection
-- Safety: automation blocked on multiplayer by default
+## Swarm AI (new in 1.4)
+- 5 behaviors: Curious / Loyal / Lazy / Hyperactive / Tactical
+- Aggression levels: Passive → PvP Hunter
+- Difficulty: Arcade / Stamina / Hardcore (hunger)
+- Remote expedition + auto-recall
+- Kill FX + Death memorial halo
+- HUD bars for stamina / hunger
 
 ## Build
 ```bash
 ./gradlew build
 ```
-Jar → `build/libs/`
-
-Or use GitHub Actions workflow included.
+Or push to GitHub — Actions workflow included.

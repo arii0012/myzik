@@ -6,6 +6,10 @@ import com.arrowclickfx.fx.ComboSystem;
 import com.arrowclickfx.gui.CustomClickGuiScreen;
 import com.arrowclickfx.render.CursorRenderer;
 import com.arrowclickfx.render.WorldMarkers;
+import com.arrowclickfx.swarm.CursorSwarmManager;
+import com.arrowclickfx.swarm.KillDeathFxRenderer;
+import com.arrowclickfx.swarm.RemoteWorkerController;
+import com.arrowclickfx.swarm.SwarmRenderer;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -28,179 +32,197 @@ public class ArrowClickFXClient implements ClientModInitializer {
     public static KeyBinding addPointKey;
     public static KeyBinding toggleAutoKey;
     public static KeyBinding cinematicKey;
+    public static KeyBinding swarmToggleKey;
+    public static KeyBinding swarmRemoteKey;
 
     private static boolean wasLeftPressed = false;
     private static boolean wasRightPressed = false;
+    private static boolean wasDead = false;
 
     @Override
     public void onInitializeClient() {
         CONFIG = ModConfig.load();
         WorldMarkers.register();
+        SwarmRenderer.register();
 
-        // ===== Keybinds =====
         menuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.arrowclickfx.menu",
-                InputUtil.Type.KEYSYM,
-                GLFW.GLFW_KEY_RIGHT_SHIFT,
-                "category.arrowclickfx"
-        ));
-
+                "key.arrowclickfx.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, "category.arrowclickfx"));
         clearKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.arrowclickfx.clear",
-                InputUtil.Type.KEYSYM,
-                GLFW.GLFW_KEY_RIGHT_CONTROL,
-                "category.arrowclickfx"
-        ));
-
+                "key.arrowclickfx.clear", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_CONTROL, "category.arrowclickfx"));
         nextPresetKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.arrowclickfx.next_preset",
-                InputUtil.Type.KEYSYM,
-                GLFW.GLFW_KEY_RIGHT_ALT,
-                "category.arrowclickfx"
-        ));
-
+                "key.arrowclickfx.next_preset", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_ALT, "category.arrowclickfx"));
         addPointKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.arrowclickfx.add_point",
-                InputUtil.Type.KEYSYM,
-                GLFW.GLFW_KEY_INSERT,
-                "category.arrowclickfx"
-        ));
-
+                "key.arrowclickfx.add_point", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_INSERT, "category.arrowclickfx"));
         toggleAutoKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.arrowclickfx.toggle_auto",
-                InputUtil.Type.KEYSYM,
-                GLFW.GLFW_KEY_DELETE,
-                "category.arrowclickfx"
-        ));
-
+                "key.arrowclickfx.toggle_auto", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_DELETE, "category.arrowclickfx"));
         cinematicKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.arrowclickfx.cinematic",
-                InputUtil.Type.KEYSYM,
-                GLFW.GLFW_KEY_F8,
-                "category.arrowclickfx"
-        ));
+                "key.arrowclickfx.cinematic", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F8, "category.arrowclickfx"));
+        swarmToggleKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.arrowclickfx.swarm_toggle", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F9, "category.arrowclickfx"));
+        swarmRemoteKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.arrowclickfx.swarm_remote", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F10, "category.arrowclickfx"));
 
-        // ===== Client Tick =====
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.player == null) return;
 
-            // Open custom GUI
+            // GUI
             while (menuKey.wasPressed()) {
-                if (client.currentScreen instanceof CustomClickGuiScreen) {
-                    client.setScreen(null);
-                } else if (client.currentScreen == null) {
-                    client.setScreen(new CustomClickGuiScreen());
-                }
+                if (client.currentScreen instanceof CustomClickGuiScreen) client.setScreen(null);
+                else if (client.currentScreen == null) client.setScreen(new CustomClickGuiScreen());
             }
-
             while (clearKey.wasPressed()) {
                 CursorRenderer.clearAll();
                 ActionManager.clearPoints();
+                CursorSwarmManager.reset();
                 client.player.sendMessage(Text.literal("§e[ArrowClickFX] §fCleared"), true);
             }
-
             while (nextPresetKey.wasPressed()) {
                 CONFIG.nextPreset();
                 CONFIG.save();
                 client.player.sendMessage(Text.literal("§e[ArrowClickFX] §fPreset: §b" + CONFIG.getPresetDisplayName()), true);
             }
-
             while (addPointKey.wasPressed()) {
                 ActionManager.addPointFromCrosshair(client);
                 client.player.sendMessage(Text.literal("§e[ArrowClickFX] §fPoint §7#" + ActionManager.getPoints().size()), true);
             }
-
             while (toggleAutoKey.wasPressed()) {
                 CONFIG.enableAutomation = !CONFIG.enableAutomation;
                 CONFIG.save();
-                client.player.sendMessage(Text.literal("§e[ArrowClickFX] §fAuto: " +
-                        (CONFIG.enableAutomation ? "§aON" : "§cOFF")), true);
+                client.player.sendMessage(Text.literal("§e[ArrowClickFX] §fAuto: " + (CONFIG.enableAutomation ? "§aON" : "§cOFF")), true);
             }
-
             while (cinematicKey.wasPressed()) {
                 CONFIG.cinematicMode = !CONFIG.cinematicMode;
-                client.player.sendMessage(Text.literal("§e[ArrowClickFX] §fCinematic: " +
-                        (CONFIG.cinematicMode ? "§aON" : "§cOFF")), true);
+                client.player.sendMessage(Text.literal("§e[ArrowClickFX] §fCinematic: " + (CONFIG.cinematicMode ? "§aON" : "§cOFF")), true);
+            }
+            while (swarmToggleKey.wasPressed()) {
+                CONFIG.swarmEnabled = !CONFIG.swarmEnabled;
+                CONFIG.save();
+                if (!CONFIG.swarmEnabled) CursorSwarmManager.reset();
+                client.player.sendMessage(Text.literal("§e[ArrowClickFX] §fSwarm: " + (CONFIG.swarmEnabled ? "§aON" : "§cOFF")), true);
+            }
+            while (swarmRemoteKey.wasPressed()) {
+                if (CONFIG.swarmEnabled) {
+                    CursorSwarmManager.toggleRemote(client);
+                    client.player.sendMessage(Text.literal("§e[ArrowClickFX] §fRemote: " +
+                            (CursorSwarmManager.isRemoteActive() ? "§aACTIVE" : "§cOFF")), true);
+                }
             }
 
-            // Real mouse click detection (only when no screen or our GUI)
+            // Click FX
             if (CONFIG.enabled && CONFIG.showVisuals && !(client.currentScreen instanceof net.minecraft.client.gui.screen.ingame.HandledScreen)) {
                 long window = client.getWindow().getHandle();
                 boolean left = GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
                 boolean right = GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_RIGHT) == GLFW.GLFW_PRESS;
-
                 double mx = client.mouse.getX() * client.getWindow().getScaledWidth() / (double) client.getWindow().getWidth();
                 double my = client.mouse.getY() * client.getWindow().getScaledHeight() / (double) client.getWindow().getHeight();
 
                 if (left && !wasLeftPressed) {
-                    int color = ComboSystem.modulateColor(CONFIG.leftClickColor);
-                    CursorRenderer.addClick(mx, my, color, true);
+                    CursorRenderer.addClick(mx, my, ComboSystem.modulateColor(CONFIG.leftClickColor), true);
                     ComboSystem.onClick();
                 }
                 if (right && !wasRightPressed) {
-                    int color = ComboSystem.modulateColor(CONFIG.rightClickColor);
-                    CursorRenderer.addClick(mx, my, color, false);
+                    CursorRenderer.addClick(mx, my, ComboSystem.modulateColor(CONFIG.rightClickColor), false);
                     ComboSystem.onClick();
                 }
                 wasLeftPressed = left;
                 wasRightPressed = right;
             } else {
-                wasLeftPressed = false;
-                wasRightPressed = false;
+                wasLeftPressed = wasRightPressed = false;
             }
 
             ComboSystem.tick();
+            KillDeathFxRenderer.tick();
 
-            // Automation tick
+            // Action Points
             if (CONFIG.enabled && CONFIG.enableAutomation) {
-                if (CONFIG.onlySingleplayer && !client.isInSingleplayer()) {
-                    // Safety: do nothing on servers
-                } else {
+                if (!CONFIG.onlySingleplayer || client.isInSingleplayer()) {
                     ActionManager.tick(client);
                 }
             }
+
+            // Swarm
+            if (CONFIG.swarmEnabled) {
+                CursorSwarmManager.tick(client);
+                RemoteWorkerController.tick(client);
+            }
+
+            // Death detection
+            boolean dead = client.player.isDead() || client.player.getHealth() <= 0;
+            if (dead && !wasDead) {
+                CursorSwarmManager.onPlayerDeath(client);
+            }
+            if (!dead && wasDead) {
+                // Respawned — reinit swarm
+                CursorSwarmManager.reset();
+            }
+            wasDead = dead;
         });
 
-        // ===== HUD =====
         HudRenderCallback.EVENT.register((context, tickCounter) -> {
             MinecraftClient client = MinecraftClient.getInstance();
             if (client.player == null || !CONFIG.enabled) return;
-            if (CONFIG.cinematicMode) return; // Hide HUD in cinematic
 
-            if (CONFIG.showHud) {
+            if (!CONFIG.cinematicMode && CONFIG.showHud) {
                 renderHud(context, client);
             }
-
-            // Always render click FX (even in cinematic, unless visuals disabled)
             if (CONFIG.showVisuals) {
                 CursorRenderer.render(context, tickCounter.getTickProgress(false));
             }
+            KillDeathFxRenderer.renderOverlay(context);
         });
     }
 
     private void renderHud(DrawContext ctx, MinecraftClient client) {
         int x = CONFIG.hudX;
         int y = CONFIG.hudY;
-        int color = CONFIG.accentColor;
+        int accent = CONFIG.accentColor;
 
         if (CONFIG.showPreset) {
             ctx.drawText(client.textRenderer, "§7Preset: §f" + CONFIG.getPresetDisplayName(), x, y, 0xFFFFFFFF, true);
-            y += 12;
+            y += 11;
         }
         if (CONFIG.showCps) {
             String cps = String.format("CPS: %.1f", ComboSystem.getCps());
-            if (ComboSystem.isOverdrive()) cps = "§c§l" + cps + " OVERDRIVE";
-            ctx.drawText(client.textRenderer, cps, x, y, color, true);
-            y += 12;
+            if (ComboSystem.isOverdrive()) cps = "§c§l" + cps + " OD";
+            ctx.drawText(client.textRenderer, cps, x, y, accent, true);
+            y += 11;
         }
         if (CONFIG.showPointsCount) {
-            int pts = ActionManager.getPoints().size();
             String auto = CONFIG.enableAutomation ? "§aON" : "§cOFF";
-            ctx.drawText(client.textRenderer, "Points: §f" + pts + " §7| Auto: " + auto, x, y, 0xFFAAAAAA, true);
-            y += 12;
+            ctx.drawText(client.textRenderer, "Points: §f" + ActionManager.getPoints().size() + " §7| Auto: " + auto, x, y, 0xFFAAAAAA, true);
+            y += 11;
         }
         if (ComboSystem.getCombo() > 1) {
             ctx.drawText(client.textRenderer, "§6Combo x" + ComboSystem.getCombo(), x, y, 0xFFFFAA00, true);
+            y += 11;
+        }
+
+        // Swarm HUD
+        if (CONFIG.swarmEnabled) {
+            y += 4;
+            ctx.drawText(client.textRenderer, "§bSwarm §f" + CursorSwarmManager.getAlive() +
+                    " §7| " + CONFIG.swarmBehavior.displayName, x, y, 0xFFFFFFFF, true);
+            y += 11;
+
+            // Stamina bar
+            int barW = 60;
+            ctx.fill(x, y, x + barW, y + 5, 0xFF222222);
+            int st = (int) (CursorSwarmManager.getStamina() * barW);
+            ctx.fill(x, y, x + st, y + 5, 0xFF44FF88);
+            ctx.drawText(client.textRenderer, "STA", x + barW + 4, y - 1, 0xFF88FFAA, false);
+            y += 9;
+
+            if (CONFIG.swarmDifficulty == com.arrowclickfx.swarm.SwarmDifficultyMode.HARDCORE) {
+                ctx.fill(x, y, x + barW, y + 5, 0xFF222222);
+                int hu = (int) (CursorSwarmManager.getHunger() * barW);
+                ctx.fill(x, y, x + hu, y + 5, 0xFFFFAA44);
+                ctx.drawText(client.textRenderer, "HUN", x + barW + 4, y - 1, 0xFFFFCC88, false);
+                y += 9;
+            }
+
+            if (CursorSwarmManager.isRemoteActive()) {
+                ctx.drawText(client.textRenderer, "§e§lREMOTE WORK", x, y, 0xFFFFFF55, true);
+            }
         }
     }
 }
