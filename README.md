@@ -1,19 +1,30 @@
 # ArrowClickFX
 
-Advanced click visualizer + multi-point automation for **Minecraft 1.21.11** (Fabric).
+High-quality click visualizer + multi-point automation for **Minecraft 1.21.11** (Fabric).
+
+Significantly improved in visuals, performance, interface and capabilities.
 
 ## Features
 
 ### Visual
-- Arrow cursors appear on clicks (style similar to popular videos)
-- Presets: **Chaotic**, Clean, Neon, Rainbow, Minimal
-- Configurable size, lifetime, max arrows, rotation, opacity
+- Smooth animated arrows with glow and click ripples
+- 6 presets: **Chaotic**, Clean, Neon, Rainbow, Minimal, Cyber
+- Multiple arrow styles (Simple / Classic / Bold)
+- Object pooling + automatic low-FPS reduction
+- Fully configurable size, lifetime, opacity, glow strength
 
 ### Automation
-- Create multiple **Action Points** with the Insert key
-- Points can attack, break or place blocks in a configurable range
-- Adjustable delay, max points, singleplayer-only protection
-- Visual feedback when actions trigger
+- Create multiple **Action Points** (Insert)
+- Smart targeting (prefers hostile mobs)
+- Attack / Break / Place with range & delay control
+- Point lifetime, max points limit
+- Singleplayer protection by default
+
+### Convenience
+- Clean in-game config (Mod Menu + Cloth Config)
+- HUD status line
+- Useful keybinds with chat feedback
+- Hotkeys for almost everything
 
 ### Controls
 | Key              | Action                        |
@@ -21,41 +32,39 @@ Advanced click visualizer + multi-point automation for **Minecraft 1.21.11** (Fa
 | Right Shift      | Toggle mod                    |
 | Right Ctrl       | Clear all arrows & points     |
 | Right Alt        | Next visual preset            |
-| Insert           | Add Action Point at crosshair |
+| Insert           | Add Action Point              |
+| Delete           | Toggle Automation             |
 
 ## Requirements
 - Minecraft **1.21.11**
 - Fabric Loader
 - Fabric API
 - Cloth Config
-- Mod Menu (recommended for in-game config)
+- Mod Menu (recommended)
 
-## How to build
+## Building
 
-### On GitHub (recommended)
-1. Create a new repository on GitHub
-2. Upload **all files** from this folder
+### On GitHub (easiest)
+1. Create a new repository
+2. Upload all files from this folder
 3. Go to the **Actions** tab
-4. The workflow will automatically build the mod
-5. Download the `.jar` from the Artifacts section of the successful run
+4. Download the built `.jar` from Artifacts
 
 ### Locally
 ```bash
-# If you don't have the Gradle Wrapper yet:
+# Generate wrapper if needed
 gradle wrapper --gradle-version 8.12
 
-# Then build:
 ./gradlew build
 ```
-The finished mod will be in `build/libs/`.
+Output: `build/libs/`
 
-> **Note:** Exact dependency versions (Yarn mappings, Fabric API) for 1.21.11 may need updating.  
-> Check the latest versions at https://fabricmc.net/develop and update `gradle.properties` if the build fails.
+> If build fails because of dependency versions, check the latest numbers for 1.21.11 on https://fabricmc.net/develop and update `gradle.properties`.
 
 ## Configuration
-- In-game: Mod Menu → ArrowClickFX → Config
-- Or edit the file: `.minecraft/config/arrowclickfx.json`
+- In-game: Mod Menu → ArrowClickFX
+- File: `.minecraft/config/arrowclickfx.json`
 
 ## Disclaimer
-Automation features are intended mainly for **singleplayer**.  
-Using them on multiplayer servers can violate rules and lead to bans. Use at your own risk.
+Automation is intended primarily for **singleplayer**.  
+Using it on multiplayer servers may violate rules and result in a ban. Use responsibly.

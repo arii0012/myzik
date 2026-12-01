@@ -7,24 +7,31 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
+import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
 public class ArrowClickFXClient implements ClientModInitializer {
 
     public static final String MOD_ID = "arrowclickfx";
     public static ModConfig CONFIG;
+
     public static KeyBinding toggleKey;
     public static KeyBinding clearKey;
     public static KeyBinding nextPresetKey;
     public static KeyBinding addPointKey;
+    public static KeyBinding toggleAutoKey;
+
+    private static boolean wasLeftPressed = false;
+    private static boolean wasRightPressed = false;
 
     @Override
     public void onInitializeClient() {
         CONFIG = ModConfig.load();
 
-        // Keybinds
+        // ===== Keybinds =====
         toggleKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.arrowclickfx.toggle",
                 InputUtil.Type.KEYSYM,
@@ -53,40 +60,91 @@ public class ArrowClickFXClient implements ClientModInitializer {
                 "category.arrowclickfx"
         ));
 
-        // Tick
+        toggleAutoKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.arrowclickfx.toggle_auto",
+                InputUtil.Type.KEYSYM,
+                GLFW.GLFW_KEY_DELETE,
+                "category.arrowclickfx"
+        ));
+
+        // ===== Tick =====
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.player == null) return;
 
+            // Keybinds
             while (toggleKey.wasPressed()) {
                 CONFIG.enabled = !CONFIG.enabled;
                 CONFIG.save();
+                client.player.sendMessage(Text.literal("§e[ArrowClickFX] §f" + (CONFIG.enabled ? "§aEnabled" : "§cDisabled")), true);
             }
 
             while (clearKey.wasPressed()) {
                 CursorRenderer.clearAll();
                 ActionManager.clearPoints();
+                client.player.sendMessage(Text.literal("§e[ArrowClickFX] §fCleared"), true);
             }
 
             while (nextPresetKey.wasPressed()) {
                 CONFIG.nextPreset();
                 CONFIG.save();
+                client.player.sendMessage(Text.literal("§e[ArrowClickFX] §fPreset: §b" + CONFIG.getPresetDisplayName()), true);
             }
 
             while (addPointKey.wasPressed()) {
-                if (client.crosshairTarget != null) {
-                    ActionManager.addPointFromCrosshair(client);
-                }
+                ActionManager.addPointFromCrosshair(client);
+                client.player.sendMessage(Text.literal("§e[ArrowClickFX] §fPoint added (" + ActionManager.getPoints().size() + ")"), true);
             }
 
+            while (toggleAutoKey.wasPressed()) {
+                CONFIG.enableAutomation = !CONFIG.enableAutomation;
+                CONFIG.save();
+                client.player.sendMessage(Text.literal("§e[ArrowClickFX] §fAutomation: " + (CONFIG.enableAutomation ? "§aON" : "§cOFF")), true);
+            }
+
+            // Real mouse click detection for visuals
+            if (CONFIG.enabled && CONFIG.showVisuals) {
+                long window = client.getWindow().getHandle();
+                boolean left = GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_LEFT) == GLFW.GLFW_PRESS;
+                boolean right = GLFW.glfwGetMouseButton(window, GLFW.GLFW_MOUSE_BUTTON_RIGHT) == GLFW.GLFW_PRESS;
+
+                double mx = client.mouse.getX() * client.getWindow().getScaledWidth() / client.getWindow().getWidth();
+                double my = client.mouse.getY() * client.getWindow().getScaledHeight() / client.getWindow().getHeight();
+
+                if (left && !wasLeftPressed) {
+                    CursorRenderer.addClick(mx, my, CONFIG.leftClickColor, true);
+                }
+                if (right && !wasRightPressed) {
+                    CursorRenderer.addClick(mx, my, CONFIG.rightClickColor, false);
+                }
+
+                wasLeftPressed = left;
+                wasRightPressed = right;
+            }
+
+            // Automation tick
             if (CONFIG.enabled) {
                 ActionManager.tick(client);
             }
         });
 
-        // Render
+        // ===== Render =====
         HudRenderCallback.EVENT.register((drawContext, tickCounter) -> {
-            if (CONFIG.enabled) {
-                CursorRenderer.render(drawContext, tickCounter.getTickDelta(false));
+            if (!CONFIG.enabled) return;
+
+            float delta = tickCounter.getTickDelta(false);
+            CursorRenderer.render(drawContext, delta);
+
+            // Simple HUD info
+            if (CONFIG.showHudInfo) {
+                MinecraftClient client = MinecraftClient.getInstance();
+                if (client.player != null) {
+                    int y = 8;
+                    drawContext.drawTextWithShadow(client.textRenderer,
+                            "§eACFX §7| §f" + CONFIG.getPresetDisplayName() +
+                                    (CONFIG.enableAutomation ? " §a●AUTO" : "") +
+                                    " §7| §fPts: " + ActionManager.getPoints().size(),
+                            8, y, 0xFFFFFFFF);
+                }
             }
         });
     }

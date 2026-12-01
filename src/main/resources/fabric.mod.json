@@ -3,7 +3,7 @@
   "id": "arrowclickfx",
   "version": "${version}",
   "name": "ArrowClickFX",
-  "description": "Advanced click visualizer with multi-cursor automation. Place, break, attack and more with fully configurable virtual cursors.",
+  "description": "Beautiful high-performance click visualizer with multi-point automation. Smooth arrows, glow, ripples, presets, smart targeting and deep configuration.",
   "authors": [
     "Grok"
   ],

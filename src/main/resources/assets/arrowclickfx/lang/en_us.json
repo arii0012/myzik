@@ -3,5 +3,6 @@
   "key.arrowclickfx.clear": "Clear All Arrows & Points",
   "key.arrowclickfx.next_preset": "Next Visual Preset",
   "key.arrowclickfx.add_point": "Add Action Point",
+  "key.arrowclickfx.toggle_auto": "Toggle Automation",
   "category.arrowclickfx": "ArrowClickFX"
 }

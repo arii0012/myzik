@@ -14,42 +14,57 @@ public class ModConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final File CONFIG_FILE = new File(FabricLoader.getInstance().getConfigDir().toFile(), "arrowclickfx.json");
 
-    // === General ===
+    // ========== GENERAL ==========
     public boolean enabled = true;
     public boolean onlySingleplayer = true;
     public boolean showVisuals = true;
     public boolean enableAutomation = false;
+    public boolean showHudInfo = true;
 
-    // === Visual ===
-    public String preset = "CHAOTIC"; // CHAOTIC, CLEAN, NEON, RAINBOW, MINIMAL
-    public float arrowSize = 1.0f;
-    public float arrowLifetime = 1.5f; // seconds
-    public float fadeSpeed = 1.0f;
-    public int maxArrows = 120;
+    // ========== VISUAL ==========
+    public String preset = "CHAOTIC"; // CHAOTIC, CLEAN, NEON, RAINBOW, MINIMAL, CYBER
+    public float arrowSize = 1.15f;
+    public float arrowLifetime = 1.8f;
+    public float fadeSpeed = 1.1f;
+    public int maxArrows = 180;
     public boolean randomRotation = true;
-    public boolean leftClickYellow = true;
-    public boolean rightClickGreen = true;
-    public float trailOpacity = 0.7f;
+    public boolean enableGlow = true;
+    public boolean enableRipple = true;
+    public boolean enableTrail = true;
+    public float trailOpacity = 0.75f;
+    public float glowStrength = 0.55f;
+    public int arrowStyle = 1; // 0 = simple, 1 = classic pointer, 2 = bold
 
-    // === Automation ===
+    // Colors (ARGB)
+    public int leftClickColor  = 0xFFFFF06E;
+    public int rightClickColor = 0xFF6EFF9A;
+    public int attackColor     = 0xFFFF5C5C;
+    public int placeColor      = 0xFF5CB8FF;
+    public int breakColor      = 0xFFFF9A5C;
+
+    // ========== AUTOMATION ==========
     public float actionRange = 4.5f;
-    public int actionDelayMs = 150;
+    public int actionDelayMs = 140;
     public boolean autoAttack = true;
     public boolean autoBreak = false;
     public boolean autoPlace = false;
     public boolean prioritizeMobs = true;
-    public int maxActivePoints = 8;
+    public boolean attackPlayers = false;
+    public int maxActivePoints = 10;
+    public float pointLifetimeSec = 45.0f;
+    public boolean showPointMarkers = true;
+    public boolean smartTargeting = true;
 
-    // === Colors (ARGB) ===
-    public int leftClickColor = 0xFFFFFF55;   // Yellow-ish
-    public int rightClickColor = 0xFF55FF55;  // Green
-    public int attackColor = 0xFFFF5555;      // Red
-    public int placeColor = 0xFF55AAFF;       // Blue
+    // ========== PERFORMANCE ==========
+    public boolean reduceParticlesWhenLowFps = true;
+    public int lowFpsThreshold = 45;
+    public boolean useObjectPooling = true;
 
     public static ModConfig load() {
         if (CONFIG_FILE.exists()) {
             try (FileReader reader = new FileReader(CONFIG_FILE)) {
-                return GSON.fromJson(reader, ModConfig.class);
+                ModConfig cfg = GSON.fromJson(reader, ModConfig.class);
+                if (cfg != null) return cfg;
             } catch (Exception e) {
                 System.err.println("[ArrowClickFX] Failed to load config: " + e.getMessage());
             }
@@ -70,10 +85,23 @@ public class ModConfig {
     public void nextPreset() {
         switch (preset) {
             case "CHAOTIC" -> preset = "CLEAN";
-            case "CLEAN" -> preset = "NEON";
-            case "NEON" -> preset = "RAINBOW";
+            case "CLEAN"   -> preset = "NEON";
+            case "NEON"    -> preset = "RAINBOW";
             case "RAINBOW" -> preset = "MINIMAL";
-            default -> preset = "CHAOTIC";
+            case "MINIMAL" -> preset = "CYBER";
+            default        -> preset = "CHAOTIC";
         }
+    }
+
+    public String getPresetDisplayName() {
+        return switch (preset) {
+            case "CHAOTIC" -> "Chaotic";
+            case "CLEAN"   -> "Clean";
+            case "NEON"    -> "Neon";
+            case "RAINBOW" -> "Rainbow";
+            case "MINIMAL" -> "Minimal";
+            case "CYBER"   -> "Cyber";
+            default        -> preset;
+        };
     }
 }
