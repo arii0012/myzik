@@ -128,22 +128,36 @@ public class ArrowClickFXClient implements ClientModInitializer {
         });
 
         // ===== Render =====
+        // HudRenderCallback still works on 1.21.11 (deprecated but functional).
+        // Prefer getTickProgress over the old getTickDelta name.
         HudRenderCallback.EVENT.register((drawContext, tickCounter) -> {
             if (!CONFIG.enabled) return;
 
-            float delta = tickCounter.getTickDelta(false);
+            float delta = 1.0f;
+            try {
+                // Yarn 1.21.11: RenderTickCounter#getTickProgress(boolean)
+                delta = tickCounter.getTickProgress(false);
+            } catch (Throwable t) {
+                // Fallback for older mappings / future renames
+                try {
+                    delta = (float) tickCounter.getClass()
+                            .getMethod("getTickDelta", boolean.class)
+                            .invoke(tickCounter, false);
+                } catch (Exception ignored) {}
+            }
+
             CursorRenderer.render(drawContext, delta);
 
-            // Simple HUD info
+            // Richer HUD status
             if (CONFIG.showHudInfo) {
                 MinecraftClient client = MinecraftClient.getInstance();
                 if (client.player != null) {
-                    int y = 8;
+                    String auto = CONFIG.enableAutomation ? "§a●AUTO" : "§c○AUTO";
+                    String pts = "§fPts:§b" + ActionManager.getPoints().size();
+                    String preset = "§f" + CONFIG.getPresetDisplayName();
                     drawContext.drawTextWithShadow(client.textRenderer,
-                            "§eACFX §7| §f" + CONFIG.getPresetDisplayName() +
-                                    (CONFIG.enableAutomation ? " §a●AUTO" : "") +
-                                    " §7| §fPts: " + ActionManager.getPoints().size(),
-                            8, y, 0xFFFFFFFF);
+                            "§eACFX §7| " + preset + " " + auto + " §7| " + pts,
+                            8, 8, 0xFFFFFFFF);
                 }
             }
         });

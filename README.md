@@ -1,70 +1,66 @@
-# ArrowClickFX
+# ArrowClickFX — 1.21.11 Fabric
 
-High-quality click visualizer + multi-point automation for **Minecraft 1.21.11** (Fabric).
+Beautiful high-performance click visualizer with multi-point automation.
 
-Significantly improved in visuals, performance, interface and capabilities.
+Smooth arrows, glow, ripples, multiple presets, smart targeting and deep configuration.
 
 ## Features
 
-### Visual
-- Smooth animated arrows with glow and click ripples
-- 6 presets: **Chaotic**, Clean, Neon, Rainbow, Minimal, Cyber
-- Multiple arrow styles (Simple / Classic / Bold)
-- Object pooling + automatic low-FPS reduction
-- Fully configurable size, lifetime, opacity, glow strength
+- **Click Visualizer**: Real mouse click detection → beautiful animated arrows with glow + ripple
+- **Presets**: Chaotic / Clean / Neon / Rainbow / Minimal / Cyber
+- **Action Points**: Place points that can automatically attack, break or place blocks
+- **Smart Targeting**: Prioritizes hostile mobs
+- **Object Pooling**: High performance even with hundreds of arrows
+- **Low-FPS mode**: Automatically reduces particles when FPS drops
+- **Rich Config**: Cloth Config + Mod Menu integration
+- **Keybinds**:
+  - `Right Shift` — Toggle mod
+  - `Right Ctrl` — Clear everything
+  - `Right Alt` — Next preset
+  - `Insert` — Add Action Point at crosshair
+  - `Delete` — Toggle automation
 
-### Automation
-- Create multiple **Action Points** (Insert)
-- Smart targeting (prefers hostile mobs)
-- Attack / Break / Place with range & delay control
-- Point lifetime, max points limit
-- Singleplayer protection by default
+## Build (GitHub Actions recommended)
 
-### Convenience
-- Clean in-game config (Mod Menu + Cloth Config)
-- HUD status line
-- Useful keybinds with chat feedback
-- Hotkeys for almost everything
+1. Create a new repository on GitHub
+2. Upload all files from this project
+3. Go to **Actions** tab → run **Build ArrowClickFX**
+4. Download the artifact `ArrowClickFX-1.21.11` (contains the .jar)
 
-### Controls
-| Key              | Action                        |
-|------------------|-------------------------------|
-| Right Shift      | Toggle mod                    |
-| Right Ctrl       | Clear all arrows & points     |
-| Right Alt        | Next visual preset            |
-| Insert           | Add Action Point              |
-| Delete           | Toggle Automation             |
+### Local build (requires JDK 21 + Gradle 9.2+)
 
-## Requirements
-- Minecraft **1.21.11**
-- Fabric Loader
-- Fabric API
-- Cloth Config
-- Mod Menu (recommended)
-
-## Building
-
-### On GitHub (easiest)
-1. Create a new repository
-2. Upload all files from this folder
-3. Go to the **Actions** tab
-4. Download the built `.jar` from Artifacts
-
-### Locally
 ```bash
-# Generate wrapper if needed
-gradle wrapper --gradle-version 8.12
-
+gradle wrapper --gradle-version 9.2.0
 ./gradlew build
 ```
-Output: `build/libs/`
 
-> If build fails because of dependency versions, check the latest numbers for 1.21.11 on https://fabricmc.net/develop and update `gradle.properties`.
+The mod jar will be in `build/libs/`.
 
-## Configuration
-- In-game: Mod Menu → ArrowClickFX
-- File: `.minecraft/config/arrowclickfx.json`
+## Requirements
 
-## Disclaimer
-Automation is intended primarily for **singleplayer**.  
-Using it on multiplayer servers may violate rules and result in a ban. Use responsibly.
+- Minecraft 1.21.11
+- Fabric Loader ≥ 0.18.2
+- Fabric API
+- Cloth Config (required)
+- Mod Menu (optional, recommended)
+
+## Safety / Disclaimer
+
+Automation features are intended for **singleplayer** only.  
+Using automation on multiplayer servers may violate rules and can result in bans.  
+The mod has a built-in "Only in Singleplayer" option (enabled by default).
+
+## What can be added next
+
+- Persistent Action Points (save/load across sessions)
+- Auto-crafting / auto-smelting at points
+- Particle trails that follow the cursor
+- Sound effects for clicks
+- World-space markers for Action Points (3D)
+- Profiles / multiple config presets
+- Support for attack cooldown visualization
+- Integration with REI / EMI for smarter crafting
+
+## License
+
+MIT

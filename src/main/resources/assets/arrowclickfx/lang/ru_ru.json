@@ -1,0 +1,8 @@
+{
+  "key.arrowclickfx.toggle": "Вкл/Выкл ArrowClickFX",
+  "key.arrowclickfx.clear": "Очистить все стрелки и точки",
+  "key.arrowclickfx.next_preset": "Следующий пресет",
+  "key.arrowclickfx.add_point": "Добавить точку действия",
+  "key.arrowclickfx.toggle_auto": "Вкл/Выкл автоматизацию",
+  "category.arrowclickfx": "ArrowClickFX"
+}
