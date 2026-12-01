@@ -1,66 +1,60 @@
-# ArrowClickFX — 1.21.11 Fabric
+# ArrowClickFX — Fabric 1.21.11
 
-Beautiful high-performance click visualizer with multi-point automation.
+Красивый высокопроизводительный визуализатор кликов + система Action Points с автоматизацией.
 
-Smooth arrows, glow, ripples, multiple presets, smart targeting and deep configuration.
+## Требования (обязательно)
 
-## Features
+| Мод | Версия | Ссылка |
+|-----|--------|--------|
+| **Fabric Loader** | ≥ 0.18.2 | [fabricmc.net](https://fabricmc.net/use/) |
+| **Fabric API** | ≥ 0.140.0+1.21.11 | [Modrinth](https://modrinth.com/mod/fabric-api) / [CurseForge](https://www.curseforge.com/minecraft/mc-mods/fabric-api) |
+| **Cloth Config** | 21.11.x | [Modrinth](https://modrinth.com/mod/cloth-config) |
+| Mod Menu (рекомендуется) | 17.x | [Modrinth](https://modrinth.com/mod/modmenu) |
 
-- **Click Visualizer**: Real mouse click detection → beautiful animated arrows with glow + ripple
-- **Presets**: Chaotic / Clean / Neon / Rainbow / Minimal / Cyber
-- **Action Points**: Place points that can automatically attack, break or place blocks
-- **Smart Targeting**: Prioritizes hostile mobs
-- **Object Pooling**: High performance even with hundreds of arrows
-- **Low-FPS mode**: Automatically reduces particles when FPS drops
-- **Rich Config**: Cloth Config + Mod Menu integration
-- **Keybinds**:
-  - `Right Shift` — Toggle mod
-  - `Right Ctrl` — Clear everything
-  - `Right Alt` — Next preset
-  - `Insert` — Add Action Point at crosshair
-  - `Delete` — Toggle automation
+> **Без Fabric API мод не запустится.** Это обязательная зависимость.
 
-## Build (GitHub Actions recommended)
+## Возможности
 
-1. Create a new repository on GitHub
-2. Upload all files from this project
-3. Go to **Actions** tab → run **Build ArrowClickFX**
-4. Download the artifact `ArrowClickFX-1.21.11` (contains the .jar)
+- Красивые анимированные стрелки при кликах (glow + ripple)
+- 6 пресетов: Chaotic / Clean / Neon / Rainbow / Minimal / Cyber
+- Action Points — точки, которые могут атаковать / ломать / ставить блоки
+- Умный таргетинг (приоритет враждебным мобам)
+- Object pooling + режим низкого FPS
+- Полная настройка через Cloth Config + Mod Menu
 
-### Local build (requires JDK 21 + Gradle 9.2+)
+## Клавиши
+
+| Клавиша | Действие |
+|---------|----------|
+| `Right Shift` | Вкл/Выкл мод |
+| `Right Ctrl` | Очистить всё |
+| `Right Alt` | Следующий пресет |
+| `Insert` | Добавить Action Point |
+| `Delete` | Вкл/Выкл автоматизацию |
+
+## Сборка через GitHub Actions (рекомендуется)
+
+1. Создай репозиторий на GitHub
+2. Залей все файлы из этой папки
+3. Actions → **Build ArrowClickFX** → Run workflow
+4. Скачай артефакт `ArrowClickFX-1.21.11`
+
+## Локальная сборка
+
+Нужен **JDK 21** и **Gradle 9.2+**:
 
 ```bash
 gradle wrapper --gradle-version 9.2.0
 ./gradlew build
 ```
 
-The mod jar will be in `build/libs/`.
+Готовый jar появится в `build/libs/`.
 
-## Requirements
+## Важно
 
-- Minecraft 1.21.11
-- Fabric Loader ≥ 0.18.2
-- Fabric API
-- Cloth Config (required)
-- Mod Menu (optional, recommended)
+Автоматизация предназначена **только для одиночной игры**.  
+На серверах может нарушать правила. По умолчанию включена опция «Only in Singleplayer».
 
-## Safety / Disclaimer
-
-Automation features are intended for **singleplayer** only.  
-Using automation on multiplayer servers may violate rules and can result in bans.  
-The mod has a built-in "Only in Singleplayer" option (enabled by default).
-
-## What can be added next
-
-- Persistent Action Points (save/load across sessions)
-- Auto-crafting / auto-smelting at points
-- Particle trails that follow the cursor
-- Sound effects for clicks
-- World-space markers for Action Points (3D)
-- Profiles / multiple config presets
-- Support for attack cooldown visualization
-- Integration with REI / EMI for smarter crafting
-
-## License
+## Лицензия
 
 MIT
