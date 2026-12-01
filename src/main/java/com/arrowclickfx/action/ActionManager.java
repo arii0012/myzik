@@ -3,6 +3,10 @@ package com.arrowclickfx.action;
 import com.arrowclickfx.client.ArrowClickFXClient;
 import com.arrowclickfx.config.ModConfig;
 import com.arrowclickfx.render.CursorRenderer;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.reflect.TypeToken;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -17,28 +21,96 @@ import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 
+import java.io.File;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Iterator;
 import java.util.List;
+import java.util.UUID;
 
 /**
- * Manages virtual action points that can attack, break or place.
- * Improved targeting, lifetime, safety checks and visual feedback.
+ * Manages Action Points with persistence, smart targeting and safety.
  */
 public class ActionManager {
 
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static final File POINTS_FILE = new File(FabricLoader.getInstance().getConfigDir().toFile(), "arrowclickfx_points.json");
+
     private static final List<ActionPoint> points = new ArrayList<>();
     private static long lastActionTime = 0;
+    private static boolean loaded = false;
 
     public static List<ActionPoint> getPoints() {
         return points;
     }
 
+    public static void loadPoints() {
+        if (loaded) return;
+        loaded = true;
+        if (!ArrowClickFXClient.CONFIG.persistPoints || !POINTS_FILE.exists()) return;
+
+        try (FileReader reader = new FileReader(POINTS_FILE)) {
+            Type listType = new TypeToken<List<ActionPointData>>(){}.getType();
+            List<ActionPointData> data = GSON.fromJson(reader, listType);
+            if (data != null) {
+                points.clear();
+                for (ActionPointData d : data) {
+                    ActionPoint p = new ActionPoint();
+                    p.pos = new Vec3d(d.x, d.y, d.z);
+                    p.type = ActionType.valueOf(d.type);
+                    p.color = d.color;
+                    p.createdAt = System.currentTimeMillis(); // reset lifetime
+                    p.ownerId = d.ownerId;
+                    if (d.blockX != Integer.MIN_VALUE) {
+                        p.blockPos = new BlockPos(d.blockX, d.blockY, d.blockZ);
+                        p.side = Direction.byId(d.sideId);
+                    }
+                    points.add(p);
+                }
+                System.out.println("[ArrowClickFX] Loaded " + points.size() + " points");
+            }
+        } catch (Exception e) {
+            System.err.println("[ArrowClickFX] Failed to load points: " + e.getMessage());
+        }
+    }
+
+    public static void savePoints() {
+        if (!ArrowClickFXClient.CONFIG.persistPoints) return;
+
+        try {
+            List<ActionPointData> data = new ArrayList<>();
+            for (ActionPoint p : points) {
+                ActionPointData d = new ActionPointData();
+                d.x = p.pos.x;
+                d.y = p.pos.y;
+                d.z = p.pos.z;
+                d.type = p.type.name();
+                d.color = p.color;
+                d.ownerId = p.ownerId;
+                if (p.blockPos != null) {
+                    d.blockX = p.blockPos.getX();
+                    d.blockY = p.blockPos.getY();
+                    d.blockZ = p.blockPos.getZ();
+                    d.sideId = p.side != null ? p.side.getId() : 1;
+                } else {
+                    d.blockX = Integer.MIN_VALUE;
+                }
+                data.add(d);
+            }
+            try (FileWriter writer = new FileWriter(POINTS_FILE)) {
+                GSON.toJson(data, writer);
+            }
+        } catch (Exception e) {
+            System.err.println("[ArrowClickFX] Failed to save points: " + e.getMessage());
+        }
+    }
+
     public static void addPointFromCrosshair(MinecraftClient client) {
         ModConfig cfg = ArrowClickFXClient.CONFIG;
         if (points.size() >= cfg.maxActivePoints) {
-            // Remove oldest
             points.remove(0);
         }
 
@@ -63,7 +135,6 @@ public class ActionManager {
             point.type = ActionType.BREAK_OR_PLACE;
             point.color = cfg.breakColor;
         } else {
-            // Air / miss — place point in look direction
             Vec3d look = client.player.getRotationVec(1.0f);
             point.pos = client.player.getEyePos().add(look.multiply(cfg.actionRange * 0.85));
             point.type = ActionType.ATTACK;
@@ -71,8 +142,9 @@ public class ActionManager {
         }
 
         points.add(point);
+        savePoints();
 
-        // Strong visual feedback
+        // Visual feedback
         double sx = client.getWindow().getScaledWidth() / 2.0;
         double sy = client.getWindow().getScaledHeight() / 2.0;
         CursorRenderer.addClick(sx, sy, point.color, true);
@@ -81,10 +153,13 @@ public class ActionManager {
 
     public static void clearPoints() {
         points.clear();
+        savePoints();
     }
 
     public static void tick(MinecraftClient client) {
         ModConfig cfg = ArrowClickFXClient.CONFIG;
+
+        if (!loaded) loadPoints();
 
         if (!cfg.enableAutomation) return;
         if (cfg.onlySingleplayer && !client.isInSingleplayer()) return;
@@ -93,24 +168,28 @@ public class ActionManager {
         long now = System.currentTimeMillis();
         if (now - lastActionTime < cfg.actionDelayMs) return;
 
-        // Cleanup expired / dead points
+        // Cleanup
         Iterator<ActionPoint> it = points.iterator();
+        boolean changed = false;
         while (it.hasNext()) {
             ActionPoint p = it.next();
             if ((now - p.createdAt) / 1000.0 > cfg.pointLifetimeSec) {
                 it.remove();
+                changed = true;
                 continue;
             }
             if (p.type == ActionType.ATTACK && p.targetEntity != null) {
                 if (!p.targetEntity.isAlive() || p.targetEntity.isRemoved()) {
                     it.remove();
+                    changed = true;
                 }
             }
         }
+        if (changed) savePoints();
 
         if (points.isEmpty()) return;
 
-        // Sort by priority / distance
+        // Sort by distance
         points.sort(Comparator.comparingDouble(p -> client.player.squaredDistanceTo(p.pos)));
 
         for (ActionPoint p : points) {
@@ -132,11 +211,11 @@ public class ActionManager {
 
             if (acted) {
                 lastActionTime = now;
-                // Visual feedback at crosshair
-                double sx = client.getWindow().getScaledWidth() / 2.0 + (Math.random() - 0.5) * 30;
-                double sy = client.getWindow().getScaledHeight() / 2.0 + (Math.random() - 0.5) * 30;
-                CursorRenderer.addClick(sx, sy, p.color, true);
-                break; // one action per cycle for stability
+                // Small visual feedback on action
+                double sx = client.getWindow().getScaledWidth() / 2.0;
+                double sy = client.getWindow().getScaledHeight() / 2.0;
+                CursorRenderer.addClick(sx, sy - 20, p.color, false);
+                break; // one action per tick cycle
             }
         }
     }
@@ -144,124 +223,109 @@ public class ActionManager {
     private static boolean tryAttack(MinecraftClient client, ActionPoint p, ModConfig cfg) {
         Entity target = p.targetEntity;
 
-        if (target == null || !target.isAlive()) {
-            target = findBestTarget(client, p.pos, 2.8, cfg);
+        // Smart retargeting
+        if (cfg.smartTargeting || target == null || !target.isAlive()) {
+            target = findBestTarget(client, p.pos, cfg);
             p.targetEntity = target;
         }
 
-        if (target instanceof LivingEntity living && living.isAlive()) {
-            if (target instanceof PlayerEntity && !cfg.attackPlayers) return false;
+        if (target == null || !(target instanceof LivingEntity living) || !living.isAlive()) {
+            return false;
+        }
 
-            // Distance check from player
-            if (client.player.squaredDistanceTo(target) > (cfg.actionRange + 1.0) * (cfg.actionRange + 1.0)) {
-                return false;
+        if (target instanceof PlayerEntity && !cfg.attackPlayers) return false;
+        if (cfg.prioritizeMobs && !(target instanceof HostileEntity) && !(target instanceof PlayerEntity)) {
+            // Prefer hostiles if available
+            Entity better = findBestTarget(client, p.pos, cfg);
+            if (better instanceof HostileEntity) {
+                target = better;
+                p.targetEntity = better;
+            }
+        }
+
+        double dist = client.player.distanceTo(target);
+        if (dist > cfg.actionRange) return false;
+
+        client.interactionManager.attackEntity(client.player, target);
+        client.player.swingHand(Hand.MAIN_HAND);
+        return true;
+    }
+
+    private static Entity findBestTarget(MinecraftClient client, Vec3d center, ModConfig cfg) {
+        Box box = new Box(center, center).expand(cfg.actionRange);
+        List<Entity> candidates = client.world.getOtherEntities(client.player, box,
+                e -> e instanceof LivingEntity living && living.isAlive() && !living.isRemoved());
+
+        Entity best = null;
+        double bestScore = Double.MAX_VALUE;
+
+        for (Entity e : candidates) {
+            if (e instanceof PlayerEntity && !cfg.attackPlayers) continue;
+
+            double dist = e.squaredDistanceTo(center);
+            double score = dist;
+
+            // Prioritize hostiles heavily
+            if (cfg.prioritizeMobs && e instanceof HostileEntity) {
+                score *= 0.35;
+            }
+            // Slight preference for lower health
+            if (e instanceof LivingEntity living) {
+                score *= (0.6 + 0.4 * (living.getHealth() / living.getMaxHealth()));
             }
 
-            client.interactionManager.attackEntity(client.player, living);
-            client.player.swingHand(Hand.MAIN_HAND);
-            return true;
+            if (score < bestScore) {
+                bestScore = score;
+                best = e;
+            }
         }
-        return false;
+        return best;
     }
 
     private static boolean tryBreak(MinecraftClient client, ActionPoint p, ModConfig cfg) {
         if (p.blockPos == null) return false;
-        if (client.world.getBlockState(p.blockPos).isAir()) return false;
+        if (client.player.squaredDistanceTo(Vec3d.ofCenter(p.blockPos)) > cfg.actionRange * cfg.actionRange) return false;
 
-        if (client.player.squaredDistanceTo(Vec3d.ofCenter(p.blockPos)) > (cfg.actionRange + 1.2) * (cfg.actionRange + 1.2)) {
-            return false;
-        }
-
-        Direction dir = p.side != null ? p.side : client.player.getHorizontalFacing();
-        client.interactionManager.attackBlock(p.blockPos, dir);
+        // Simple break attempt
+        client.interactionManager.updateBlockBreakingProgress(p.blockPos, p.side != null ? p.side : Direction.UP);
         client.player.swingHand(Hand.MAIN_HAND);
         return true;
     }
 
     private static boolean tryPlace(MinecraftClient client, ActionPoint p, ModConfig cfg) {
-        if (p.blockPos == null) return false;
+        if (p.blockPos == null || p.side == null) return false;
+        if (client.player.getMainHandStack().isEmpty()) return false;
 
-        BlockPos placePos = p.blockPos;
-        if (!client.world.getBlockState(placePos).isAir()) {
-            // Try adjacent
-            if (p.side != null) {
-                placePos = p.blockPos.offset(p.side);
-            } else {
-                return false;
-            }
-        }
-
-        if (client.player.squaredDistanceTo(Vec3d.ofCenter(placePos)) > (cfg.actionRange + 1.2) * (cfg.actionRange + 1.2)) {
-            return false;
-        }
-
-        BlockHitResult bhr = new BlockHitResult(
-                Vec3d.ofCenter(placePos),
-                p.side != null ? p.side.getOpposite() : Direction.UP,
-                placePos,
-                false
-        );
-
-        var result = client.interactionManager.interactBlock(client.player, Hand.MAIN_HAND, bhr);
-        if (result.isAccepted()) {
-            client.player.swingHand(Hand.MAIN_HAND);
-            return true;
-        }
-        return false;
+        BlockHitResult bhr = new BlockHitResult(p.pos, p.side, p.blockPos, false);
+        client.interactionManager.interactBlock(client.player, Hand.MAIN_HAND, bhr);
+        client.player.swingHand(Hand.MAIN_HAND);
+        return true;
     }
 
-    private static Entity findBestTarget(MinecraftClient client, Vec3d center, double radius, ModConfig cfg) {
-        Box box = new Box(center.add(-radius, -radius, -radius), center.add(radius, radius, radius));
-        List<Entity> list = client.world.getOtherEntities(client.player, box, e -> {
-            if (!(e instanceof LivingEntity) || !e.isAlive()) return false;
-            if (e instanceof PlayerEntity && !cfg.attackPlayers) return false;
-            return true;
-        });
-
-        if (list.isEmpty()) return null;
-
-        // Prefer hostiles if smart targeting is on
-        if (cfg.smartTargeting && cfg.prioritizeMobs) {
-            Entity bestHostile = null;
-            double bestDist = Double.MAX_VALUE;
-            for (Entity e : list) {
-                if (e instanceof HostileEntity) {
-                    double d = e.squaredDistanceTo(center);
-                    if (d < bestDist) {
-                        bestDist = d;
-                        bestHostile = e;
-                    }
-                }
-            }
-            if (bestHostile != null) return bestHostile;
-        }
-
-        // Fallback: nearest living
-        Entity nearest = null;
-        double nearestDist = Double.MAX_VALUE;
-        for (Entity e : list) {
-            double d = e.squaredDistanceTo(center);
-            if (d < nearestDist) {
-                nearestDist = d;
-                nearest = e;
-            }
-        }
-        return nearest;
-    }
+    // ========== Data classes ==========
 
     public enum ActionType {
-        ATTACK,
-        BREAK_OR_PLACE
+        ATTACK, BREAK_OR_PLACE
     }
 
     public static class ActionPoint {
         public Vec3d pos;
+        public ActionType type = ActionType.ATTACK;
+        public int color = 0xFFFF5C5C;
+        public long createdAt;
+        public String ownerId;
+        public Entity targetEntity;
         public BlockPos blockPos;
         public Direction side;
-        public Entity targetEntity;
-        public ActionType type;
-        public long createdAt;
-        public int color;
-        public String ownerId;
+    }
+
+    // For JSON serialization (no Entity references)
+    private static class ActionPointData {
+        double x, y, z;
+        String type;
+        int color;
+        String ownerId;
+        int blockX = Integer.MIN_VALUE, blockY, blockZ;
+        int sideId = 1;
     }
 }

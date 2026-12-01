@@ -1,8 +1,9 @@
 {
-  "key.arrowclickfx.toggle": "Вкл/Выкл ArrowClickFX",
-  "key.arrowclickfx.clear": "Очистить все стрелки и точки",
+  "category.arrowclickfx": "ArrowClickFX",
+  "key.arrowclickfx.menu": "Открыть меню",
+  "key.arrowclickfx.clear": "Очистить всё",
   "key.arrowclickfx.next_preset": "Следующий пресет",
-  "key.arrowclickfx.add_point": "Добавить точку действия",
-  "key.arrowclickfx.toggle_auto": "Вкл/Выкл автоматизацию",
-  "category.arrowclickfx": "ArrowClickFX"
+  "key.arrowclickfx.add_point": "Добавить точку",
+  "key.arrowclickfx.toggle_auto": "Автоматизация",
+  "key.arrowclickfx.cinematic": "Режим синематика"
 }

@@ -2,287 +2,277 @@ package com.arrowclickfx.render;
 
 import com.arrowclickfx.client.ArrowClickFXClient;
 import com.arrowclickfx.config.ModConfig;
+import com.arrowclickfx.fx.ComboSystem;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.util.math.MathHelper;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Random;
 
 /**
- * High-performance, visually rich cursor/arrow renderer.
- * Uses object pooling, smooth animations, glow, ripples and multiple styles.
+ * High-performance click visualizer with object pooling.
+ * Supports glow, ripple, trail, ghost echo and overdrive modulation.
  */
-public class CursorRenderer {
+public final class CursorRenderer {
 
-    private static final int POOL_SIZE = 256;
+    private static final int POOL_SIZE = 128;
     private static final List<Arrow> active = new ArrayList<>(128);
     private static final List<Arrow> pool = new ArrayList<>(POOL_SIZE);
-    private static final List<Ripple> ripples = new ArrayList<>(32);
-    private static final Random random = new Random();
+    private static final Random RANDOM = new Random();
 
-    private static long lastFpsCheck = 0;
-    private static boolean lowFpsMode = false;
+    // Trail ring buffer (zero alloc)
+    private static final int TRAIL_LEN = 20;
+    private static final double[] trailX = new double[TRAIL_LEN];
+    private static final double[] trailY = new double[TRAIL_LEN];
+    private static int trailIndex = 0;
+    private static boolean trailInited = false;
+
+    // Ghost echoes
+    private static final int GHOST_POOL = 24;
+    private static final List<Ghost> ghosts = new ArrayList<>(GHOST_POOL);
+    private static final List<Ghost> ghostPool = new ArrayList<>(GHOST_POOL);
 
     static {
-        for (int i = 0; i < POOL_SIZE; i++) {
-            pool.add(new Arrow());
-        }
+        for (int i = 0; i < POOL_SIZE; i++) pool.add(new Arrow());
+        for (int i = 0; i < GHOST_POOL; i++) ghostPool.add(new Ghost());
     }
 
     public static void addClick(double x, double y, int color, boolean isLeft) {
         ModConfig cfg = ArrowClickFXClient.CONFIG;
-        if (!cfg.showVisuals) return;
+        if (!cfg.enabled || !cfg.showVisuals) return;
 
-        updateFpsMode();
-
-        int count = getArrowCountForPreset(cfg);
-        if (lowFpsMode) count = Math.max(1, count / 2);
-
-        for (int i = 0; i < count; i++) {
-            Arrow a = obtain();
-            if (a == null) break;
-
-            float spread = "CHAOTIC".equals(cfg.preset) ? 22f : ("CYBER".equals(cfg.preset) ? 14f : 9f);
-            a.x = (float) x + (random.nextFloat() - 0.5f) * spread;
-            a.y = (float) y + (random.nextFloat() - 0.5f) * spread;
-            a.color = applyPresetColor(color, cfg, i);
-            a.size = cfg.arrowSize * (0.82f + random.nextFloat() * 0.35f);
-            a.maxLife = cfg.arrowLifetime * (0.85f + random.nextFloat() * 0.3f);
-            a.age = 0f;
-            a.rotation = cfg.randomRotation ? (random.nextFloat() * 50f - 25f) : 0f;
-            a.vx = (random.nextFloat() - 0.5f) * 0.6f;
-            a.vy = (random.nextFloat() - 0.5f) * 0.6f;
-            a.style = cfg.arrowStyle;
-            active.add(a);
+        if (cfg.reduceParticlesWhenLowFps) {
+            int fps = MinecraftClient.getInstance().getCurrentFps();
+            if (fps > 0 && fps < cfg.lowFpsThreshold && active.size() > 36) return;
         }
 
-        if (cfg.enableRipple && !lowFpsMode) {
-            ripples.add(new Ripple((float) x, (float) y, color, 0.55f));
-        }
-
-        // Hard limit
-        while (active.size() > cfg.maxArrows) {
+        if (active.size() >= cfg.maxArrows) {
             recycle(active.remove(0));
         }
+
+        Arrow a = obtain();
+        a.x = x;
+        a.y = y;
+        a.baseColor = color;
+        a.life = 1.0f;
+        a.maxLife = cfg.arrowLifetime;
+        a.size = cfg.arrowSize * (0.85f + RANDOM.nextFloat() * 0.35f);
+        a.rotation = cfg.randomRotation ? RANDOM.nextFloat() * 360f : -45f;
+        a.rotSpeed = (RANDOM.nextFloat() - 0.5f) * 180f;
+        a.isLeft = isLeft;
+        a.ripple = 0f;
+        a.glowPhase = RANDOM.nextFloat() * 6.28f;
+
+        // Overdrive boost
+        if (ComboSystem.isOverdrive()) {
+            a.size *= 1.0f + ComboSystem.getOverdrive() * 0.6f;
+            a.rotSpeed *= 1.4f;
+        }
+
+        applyPreset(a, cfg.preset);
+        active.add(a);
+
+        // Ghost echo
+        if (cfg.enableGhostEcho) {
+            spawnGhost(x, y, color, a.size);
+        }
+
+        // Update trail head
+        if (cfg.enableTrail) {
+            trailX[trailIndex] = x;
+            trailY[trailIndex] = y;
+            trailIndex = (trailIndex + 1) % TRAIL_LEN;
+            trailInited = true;
+        }
+    }
+
+    private static void applyPreset(Arrow a, String preset) {
+        switch (preset) {
+            case "CLEAN" -> { a.size *= 0.9f; a.rotSpeed *= 0.3f; }
+            case "NEON" -> { a.size *= 1.15f; a.glowPhase += 1.5f; }
+            case "RAINBOW" -> { /* color overridden in render */ }
+            case "MINIMAL" -> { a.size *= 0.7f; a.rotSpeed = 0; }
+            case "CYBER" -> { a.size *= 1.05f; a.rotSpeed *= 1.4f; }
+            default -> { /* CHAOTIC */ }
+        }
+    }
+
+    private static void spawnGhost(double x, double y, int color, float size) {
+        if (ghosts.size() >= GHOST_POOL) return;
+        Ghost g = ghostPool.isEmpty() ? new Ghost() : ghostPool.remove(ghostPool.size() - 1);
+        g.x = x; g.y = y; g.color = color; g.size = size; g.life = 1f;
+        ghosts.add(g);
     }
 
     public static void clearAll() {
         for (Arrow a : active) recycle(a);
         active.clear();
-        ripples.clear();
+        for (Ghost g : ghosts) ghostPool.add(g);
+        ghosts.clear();
     }
 
-    public static void render(DrawContext context, float tickDelta) {
+    public static void render(DrawContext ctx, float tickProgress) {
         ModConfig cfg = ArrowClickFXClient.CONFIG;
-        if (!cfg.showVisuals) return;
+        if (!cfg.enabled || !cfg.showVisuals) return;
 
-        MinecraftClient client = MinecraftClient.getInstance();
-        if (client.player == null) return;
+        float dt = 0.016f; // approx frame
 
-        // Update + render arrows
-        Iterator<Arrow> it = active.iterator();
-        while (it.hasNext()) {
-            Arrow a = it.next();
-            a.age += tickDelta * 0.05f * cfg.fadeSpeed;
+        // Trail
+        if (cfg.enableTrail && trailInited) {
+            renderTrail(ctx, cfg);
+        }
 
-            // Light drift
-            a.x += a.vx * tickDelta;
-            a.y += a.vy * tickDelta;
-            a.vx *= 0.92f;
-            a.vy *= 0.92f;
+        // Ghosts
+        if (cfg.enableGhostEcho) {
+            for (int i = ghosts.size() - 1; i >= 0; i--) {
+                Ghost g = ghosts.get(i);
+                g.life -= dt * 2.2f;
+                if (g.life <= 0) {
+                    ghosts.remove(i);
+                    ghostPool.add(g);
+                    continue;
+                }
+                int alpha = (int) (g.life * 90);
+                int col = (alpha << 24) | (g.color & 0x00FFFFFF);
+                float s = g.size * (1.4f - g.life * 0.4f);
+                // Chromatic-ish: slight offset
+                fillCentered(ctx, g.x + 1.2, g.y, s * 0.7f, (alpha / 2 << 24) | 0x00FF3333);
+                fillCentered(ctx, g.x - 1.2, g.y, s * 0.7f, (alpha / 2 << 24) | 0x003333FF);
+                fillCentered(ctx, g.x, g.y, s * 0.6f, col);
+            }
+        }
 
-            if (a.age >= a.maxLife) {
-                it.remove();
+        // Arrows
+        for (int i = active.size() - 1; i >= 0; i--) {
+            Arrow a = active.get(i);
+            a.life -= dt / a.maxLife;
+            a.rotation += a.rotSpeed * dt;
+            a.ripple += dt * 3.5f;
+            a.glowPhase += dt * 4f;
+
+            if (a.life <= 0) {
+                active.remove(i);
                 recycle(a);
                 continue;
             }
 
-            float progress = a.age / a.maxLife;
-            float alpha = (1.0f - progress);
-            alpha = alpha * alpha; // ease-out
-            alpha = MathHelper.clamp(alpha, 0f, 1f);
-
-            float scale = a.size * (1.0f - progress * 0.4f);
-            int col = applyAlpha(a.color, alpha * cfg.trailOpacity);
-
-            // Glow layer
-            if (cfg.enableGlow && !lowFpsMode) {
-                int glowCol = applyAlpha(a.color, alpha * cfg.glowStrength * 0.45f);
-                drawArrow(context, a.x, a.y, scale * 1.45f, a.rotation, glowCol, a.style);
+            int color = a.baseColor;
+            if ("RAINBOW".equals(cfg.preset)) {
+                float hue = (a.glowPhase * 40) % 360;
+                color = hsbToRgb(hue, 0.9f, 1f) | 0xFF000000;
             }
 
-            // Main arrow
-            drawArrow(context, a.x, a.y, scale, a.rotation, col, a.style);
-        }
+            float alphaMul = a.life;
+            int alpha = (int) (alphaMul * 255);
+            int col = (alpha << 24) | (color & 0x00FFFFFF);
 
-        // Ripples
-        Iterator<Ripple> rit = ripples.iterator();
-        while (rit.hasNext()) {
-            Ripple r = rit.next();
-            r.age += tickDelta * 0.05f;
-            if (r.age >= r.maxLife) {
-                rit.remove();
-                continue;
+            float s = a.size * (0.7f + a.life * 0.3f);
+
+            // Glow
+            if (cfg.enableGlow) {
+                int glowA = (int) (alpha * 0.25f);
+                int glowCol = (glowA << 24) | (color & 0x00FFFFFF);
+                fillCentered(ctx, a.x, a.y, s * 2.1f, glowCol);
             }
-            float p = r.age / r.maxLife;
-            float radius = 6f + p * 28f;
-            float a = (1f - p) * 0.55f;
-            int col = applyAlpha(r.color, a);
-            drawCircleOutline(context, r.x, r.y, radius, col, 2);
+
+            // Core arrow (simple diamond / cross)
+            drawArrow(ctx, a.x, a.y, s, a.rotation, col);
+
+            // Ripple
+            if (cfg.enableRipple && a.ripple < 1.6f) {
+                float r = s * (1.2f + a.ripple * 2.5f);
+                int rAlpha = (int) ((1f - a.ripple / 1.6f) * alpha * 0.45f);
+                int rCol = (rAlpha << 24) | (color & 0x00FFFFFF);
+                drawCircleApprox(ctx, a.x, a.y, r, rCol);
+            }
         }
     }
 
-    // ========== Drawing ==========
-
-    private static void drawArrow(DrawContext ctx, float x, float y, float scale, float rotation, int color, int style) {
-        int s = Math.max(4, (int) (9 * scale));
-
-        if (style == 2) { // Bold
-            // Thick shaft
-            ctx.fill((int) x - 2, (int) y - s / 2, (int) x + 2, (int) y + s / 2 + 3, color);
-            // Large head
-            for (int i = 0; i < s / 2 + 2; i++) {
-                int w = (s / 2 + 2) - i;
-                ctx.fill((int) x - w, (int) y - s / 2 + i - 1, (int) x + w, (int) y - s / 2 + i + 1, color);
-            }
-        } else if (style == 1) { // Classic pointer
-            // Shaft
-            ctx.fill((int) x - 1, (int) y - s / 2 + 2, (int) x + 1, (int) y + s / 2 + 2, color);
-            // Head
-            for (int i = 0; i < s / 2; i++) {
-                int w = s / 2 - i;
-                ctx.fill((int) x - w, (int) y - s / 2 + i, (int) x + w + 1, (int) y - s / 2 + i + 1, color);
-            }
-            // Small tip accent
-            ctx.fill((int) x - 1, (int) y - s / 2 - 1, (int) x + 2, (int) y - s / 2 + 1, color);
-        } else { // Simple
-            ctx.fill((int) x - 1, (int) y - s / 2, (int) x + 1, (int) y + s / 2, color);
-            ctx.fill((int) x - s / 3, (int) y - s / 2, (int) x + s / 3, (int) y - s / 2 + 3, color);
+    private static void renderTrail(DrawContext ctx, ModConfig cfg) {
+        int len = (int) (TRAIL_LEN * cfg.trailLength);
+        for (int i = 1; i < len; i++) {
+            int idx = (trailIndex - i + TRAIL_LEN) % TRAIL_LEN;
+            int prev = (trailIndex - i + 1 + TRAIL_LEN) % TRAIL_LEN;
+            float t = 1f - (float) i / len;
+            int alpha = (int) (t * t * 70);
+            int col = (alpha << 24) | (cfg.accentColor & 0x00FFFFFF);
+            double x1 = trailX[prev], y1 = trailY[prev];
+            double x2 = trailX[idx], y2 = trailY[idx];
+            // Simple thick line via rects
+            ctx.fill((int) x2, (int) y2, (int) x2 + 2, (int) y2 + 2, col);
         }
     }
 
-    private static void drawCircleOutline(DrawContext ctx, float cx, float cy, float radius, int color, int thickness) {
-        int segments = 20;
-        for (int i = 0; i < segments; i++) {
-            double angle1 = 2 * Math.PI * i / segments;
-            double angle2 = 2 * Math.PI * (i + 1) / segments;
-            int x1 = (int) (cx + Math.cos(angle1) * radius);
-            int y1 = (int) (cy + Math.sin(angle1) * radius);
-            int x2 = (int) (cx + Math.cos(angle2) * radius);
-            int y2 = (int) (cy + Math.sin(angle2) * radius);
-            // Approximate with small rects
-            ctx.fill(x1, y1, x1 + thickness, y1 + thickness, color);
+    private static void drawArrow(DrawContext ctx, double x, double y, float size, float rotDeg, int color) {
+        // Lightweight: rotated diamond + tip
+        double rad = Math.toRadians(rotDeg);
+        double cos = Math.cos(rad);
+        double sin = Math.sin(rad);
+
+        // Four points of diamond
+        double[] dx = {0, size, 0, -size * 0.5};
+        double[] dy = {-size * 1.2, 0, size * 0.5, 0};
+
+        for (int i = 0; i < 4; i++) {
+            double px = dx[i] * cos - dy[i] * sin;
+            double py = dx[i] * sin + dy[i] * cos;
+            fillCentered(ctx, x + px, y + py, size * 0.35f, color);
+        }
+        // Center core
+        fillCentered(ctx, x, y, size * 0.45f, color);
+    }
+
+    private static void drawCircleApprox(DrawContext ctx, double cx, double cy, float r, int color) {
+        // 8-point approximation, cheap
+        for (int i = 0; i < 8; i++) {
+            double a = i * Math.PI / 4;
+            double px = cx + Math.cos(a) * r;
+            double py = cy + Math.sin(a) * r;
+            fillCentered(ctx, px, py, 1.6f, color);
         }
     }
 
-    // ========== Helpers ==========
-
-    private static int getArrowCountForPreset(ModConfig cfg) {
-        return switch (cfg.preset) {
-            case "CHAOTIC" -> 4 + random.nextInt(5);
-            case "RAINBOW" -> 3;
-            case "CYBER"   -> 3;
-            case "NEON"    -> 2;
-            case "CLEAN"   -> 1;
-            default        -> 1; // MINIMAL
-        };
-    }
-
-    private static int applyPresetColor(int base, ModConfig cfg, int index) {
-        if ("RAINBOW".equals(cfg.preset)) {
-            float hue = (System.currentTimeMillis() % 3000) / 3000f + index * 0.15f;
-            return hsbToRgb(hue % 1f, 0.85f, 1f) | 0xFF000000;
-        }
-        if ("NEON".equals(cfg.preset)) {
-            return base | 0xFF000000;
-        }
-        if ("CYBER".equals(cfg.preset)) {
-            return (index % 2 == 0) ? 0xFF00F0FF : 0xFFFF00AA;
-        }
-        return base;
+    private static void fillCentered(DrawContext ctx, double x, double y, float size, int color) {
+        int s = Math.max(1, (int) size);
+        ctx.fill((int) x - s / 2, (int) y - s / 2, (int) x + s / 2 + 1, (int) y + s / 2 + 1, color);
     }
 
     private static int hsbToRgb(float hue, float sat, float bri) {
-        int r = 0, g = 0, b = 0;
-        if (sat == 0) {
-            r = g = b = (int) (bri * 255);
-        } else {
-            float h = (hue - (float) Math.floor(hue)) * 6f;
-            float f = h - (float) Math.floor(h);
-            float p = bri * (1f - sat);
-            float q = bri * (1f - sat * f);
-            float t = bri * (1f - sat * (1f - f));
-            switch ((int) h) {
-                case 0 -> { r = (int) (bri * 255); g = (int) (t * 255); b = (int) (p * 255); }
-                case 1 -> { r = (int) (q * 255); g = (int) (bri * 255); b = (int) (p * 255); }
-                case 2 -> { r = (int) (p * 255); g = (int) (bri * 255); b = (int) (t * 255); }
-                case 3 -> { r = (int) (p * 255); g = (int) (q * 255); b = (int) (bri * 255); }
-                case 4 -> { r = (int) (t * 255); g = (int) (p * 255); b = (int) (bri * 255); }
-                case 5 -> { r = (int) (bri * 255); g = (int) (p * 255); b = (int) (q * 255); }
-            }
-        }
-        return (r << 16) | (g << 8) | b;
-    }
-
-    private static int applyAlpha(int color, float alpha) {
-        alpha = MathHelper.clamp(alpha, 0f, 1f);
-        int a = (int) (((color >> 24) & 0xFF) * alpha);
-        return (a << 24) | (color & 0x00FFFFFF);
-    }
-
-    private static void updateFpsMode() {
-        ModConfig cfg = ArrowClickFXClient.CONFIG;
-        if (!cfg.reduceParticlesWhenLowFps) {
-            lowFpsMode = false;
-            return;
-        }
-        long now = System.currentTimeMillis();
-        if (now - lastFpsCheck > 1000) {
-            lastFpsCheck = now;
-            MinecraftClient c = MinecraftClient.getInstance();
-            // Simple heuristic
-            lowFpsMode = c.getCurrentFps() < cfg.lowFpsThreshold;
-        }
+        float c = bri * sat;
+        float x = c * (1 - Math.abs((hue / 60) % 2 - 1));
+        float m = bri - c;
+        float r = 0, g = 0, b = 0;
+        if (hue < 60) { r = c; g = x; }
+        else if (hue < 120) { r = x; g = c; }
+        else if (hue < 180) { g = c; b = x; }
+        else if (hue < 240) { g = x; b = c; }
+        else if (hue < 300) { r = x; b = c; }
+        else { r = c; b = x; }
+        int ri = (int) ((r + m) * 255);
+        int gi = (int) ((g + m) * 255);
+        int bi = (int) ((b + m) * 255);
+        return (ri << 16) | (gi << 8) | bi;
     }
 
     private static Arrow obtain() {
-        if (pool.isEmpty()) return null;
-        return pool.remove(pool.size() - 1);
+        return pool.isEmpty() ? new Arrow() : pool.remove(pool.size() - 1);
     }
 
     private static void recycle(Arrow a) {
-        if (pool.size() < POOL_SIZE) {
-            pool.add(a);
-        }
+        if (pool.size() < POOL_SIZE) pool.add(a);
     }
 
-    // ========== Data classes ==========
-
-    public static class Arrow {
-        public float x, y;
-        public int color;
-        public float size;
-        public float maxLife;
-        public float age;
-        public float rotation;
-        public float vx, vy;
-        public int style;
+    private static final class Arrow {
+        double x, y;
+        int baseColor;
+        float life, maxLife, size, rotation, rotSpeed, ripple, glowPhase;
+        boolean isLeft;
     }
 
-    public static class Ripple {
-        public float x, y;
-        public int color;
-        public float maxLife;
-        public float age = 0f;
-
-        public Ripple(float x, float y, int color, float maxLife) {
-            this.x = x;
-            this.y = y;
-            this.color = color;
-            this.maxLife = maxLife;
-        }
+    private static final class Ghost {
+        double x, y;
+        int color;
+        float size, life;
     }
 }

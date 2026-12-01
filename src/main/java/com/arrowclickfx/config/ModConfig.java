@@ -4,104 +4,153 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import net.fabricmc.loader.api.FabricLoader;
 
-import java.io.File;
-import java.io.FileReader;
-import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
+/**
+ * Central configuration. Public fields for Gson.
+ */
 public class ModConfig {
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-    private static final File CONFIG_FILE = new File(FabricLoader.getInstance().getConfigDir().toFile(), "arrowclickfx.json");
+    private static final Path CONFIG_PATH = FabricLoader.getInstance()
+            .getConfigDir().resolve("arrowclickfx.json");
 
-    // ========== GENERAL ==========
+    // ===== Core =====
     public boolean enabled = true;
-    public boolean onlySingleplayer = true;
     public boolean showVisuals = true;
-    public boolean enableAutomation = false;
-    public boolean showHudInfo = true;
+    public boolean onlySingleplayer = true;
+    public boolean persistPoints = true;
 
-    // ========== VISUAL ==========
-    public String preset = "CHAOTIC"; // CHAOTIC, CLEAN, NEON, RAINBOW, MINIMAL, CYBER
-    public float arrowSize = 1.15f;
-    public float arrowLifetime = 1.8f;
-    public float fadeSpeed = 1.1f;
-    public int maxArrows = 180;
+    // ===== Visuals =====
+    public String preset = "CHAOTIC";
+    public float arrowSize = 1.0f;
+    public float arrowLifetime = 0.55f;
+    public int maxArrows = 80;
     public boolean randomRotation = true;
     public boolean enableGlow = true;
     public boolean enableRipple = true;
     public boolean enableTrail = true;
-    public float trailOpacity = 0.75f;
-    public float glowStrength = 0.55f;
-    public int arrowStyle = 1; // 0 = simple, 1 = classic pointer, 2 = bold
+    public float trailLength = 0.7f;
+    public boolean enableGhostEcho = true;
+    public int leftClickColor = 0xFF55FFFF;
+    public int rightClickColor = 0xFFFF55FF;
+    public float glowStrength = 1.0f;
 
-    // Colors (ARGB)
-    public int leftClickColor  = 0xFFFFF06E;
-    public int rightClickColor = 0xFF6EFF9A;
-    public int attackColor     = 0xFFFF5C5C;
-    public int placeColor      = 0xFF5CB8FF;
-    public int breakColor      = 0xFFFF9A5C;
-
-    // ========== AUTOMATION ==========
-    public float actionRange = 4.5f;
-    public int actionDelayMs = 140;
-    public boolean autoAttack = true;
-    public boolean autoBreak = false;
-    public boolean autoPlace = false;
-    public boolean prioritizeMobs = true;
-    public boolean attackPlayers = false;
-    public int maxActivePoints = 10;
-    public float pointLifetimeSec = 45.0f;
-    public boolean showPointMarkers = true;
-    public boolean smartTargeting = true;
-
-    // ========== PERFORMANCE ==========
+    // ===== Performance =====
     public boolean reduceParticlesWhenLowFps = true;
     public int lowFpsThreshold = 45;
+    public boolean enableFrustumCulling = true;
     public boolean useObjectPooling = true;
 
-    public static ModConfig load() {
-        if (CONFIG_FILE.exists()) {
-            try (FileReader reader = new FileReader(CONFIG_FILE)) {
-                ModConfig cfg = GSON.fromJson(reader, ModConfig.class);
-                if (cfg != null) return cfg;
-            } catch (Exception e) {
-                System.err.println("[ArrowClickFX] Failed to load config: " + e.getMessage());
-            }
-        }
-        ModConfig config = new ModConfig();
-        config.save();
-        return config;
-    }
+    // ===== Automation (new names + legacy aliases used by ActionManager) =====
+    public boolean enableAutomation = false;
+    public float actionRadius = 4.5f;
+    public float actionRange = 4.5f;          // alias
+    public int actionDelayMs = 180;
+    public boolean preferHostile = true;
+    public boolean prioritizeMobs = true;     // alias
+    public boolean canBreakBlocks = true;
+    public boolean autoBreak = true;          // alias
+    public boolean canPlaceBlocks = false;
+    public boolean autoPlace = false;         // alias
+    public boolean canAttack = true;
+    public boolean autoAttack = true;         // alias
+    public boolean smartTargeting = true;
+    public int maxActionPoints = 12;
+    public int maxActivePoints = 12;          // alias
+    public float pointLifetimeSec = 0;           // 0 = infinite
+    public boolean showPointMarkers = true;
+    public float markerScale = 1.0f;
+    public boolean markerRotate = true;
+    public boolean markersThroughWalls = false;
 
-    public void save() {
-        try (FileWriter writer = new FileWriter(CONFIG_FILE)) {
-            GSON.toJson(this, writer);
-        } catch (IOException e) {
-            System.err.println("[ArrowClickFX] Failed to save config: " + e.getMessage());
-        }
-    }
+    // ===== Combo / Overdrive =====
+    public boolean enableCombo = true;
+    public int comboTimeoutMs = 900;
+    public boolean overdriveEnabled = true;
+    public float overdriveThreshold = 8.0f;
 
-    public void nextPreset() {
-        switch (preset) {
-            case "CHAOTIC" -> preset = "CLEAN";
-            case "CLEAN"   -> preset = "NEON";
-            case "NEON"    -> preset = "RAINBOW";
-            case "RAINBOW" -> preset = "MINIMAL";
-            case "MINIMAL" -> preset = "CYBER";
-            default        -> preset = "CHAOTIC";
-        }
-    }
+    // ===== HUD =====
+    public boolean showHud = true;
+    public boolean showHudInfo = true;
+    public boolean showCps = true;
+    public boolean showPreset = true;
+    public boolean showPointsCount = true;
+    public int hudX = 8;
+    public int hudY = 8;
+
+    // ===== Cinematic =====
+    public boolean cinematicMode = false;
+
+    // ===== Sounds =====
+    public boolean enableSounds = true;
+    public float soundVolume = 0.35f;
+    public float pitchRandom = 0.12f;
+
+    // ===== Theme =====
+    public int accentColor = 0xFF00E5FF;
+    public float uiOpacity = 0.82f;
+    public float uiRoundness = 8f;
+    public float uiAnimSpeed = 1.0f;
 
     public String getPresetDisplayName() {
         return switch (preset) {
-            case "CHAOTIC" -> "Chaotic";
-            case "CLEAN"   -> "Clean";
-            case "NEON"    -> "Neon";
+            case "CLEAN" -> "Clean";
+            case "NEON" -> "Neon";
             case "RAINBOW" -> "Rainbow";
             case "MINIMAL" -> "Minimal";
-            case "CYBER"   -> "Cyber";
-            default        -> preset;
+            case "CYBER" -> "Cyber";
+            default -> "Chaotic";
         };
+    }
+
+    public void nextPreset() {
+        preset = switch (preset) {
+            case "CHAOTIC" -> "CLEAN";
+            case "CLEAN" -> "NEON";
+            case "NEON" -> "RAINBOW";
+            case "RAINBOW" -> "MINIMAL";
+            case "MINIMAL" -> "CYBER";
+            default -> "CHAOTIC";
+        };
+    }
+
+    /** Keep aliases in sync when saving from new UI */
+    public void syncAliases() {
+        actionRange = actionRadius;
+        prioritizeMobs = preferHostile;
+        autoBreak = canBreakBlocks;
+        autoPlace = canPlaceBlocks;
+        autoAttack = canAttack;
+        maxActivePoints = maxActionPoints;
+        showHudInfo = showHud;
+    }
+
+    public static ModConfig load() {
+        if (Files.exists(CONFIG_PATH)) {
+            try {
+                String json = Files.readString(CONFIG_PATH);
+                ModConfig cfg = GSON.fromJson(json, ModConfig.class);
+                if (cfg != null) {
+                    cfg.syncAliases();
+                    return cfg;
+                }
+            } catch (Exception ignored) {}
+        }
+        ModConfig fresh = new ModConfig();
+        fresh.save();
+        return fresh;
+    }
+
+    public void save() {
+        syncAliases();
+        try {
+            Files.createDirectories(CONFIG_PATH.getParent());
+            Files.writeString(CONFIG_PATH, GSON.toJson(this));
+        } catch (IOException e) {
+            System.err.println("[ArrowClickFX] Failed to save config: " + e.getMessage());
+        }
     }
 }

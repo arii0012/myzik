@@ -1,168 +1,104 @@
 package com.arrowclickfx.config;
 
+import com.arrowclickfx.client.ArrowClickFXClient;
 import com.terraformersmc.modmenu.api.ConfigScreenFactory;
 import com.terraformersmc.modmenu.api.ModMenuApi;
 import me.shedaniel.clothconfig2.api.ConfigBuilder;
 import me.shedaniel.clothconfig2.api.ConfigCategory;
 import me.shedaniel.clothconfig2.api.ConfigEntryBuilder;
-import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 
+/**
+ * Cloth Config + Mod Menu integration (fallback UI).
+ * Primary UI is CustomClickGuiScreen (Right Shift).
+ */
 public class ModMenuIntegration implements ModMenuApi {
 
     @Override
     public ConfigScreenFactory<?> getModConfigScreenFactory() {
-        return ModMenuIntegration::createConfigScreen;
-    }
+        return parent -> {
+            ModConfig cfg = ArrowClickFXClient.CONFIG;
 
-    public static Screen createConfigScreen(Screen parent) {
-        ModConfig cfg = com.arrowclickfx.client.ArrowClickFXClient.CONFIG;
+            ConfigBuilder builder = ConfigBuilder.create()
+                    .setParentScreen(parent)
+                    .setTitle(Text.literal("ArrowClickFX Config"))
+                    .setSavingRunnable(cfg::save);
 
-        ConfigBuilder builder = ConfigBuilder.create()
-                .setParentScreen(parent)
-                .setTitle(Text.literal("ArrowClickFX — Settings"))
-                .setSavingRunnable(cfg::save)
-                .setTransparentBackground(true);
+            ConfigEntryBuilder entry = builder.entryBuilder();
 
-        ConfigEntryBuilder eb = builder.entryBuilder();
+            // --- General ---
+            ConfigCategory general = builder.getOrCreateCategory(Text.literal("General"));
+            general.addEntry(entry.startBooleanToggle(Text.literal("Enabled"), cfg.enabled)
+                    .setDefaultValue(true).setSaveConsumer(v -> cfg.enabled = v).build());
+            general.addEntry(entry.startBooleanToggle(Text.literal("Show Visuals"), cfg.showVisuals)
+                    .setDefaultValue(true).setSaveConsumer(v -> cfg.showVisuals = v).build());
+            general.addEntry(entry.startBooleanToggle(Text.literal("Only Singleplayer"), cfg.onlySingleplayer)
+                    .setDefaultValue(true).setSaveConsumer(v -> cfg.onlySingleplayer = v).build());
+            general.addEntry(entry.startBooleanToggle(Text.literal("Cinematic Mode"), cfg.cinematicMode)
+                    .setDefaultValue(false).setSaveConsumer(v -> cfg.cinematicMode = v).build());
 
-        // ========== GENERAL ==========
-        ConfigCategory general = builder.getOrCreateCategory(Text.literal("§eGeneral"));
+            // --- Visuals ---
+            ConfigCategory visuals = builder.getOrCreateCategory(Text.literal("Visuals"));
+            visuals.addEntry(entry.startBooleanToggle(Text.literal("Glow"), cfg.enableGlow)
+                    .setDefaultValue(true).setSaveConsumer(v -> cfg.enableGlow = v).build());
+            visuals.addEntry(entry.startBooleanToggle(Text.literal("Ripple"), cfg.enableRipple)
+                    .setDefaultValue(true).setSaveConsumer(v -> cfg.enableRipple = v).build());
+            visuals.addEntry(entry.startBooleanToggle(Text.literal("Trail"), cfg.enableTrail)
+                    .setDefaultValue(true).setSaveConsumer(v -> cfg.enableTrail = v).build());
+            visuals.addEntry(entry.startBooleanToggle(Text.literal("Ghost Echo"), cfg.enableGhostEcho)
+                    .setDefaultValue(true).setSaveConsumer(v -> cfg.enableGhostEcho = v).build());
+            visuals.addEntry(entry.startFloatField(Text.literal("Arrow Size"), cfg.arrowSize)
+                    .setDefaultValue(1.0f).setMin(0.3f).setMax(3.0f)
+                    .setSaveConsumer(v -> cfg.arrowSize = v).build());
+            visuals.addEntry(entry.startFloatField(Text.literal("Arrow Lifetime"), cfg.arrowLifetime)
+                    .setDefaultValue(0.55f).setMin(0.15f).setMax(2.0f)
+                    .setSaveConsumer(v -> cfg.arrowLifetime = v).build());
+            visuals.addEntry(entry.startIntField(Text.literal("Max Arrows"), cfg.maxArrows)
+                    .setDefaultValue(80).setMin(10).setMax(200)
+                    .setSaveConsumer(v -> cfg.maxArrows = v).build());
 
-        general.addEntry(eb.startBooleanToggle(Text.literal("Enable Mod"), cfg.enabled)
-                .setDefaultValue(true)
-                .setTooltip(Text.literal("Master switch for the entire mod"))
-                .setSaveConsumer(v -> cfg.enabled = v)
-                .build());
+            // --- Automation ---
+            ConfigCategory auto = builder.getOrCreateCategory(Text.literal("Automation"));
+            auto.addEntry(entry.startBooleanToggle(Text.literal("Enable Automation"), cfg.enableAutomation)
+                    .setDefaultValue(false).setSaveConsumer(v -> cfg.enableAutomation = v).build());
+            auto.addEntry(entry.startBooleanToggle(Text.literal("Persist Points"), cfg.persistPoints)
+                    .setDefaultValue(true).setSaveConsumer(v -> cfg.persistPoints = v).build());
+            auto.addEntry(entry.startBooleanToggle(Text.literal("Attack"), cfg.canAttack)
+                    .setDefaultValue(true).setSaveConsumer(v -> cfg.canAttack = v).build());
+            auto.addEntry(entry.startBooleanToggle(Text.literal("Break Blocks"), cfg.canBreakBlocks)
+                    .setDefaultValue(true).setSaveConsumer(v -> cfg.canBreakBlocks = v).build());
+            auto.addEntry(entry.startBooleanToggle(Text.literal("Place Blocks"), cfg.canPlaceBlocks)
+                    .setDefaultValue(false).setSaveConsumer(v -> cfg.canPlaceBlocks = v).build());
+            auto.addEntry(entry.startBooleanToggle(Text.literal("Prefer Hostile"), cfg.preferHostile)
+                    .setDefaultValue(true).setSaveConsumer(v -> cfg.preferHostile = v).build());
+            auto.addEntry(entry.startFloatField(Text.literal("Action Radius"), cfg.actionRadius)
+                    .setDefaultValue(4.5f).setMin(1.5f).setMax(8.0f)
+                    .setSaveConsumer(v -> cfg.actionRadius = v).build());
+            auto.addEntry(entry.startIntField(Text.literal("Action Delay (ms)"), cfg.actionDelayMs)
+                    .setDefaultValue(180).setMin(50).setMax(1000)
+                    .setSaveConsumer(v -> cfg.actionDelayMs = v).build());
 
-        general.addEntry(eb.startBooleanToggle(Text.literal("Only in Singleplayer"), cfg.onlySingleplayer)
-                .setDefaultValue(true)
-                .setTooltip(Text.literal("Strongly recommended. Disables automation on multiplayer."))
-                .setSaveConsumer(v -> cfg.onlySingleplayer = v)
-                .build());
+            // --- Performance ---
+            ConfigCategory perf = builder.getOrCreateCategory(Text.literal("Performance"));
+            perf.addEntry(entry.startBooleanToggle(Text.literal("Reduce on Low FPS"), cfg.reduceParticlesWhenLowFps)
+                    .setDefaultValue(true).setSaveConsumer(v -> cfg.reduceParticlesWhenLowFps = v).build());
+            perf.addEntry(entry.startIntField(Text.literal("Low FPS Threshold"), cfg.lowFpsThreshold)
+                    .setDefaultValue(45).setMin(20).setMax(100)
+                    .setSaveConsumer(v -> cfg.lowFpsThreshold = v).build());
+            perf.addEntry(entry.startBooleanToggle(Text.literal("Frustum Culling"), cfg.enableFrustumCulling)
+                    .setDefaultValue(true).setSaveConsumer(v -> cfg.enableFrustumCulling = v).build());
 
-        general.addEntry(eb.startBooleanToggle(Text.literal("Show Visual Arrows"), cfg.showVisuals)
-                .setDefaultValue(true)
-                .setSaveConsumer(v -> cfg.showVisuals = v)
-                .build());
+            // --- Combo ---
+            ConfigCategory combo = builder.getOrCreateCategory(Text.literal("Combo"));
+            combo.addEntry(entry.startBooleanToggle(Text.literal("Enable Combo"), cfg.enableCombo)
+                    .setDefaultValue(true).setSaveConsumer(v -> cfg.enableCombo = v).build());
+            combo.addEntry(entry.startBooleanToggle(Text.literal("Overdrive"), cfg.overdriveEnabled)
+                    .setDefaultValue(true).setSaveConsumer(v -> cfg.overdriveEnabled = v).build());
+            combo.addEntry(entry.startFloatField(Text.literal("Overdrive CPS Threshold"), cfg.overdriveThreshold)
+                    .setDefaultValue(8.0f).setMin(4.0f).setMax(20.0f)
+                    .setSaveConsumer(v -> cfg.overdriveThreshold = v).build());
 
-        general.addEntry(eb.startBooleanToggle(Text.literal("Enable Automation"), cfg.enableAutomation)
-                .setDefaultValue(false)
-                .setTooltip(Text.literal("Allows Action Points to attack / break / place"))
-                .setSaveConsumer(v -> cfg.enableAutomation = v)
-                .build());
-
-        general.addEntry(eb.startBooleanToggle(Text.literal("Show HUD Info"), cfg.showHudInfo)
-                .setDefaultValue(true)
-                .setSaveConsumer(v -> cfg.showHudInfo = v)
-                .build());
-
-        // ========== VISUAL ==========
-        ConfigCategory visual = builder.getOrCreateCategory(Text.literal("§bVisual"));
-
-        visual.addEntry(eb.startFloatField(Text.literal("Arrow Size"), cfg.arrowSize)
-                .setDefaultValue(1.15f).setMin(0.4f).setMax(3.0f)
-                .setSaveConsumer(v -> cfg.arrowSize = v).build());
-
-        visual.addEntry(eb.startFloatField(Text.literal("Arrow Lifetime (seconds)"), cfg.arrowLifetime)
-                .setDefaultValue(1.8f).setMin(0.3f).setMax(6.0f)
-                .setSaveConsumer(v -> cfg.arrowLifetime = v).build());
-
-        visual.addEntry(eb.startFloatField(Text.literal("Fade Speed"), cfg.fadeSpeed)
-                .setDefaultValue(1.1f).setMin(0.3f).setMax(3.0f)
-                .setSaveConsumer(v -> cfg.fadeSpeed = v).build());
-
-        visual.addEntry(eb.startIntField(Text.literal("Max Arrows on Screen"), cfg.maxArrows)
-                .setDefaultValue(180).setMin(20).setMax(400)
-                .setSaveConsumer(v -> cfg.maxArrows = v).build());
-
-        visual.addEntry(eb.startBooleanToggle(Text.literal("Random Rotation"), cfg.randomRotation)
-                .setDefaultValue(true)
-                .setSaveConsumer(v -> cfg.randomRotation = v).build());
-
-        visual.addEntry(eb.startBooleanToggle(Text.literal("Enable Glow"), cfg.enableGlow)
-                .setDefaultValue(true)
-                .setSaveConsumer(v -> cfg.enableGlow = v).build());
-
-        visual.addEntry(eb.startBooleanToggle(Text.literal("Enable Click Ripple"), cfg.enableRipple)
-                .setDefaultValue(true)
-                .setSaveConsumer(v -> cfg.enableRipple = v).build());
-
-        visual.addEntry(eb.startFloatField(Text.literal("Glow Strength"), cfg.glowStrength)
-                .setDefaultValue(0.55f).setMin(0.0f).setMax(1.0f)
-                .setSaveConsumer(v -> cfg.glowStrength = v).build());
-
-        visual.addEntry(eb.startFloatField(Text.literal("Trail Opacity"), cfg.trailOpacity)
-                .setDefaultValue(0.75f).setMin(0.1f).setMax(1.0f)
-                .setSaveConsumer(v -> cfg.trailOpacity = v).build());
-
-        visual.addEntry(eb.startIntSlider(Text.literal("Arrow Style"), cfg.arrowStyle, 0, 2)
-                .setDefaultValue(1)
-                .setTooltip(Text.literal("0 = Simple, 1 = Classic Pointer, 2 = Bold"))
-                .setSaveConsumer(v -> cfg.arrowStyle = v)
-                .build());
-
-        // ========== AUTOMATION ==========
-        ConfigCategory auto = builder.getOrCreateCategory(Text.literal("§cAutomation"));
-
-        auto.addEntry(eb.startFloatField(Text.literal("Action Range"), cfg.actionRange)
-                .setDefaultValue(4.5f).setMin(2.0f).setMax(6.0f)
-                .setTooltip(Text.literal("How far action points can reach"))
-                .setSaveConsumer(v -> cfg.actionRange = v).build());
-
-        auto.addEntry(eb.startIntField(Text.literal("Action Delay (ms)"), cfg.actionDelayMs)
-                .setDefaultValue(140).setMin(40).setMax(1000)
-                .setSaveConsumer(v -> cfg.actionDelayMs = v).build());
-
-        auto.addEntry(eb.startBooleanToggle(Text.literal("Auto Attack"), cfg.autoAttack)
-                .setDefaultValue(true)
-                .setSaveConsumer(v -> cfg.autoAttack = v).build());
-
-        auto.addEntry(eb.startBooleanToggle(Text.literal("Auto Break Blocks"), cfg.autoBreak)
-                .setDefaultValue(false)
-                .setSaveConsumer(v -> cfg.autoBreak = v).build());
-
-        auto.addEntry(eb.startBooleanToggle(Text.literal("Auto Place Blocks"), cfg.autoPlace)
-                .setDefaultValue(false)
-                .setSaveConsumer(v -> cfg.autoPlace = v).build());
-
-        auto.addEntry(eb.startBooleanToggle(Text.literal("Prioritize Hostile Mobs"), cfg.prioritizeMobs)
-                .setDefaultValue(true)
-                .setSaveConsumer(v -> cfg.prioritizeMobs = v).build());
-
-        auto.addEntry(eb.startBooleanToggle(Text.literal("Smart Targeting"), cfg.smartTargeting)
-                .setDefaultValue(true)
-                .setSaveConsumer(v -> cfg.smartTargeting = v).build());
-
-        auto.addEntry(eb.startBooleanToggle(Text.literal("Attack Players"), cfg.attackPlayers)
-                .setDefaultValue(false)
-                .setTooltip(Text.literal("Dangerous. Keep disabled unless you know what you are doing."))
-                .setSaveConsumer(v -> cfg.attackPlayers = v).build());
-
-        auto.addEntry(eb.startIntField(Text.literal("Max Active Points"), cfg.maxActivePoints)
-                .setDefaultValue(10).setMin(1).setMax(25)
-                .setSaveConsumer(v -> cfg.maxActivePoints = v).build());
-
-        auto.addEntry(eb.startFloatField(Text.literal("Point Lifetime (seconds)"), cfg.pointLifetimeSec)
-                .setDefaultValue(45.0f).setMin(5.0f).setMax(300.0f)
-                .setSaveConsumer(v -> cfg.pointLifetimeSec = v).build());
-
-        // ========== PERFORMANCE ==========
-        ConfigCategory perf = builder.getOrCreateCategory(Text.literal("§aPerformance"));
-
-        perf.addEntry(eb.startBooleanToggle(Text.literal("Reduce Effects on Low FPS"), cfg.reduceParticlesWhenLowFps)
-                .setDefaultValue(true)
-                .setSaveConsumer(v -> cfg.reduceParticlesWhenLowFps = v).build());
-
-        perf.addEntry(eb.startIntField(Text.literal("Low FPS Threshold"), cfg.lowFpsThreshold)
-                .setDefaultValue(45).setMin(20).setMax(100)
-                .setSaveConsumer(v -> cfg.lowFpsThreshold = v).build());
-
-        perf.addEntry(eb.startBooleanToggle(Text.literal("Use Object Pooling"), cfg.useObjectPooling)
-                .setDefaultValue(true)
-                .setTooltip(Text.literal("Reduces garbage collection pressure"))
-                .setSaveConsumer(v -> cfg.useObjectPooling = v).build());
-
-        return builder.build();
+            return builder.build();
+        };
     }
 }
