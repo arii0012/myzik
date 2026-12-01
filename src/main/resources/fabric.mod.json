@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "id": "arrowclickfx",
+  "version": "${version}",
+  "name": "ArrowClickFX",
+  "description": "Advanced click visualizer with multi-cursor automation. Place, break, attack and more with fully configurable virtual cursors.",
+  "authors": [
+    "Grok"
+  ],
+  "contact": {
+    "homepage": "https://github.com/yourname/ArrowClickFX",
+    "sources": "https://github.com/yourname/ArrowClickFX"
+  },
+  "license": "MIT",
+  "icon": "assets/arrowclickfx/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.arrowclickfx.client.ArrowClickFXClient"
+    ],
+    "modmenu": [
+      "com.arrowclickfx.config.ModMenuIntegration"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*",
+    "cloth-config": "*"
+  },
+  "suggests": {
+    "modmenu": "*"
+  }
+}

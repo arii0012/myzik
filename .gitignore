@@ -1,0 +1,36 @@
+# Gradle
+.gradle/
+build/
+out/
+bin/
+!gradle/wrapper/gradle-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+*.swp
+.classpath
+.project
+.settings/
+bin/
+
+# Minecraft
+run/
+logs/
+crash-reports/
+options.txt
+saves/
+resourcepacks/
+screenshots/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Other
+*.log
+*.jar
+!gradle/wrapper/*.jar
