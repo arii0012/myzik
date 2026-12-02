@@ -12,5 +12,7 @@
   "key.arrowclickfx.combat_pulse": "Radar Pulse",
   "key.arrowclickfx.ability_wheel": "Hold to Open Ability Wheel",
   "key.arrowclickfx.ability_use": "Use Selected Swarm Ability",
-  "key.arrowclickfx.shield": "Hold to Raise Cursor Shield"
+  "key.arrowclickfx.shield": "Hold B to Raise Cursor Shield",
+  "key.arrowclickfx.attack_all": "Attack All Visible Targets",
+  "key.arrowclickfx.scaffold": "Hold Z to Place Blocks Underfoot"
 }
