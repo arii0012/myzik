@@ -63,6 +63,27 @@ public final class BlueprintAssist {
         if (!scaffoldHeld || cooldown > 0 || !cfg.blueprintAssistEnabled) return;
         if (cfg.blueprintForwardBridge && tryForwardBridge(client, cfg)) return;
 
+        // While Z is held, bridge the block directly under a moving player at an edge.
+        // Standing still never consumes blocks.
+        Vec3d horizontalMotion = player.getVelocity();
+        if (player.isOnGround() && !player.isSneaking()
+                && horizontalMotion.x * horizontalMotion.x + horizontalMotion.z * horizontalMotion.z > 0.0025) {
+            BlockPos underfoot = BlockPos.ofFloored(player.getX(), player.getY() - 1.0, player.getZ());
+            if (client.world.getBlockState(underfoot).isAir()) {
+                int slot = findBlockSlot(client);
+                if (slot >= 0) {
+                    for (Direction direction : Direction.values()) {
+                        BlockPos anchor = underfoot.offset(direction);
+                        if (!client.world.getBlockState(anchor).isAir()
+                                && placeFromHotbar(client, slot, anchor, direction.getOpposite())) {
+                            cooldown = 1;
+                            return;
+                        }
+                    }
+                }
+            }
+        }
+
         if (player.getVelocity().y > -0.08 || player.isOnGround() || player.getAbilities().flying) return;
         BlockPos target = BlockPos.ofFloored(player.getX(), player.getY() - 1.0, player.getZ());
         if (!client.world.getBlockState(target).isAir()) return;
