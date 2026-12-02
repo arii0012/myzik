@@ -90,9 +90,8 @@ public class ArrowClickFXClient implements ClientModInitializer {
         KeybindRegistry.load();
         EffectTimeline.load();
         WorldMarkers.register();
-        // The previous SwarmRenderer was entirely line-based (wireframe/laser
-        // segments). Keep it disabled until the replacement solid-mesh renderer
-        // is installed; never reintroduce the crash-prone line vertex path.
+        // Render the swarm as solid baked 3D cursor models (no line buffers).
+        SwarmRenderer.register();
         CombatAbilityRenderer.register();
         WorldComboRenderer.register();
         CustomParticleRenderer.register();
