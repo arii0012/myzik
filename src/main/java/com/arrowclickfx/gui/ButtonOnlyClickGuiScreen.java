@@ -297,6 +297,8 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                         () -> c.sceneSlot = (c.sceneSlot + 1) % 3, null);
                 addAction("sceneSave", () -> "§aСохранить визуальную сцену",
                         () -> com.arrowclickfx.config.ScenePresetManager.save(c.sceneSlot), null);
+                addToggle("worldProfiles", () -> "Автопрофили миров  " + onOff(c.worldProfilesEnabled),
+                        () -> c.worldProfilesEnabled = !c.worldProfilesEnabled, null);
                 addAction("sceneLoad", () -> "§eЗагрузить визуальную сцену  §7(" +
                                 (com.arrowclickfx.config.ScenePresetManager.exists(c.sceneSlot) ? "сохранена" : "пусто") + ")",
                         () -> com.arrowclickfx.config.ScenePresetManager.load(c.sceneSlot), null);
