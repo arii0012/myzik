@@ -20,6 +20,8 @@ import com.arrowclickfx.swarm.DeflectorDome;
 import com.arrowclickfx.swarm.EchoGhostReplay;
 import com.arrowclickfx.swarm.BlueprintAssist;
 import com.arrowclickfx.swarm.ParkourAssist;
+import com.arrowclickfx.swarm.SwarmAmbientEffects;
+import com.arrowclickfx.swarm.CinematicOverlay;
 
 import com.arrowclickfx.swarm.KillDeathFxRenderer;
 import com.arrowclickfx.swarm.RemoteWorkerController;
@@ -198,6 +200,7 @@ public class ArrowClickFXClient implements ClientModInitializer {
                 EchoGhostReplay.tick(client);
                 BlueprintAssist.tick(client);
                 ParkourAssist.tick(client);
+                SwarmAmbientEffects.tick(client);
             }
 
             // Death detection
@@ -229,6 +232,7 @@ public class ArrowClickFXClient implements ClientModInitializer {
             KillDeathFxRenderer.renderOverlay(context);
             WorldComboRenderer.renderHud(context);
             ToastManager.render(context, client.getWindow().getScaledWidth(), client.getWindow().getScaledHeight());
+            CinematicOverlay.render(context);
             } catch (Throwable ignored) {}
         });
     }
