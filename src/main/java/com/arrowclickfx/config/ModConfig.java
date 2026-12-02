@@ -216,7 +216,7 @@ public class ModConfig {
     public UiAnimationPreset uiAnimPreset = UiAnimationPreset.APPLE_SPRING;
     public ClickAnimationStyle clickAnimStyle = ClickAnimationStyle.SHOCKWAVE;
     public MasterThemePreset masterTheme = MasterThemePreset.NEON_CYBER;
-    public boolean swarmRibbonTrails = true;
+    public boolean swarmRibbonTrails = false;
     public boolean additiveGlow = true;
     public boolean swarmBanking = true;
 
