@@ -54,6 +54,8 @@ public final class BlueprintAssist {
             clutchRetryCooldown = 6;
         }
 
+        // Water is already a safe landing surface: do not waste blocks on scaffolding.
+        if (player.isTouchingWater()) return;
         if (cooldown > 0 || !cfg.blueprintAssistEnabled) return;
         if (cfg.blueprintForwardBridge && tryForwardBridge(client, cfg)) return;
 
