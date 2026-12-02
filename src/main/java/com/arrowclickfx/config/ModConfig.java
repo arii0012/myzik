@@ -151,8 +151,8 @@ public class ModConfig {
     public boolean clutchCobweb = true;
     public float clutchTriggerFallSpeed = 0.45f;
     public boolean swarmLiftEnabled = true;
-    public int swarmLiftDurationTicks = 50;
-    public int swarmGlideDurationTicks = 55;
+    public int swarmLiftDurationTicks = 80;
+    public int swarmGlideDurationTicks = 90;
     public int swarmLiftCooldownTicks = 180;
     public float swarmLiftPower = 0.18f;
     public float swarmGlideFallSpeed = 0.075f;
@@ -315,8 +315,8 @@ public class ModConfig {
                     cfg.blueprintBridgeDistance = Math.max(1, Math.min(5, cfg.blueprintBridgeDistance));
                     cfg.blueprintBridgeIntervalTicks = Math.max(0, Math.min(10, cfg.blueprintBridgeIntervalTicks));
                     cfg.clutchTriggerFallSpeed = Math.max(0.25f, Math.min(1.5f, cfg.clutchTriggerFallSpeed));
-                    cfg.swarmLiftDurationTicks = Math.max(20, Math.min(100, cfg.swarmLiftDurationTicks));
-                    cfg.swarmGlideDurationTicks = Math.max(20, Math.min(100, cfg.swarmGlideDurationTicks));
+                    cfg.swarmLiftDurationTicks = Math.max(20, Math.min(160, cfg.swarmLiftDurationTicks));
+                    cfg.swarmGlideDurationTicks = Math.max(20, Math.min(180, cfg.swarmGlideDurationTicks));
                     cfg.swarmLiftCooldownTicks = Math.max(60, Math.min(600, cfg.swarmLiftCooldownTicks));
                     cfg.swarmLiftPower = Math.max(0.08f, Math.min(0.28f, cfg.swarmLiftPower));
                     cfg.swarmGlideFallSpeed = Math.max(0.035f, Math.min(0.12f, cfg.swarmGlideFallSpeed));
