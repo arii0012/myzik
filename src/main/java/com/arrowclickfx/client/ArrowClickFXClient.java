@@ -253,6 +253,32 @@ public class ArrowClickFXClient implements ClientModInitializer {
         int y = CONFIG.hudY;
         int accent = CONFIG.accentColor;
 
+        // A lightweight adaptive card gives the HUD a consistent visual frame.
+        int visibleRows = 0;
+        if (CONFIG.showPreset) visibleRows++;
+        if (CONFIG.showCps && CONFIG.hudWidgetCps) visibleRows++;
+        if (CONFIG.showPointsCount) visibleRows++;
+        if (CONFIG.showPerformanceStats && CONFIG.hudWidgetFps) visibleRows++;
+        if (CONFIG.hudWidgetCombo && ComboSystem.getCombo() > 1) visibleRows++;
+        int extraHeight = 0;
+        if (CONFIG.hudWidgetSwarm && CONFIG.swarmEnabled) {
+            visibleRows++;
+            extraHeight += 9; // stamina bar
+            if (CONFIG.swarmDifficulty == com.arrowclickfx.swarm.SwarmDifficultyMode.HARDCORE) extraHeight += 9;
+            if (CursorSwarmManager.isRemoteActive()) visibleRows++;
+        }
+        if (CONFIG.hudWidgetRadar && CONFIG.threatWarningsEnabled && ThreatAwareness.hasThreat()) extraHeight += 19;
+        int panelHeight = Math.max(20, visibleRows * 11 + extraHeight + 10);
+        int panelWidth = 224;
+        if (CONFIG.hudCardBackground) {
+            int alpha = Math.round(CONFIG.hudCardOpacity * 255.0f) << 24;
+            ctx.fill(x - 6, y - 6, x + panelWidth, y + panelHeight - 6, alpha | 0x00101828);
+            if (CONFIG.hudCardAccentRail) {
+                ctx.fill(x - 6, y - 6, x - 3, y + panelHeight - 6, accent);
+            }
+            ctx.fill(x - 3, y - 6, x + panelWidth, y - 5, 0x443FFFFFFF);
+        }
+
         if (CONFIG.showPreset) {
             ctx.drawText(client.textRenderer, "§7Тема: §f" + com.arrowclickfx.gui.RussianLocalization.translate(CONFIG.getPresetDisplayName()), x, y, 0xFFFFFFFF, true);
             y += 11;
