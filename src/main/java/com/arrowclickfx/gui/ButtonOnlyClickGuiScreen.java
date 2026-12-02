@@ -15,6 +15,8 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.input.KeyInput;
 import net.minecraft.text.Text;
+import net.minecraft.text.Style;
+import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
@@ -30,10 +32,10 @@ public class ButtonOnlyClickGuiScreen extends Screen {
     private long openTime;
     private float openAnim;
     private int panelX, panelY;
-    private final int panelW = 500;
-    private final int panelH = 420;
-    private final int btnH = 24;
-    private final int btnGap = 4;
+    private final int panelW = 440;
+    private final int panelH = 380;
+    private final int btnH = 22;
+    private final int btnGap = 5;
     private float contentScroll;
     private float targetScroll;
     private boolean dragging;
@@ -48,6 +50,10 @@ public class ButtonOnlyClickGuiScreen extends Screen {
         openTime = System.currentTimeMillis();
         lastNs = System.nanoTime();
         buildPage(0);
+    }
+
+    private static Text uiText(String value) {
+        return Text.literal(value).setStyle(Style.EMPTY.withFont(Identifier.of("minecraft", "uniform")));
     }
 
     private ModConfig cfg() {
@@ -153,6 +159,8 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                         d -> c.combatScanRadius = (float) Math.max(8, Math.min(48, c.combatScanRadius + (d > 0 ? 1 : -1))), null);
                 addToggle("chain", () -> "Переключать цель после удара  " + onOff(c.combatChainKill),
                         () -> c.combatChainKill = !c.combatChainKill, null);
+                addToggle("critassist", () -> "Приоритет критов при падении  " + onOff(Boolean.TRUE.equals(c.combatCriticalAssist)),
+                        () -> c.combatCriticalAssist = !Boolean.TRUE.equals(c.combatCriticalAssist), null);
                 addToggle("mining", () -> "Автодобыча роя  " + onOff(c.swarmMiningEnabled),
                         () -> c.swarmMiningEnabled = !c.swarmMiningEnabled, null);
                 addWheel("mineradius", () -> "Радиус добычи  §e" + c.swarmMiningRadius,
@@ -370,12 +378,12 @@ public class ButtonOnlyClickGuiScreen extends Screen {
 
         // Restrained header: no scanline, no flashing glow.
         ctx.fill(x + 1, y + 1, x + panelW - 1, y + 2, 0xFF000000 | accent);
-        ctx.drawText(textRenderer, "ArrowClickFX", x + 18, y + 14, 0xFFF2F5FA, true);
-        ctx.drawText(textRenderer, "Настройки роя", x + 18, y + 27, 0xFF8994A5, false);
+        ctx.drawText(textRenderer, uiText("ArrowClickFX"), x + 18, y + 14, 0xFFF2F5FA, true);
+        ctx.drawText(textRenderer, uiText("Настройки роя"), x + 18, y + 27, 0xFF8994A5, false);
 
         String status = CursorSwarmManager.getAlive() + " курсоров";
-        int statusWidth = textRenderer.getWidth(status);
-        ctx.drawText(textRenderer, status, x + panelW - statusWidth - 18, y + 18, 0xFF9BA8BA, false);
+        int statusWidth = textRenderer.getWidth(uiText(status));
+        ctx.drawText(textRenderer, uiText(status), x + panelW - statusWidth - 18, y + 18, 0xFF9BA8BA, false);
 
         // Quiet vertical navigation. Each page has one clear purpose.
         ctx.fill(x + 10, y + 48, x + 112, y + panelH - 34, 0x4418202D);
@@ -397,14 +405,14 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                 ctx.fill(x + 14, itemY - 3, x + 108, itemY + 25, 0x332D9FC2);
                 ctx.fill(x + 14, itemY - 3, x + 16, itemY + 25, 0xFF000000 | accent);
             }
-            ctx.drawText(textRenderer, pages[i], x + 24, itemY + 1,
+            ctx.drawText(textRenderer, uiText(pages[i]), x + 24, itemY + 1,
                     selected ? 0xFFF0F7FF : 0xFF9AA5B4, selected);
             if (selected) ctx.fill(x + 24, itemY + 18, x + 98, itemY + 19, 0x553FAFD0);
         }
 
         ctx.fill(x + 118, y + 48, x + 119, y + panelH - 34, 0x1EFFFFFF);
-        ctx.drawText(textRenderer, pages[page], x + 132, y + 54, 0xFFE7EDF6, true);
-        ctx.drawText(textRenderer, subtitles[page], x + 132, y + 67, 0xFF7F8B9B, false);
+        ctx.drawText(textRenderer, uiText(pages[page]), x + 132, y + 54, 0xFFE7EDF6, true);
+        ctx.drawText(textRenderer, uiText(subtitles[page]), x + 132, y + 67, 0xFF7F8B9B, false);
 
         int by = y + 86;
         int maxY = y + panelH - 34;
@@ -443,7 +451,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
             int helpY = y + 91;
             for (String line : helpLines) {
                 if (line.isEmpty()) { helpY += 7; continue; }
-                ctx.drawText(textRenderer, line, x + 134, helpY, 0xFFBEC9D8, false);
+                ctx.drawText(textRenderer, uiText(line), x + 134, helpY, 0xFFBEC9D8, false);
                 helpY += 17;
             }
         }
@@ -454,21 +462,21 @@ public class ButtonOnlyClickGuiScreen extends Screen {
             int boxY = y + panelH - 88;
             ctx.fill(boxX, boxY, x + panelW - 12, boxY + 48, 0xF0182230);
             ctx.fill(boxX, boxY, boxX + 2, boxY + 48, 0xFF000000 | accent);
-            ctx.drawText(textRenderer, "ПОДСКАЗКА", boxX + 10, boxY + 6, 0xFF9CCBE8, true);
+            ctx.drawText(textRenderer, uiText("ПОДСКАЗКА"), boxX + 10, boxY + 6, 0xFF9CCBE8, true);
             int endLine = Math.min(info.length(), 66);
             int split = info.lastIndexOf(" ", endLine);
             if (split < 18) split = endLine;
-            ctx.drawText(textRenderer, info.substring(0, split), boxX + 10, boxY + 21, 0xFFD8E1EC, false);
+            ctx.drawText(textRenderer, uiText(info.substring(0, split)), boxX + 10, boxY + 21, 0xFFD8E1EC, false);
             if (split < info.length()) {
-                ctx.drawText(textRenderer, info.substring(split + 1, Math.min(info.length(), split + 66)),
+                ctx.drawText(textRenderer, uiText(info.substring(split + 1, Math.min(info.length(), split + 66))),
                         boxX + 10, boxY + 34, 0xFFD8E1EC, false);
             }
         }
 
         ctx.fill(x + 1, y + panelH - 27, x + panelW - 1, y + panelH - 1, 0xAA080B10);
-        ctx.drawText(textRenderer, KeybindRegistry.isListening()
+        ctx.drawText(textRenderer, uiText(KeybindRegistry.isListening()
                         ? "Нажми клавишу или мышь · ESC — отмена"
-                        : "СКМ — бинд   ·   Колесо — значение   ·   ESC — закрыть",
+                        : "СКМ — бинд   ·   Колесо — значение   ·   ESC — закрыть"),
                 x + 16, y + panelH - 16, 0xFF8491A2, false);
         super.render(ctx, mouseX, mouseY, delta);
     }
@@ -529,7 +537,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
         if (mouseX >= panelX && mouseX <= panelX + panelW
                 && mouseY >= panelY + 84 && mouseY <= panelY + panelH - 30) {
             int viewport = panelH - 120;
-            int maxScroll = Math.max(0, buttons.size() * (btnH + btnGap) - viewport);
+            int maxScroll = Math.max(0, buttons.size() * (btnH + 5) - viewport);
             targetScroll = Math.max(0f, Math.min((float) maxScroll,
                     targetScroll - (float) (verticalAmount * (btnH + 5) * 2.4)));
             return true;
