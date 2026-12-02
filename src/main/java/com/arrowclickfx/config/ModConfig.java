@@ -288,7 +288,7 @@ public class ModConfig {
                     cfg.swarmMiningVerticalRange = Math.max(1, Math.min(6, cfg.swarmMiningVerticalRange));
                     cfg.swarmMiningPlayerClearance = Math.max(1.0f, Math.min(8.0f, cfg.swarmMiningPlayerClearance));
                     cfg.swarmMiningMaxHardness = Math.max(0.5f, Math.min(50.0f, cfg.swarmMiningMaxHardness));
-                    if (cfg.threatWarningRadius < 6.0f || cfg.threatWarningRadius > 48.0f) cfg.threatWarningRadius = 18.0f;
+                    if (cfg.threatWarningRadius < 6.0f || cfg.threatWarningRadius > 100.0f) cfg.threatWarningRadius = 18.0f;
                     if (cfg.swarmBehavior == null) cfg.swarmBehavior = SwarmBehaviorType.LOYAL;
                     if (cfg.swarmAggression == null) cfg.swarmAggression = SwarmAggressionLevel.DEFENSIVE;
                     if (cfg.swarmDifficulty == null) cfg.swarmDifficulty = SwarmDifficultyMode.STAMINA;
