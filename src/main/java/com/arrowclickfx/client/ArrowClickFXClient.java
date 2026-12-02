@@ -90,7 +90,9 @@ public class ArrowClickFXClient implements ClientModInitializer {
         KeybindRegistry.load();
         EffectTimeline.load();
         WorldMarkers.register();
-        SwarmRenderer.register();
+        // The previous SwarmRenderer was entirely line-based (wireframe/laser
+        // segments). Keep it disabled until the replacement solid-mesh renderer
+        // is installed; never reintroduce the crash-prone line vertex path.
         CombatAbilityRenderer.register();
         WorldComboRenderer.register();
         CustomParticleRenderer.register();
@@ -142,12 +144,9 @@ public class ArrowClickFXClient implements ClientModInitializer {
                 }
             }
 
-            // Hold V OR the middle mouse button to open the radial wheel.
-            // Polling the mouse directly keeps it usable while the swarm is mining/attacking,
-            // without stealing left/right mouse input from normal gameplay.
-            long inputWindow = client.getWindow().getHandle();
-            boolean wheelHeld = abilityWheelKey.isPressed()
-                    || GLFW.glfwGetMouseButton(inputWindow, GLFW.GLFW_MOUSE_BUTTON_MIDDLE) == GLFW.GLFW_PRESS;
+            // V is the only radial-wheel control. The mouse wheel/middle button
+            // must never open or cycle abilities: it remains available to Minecraft.
+            boolean wheelHeld = abilityWheelKey != null && abilityWheelKey.isPressed();
             if (wheelHeld && client.currentScreen == null) {
                 client.setScreen(new RadialAbilityWheelScreen());
             } else if (!wheelHeld && client.currentScreen instanceof RadialAbilityWheelScreen wheel) {
