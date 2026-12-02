@@ -61,8 +61,8 @@ public final class RadialAbilityWheelScreen extends Screen {
         CursorAbility current = hovered >= 0 ? CursorAbility.values()[hovered] : selected;
         ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(current.title), cx, cy - 8, 0xFFFFFFFF);
         ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(current.subtitle), cx, cy + 7, 0xFF9FB5D0);
-        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("Release V to Select"), cx, cy + 145, 0xFFB9C9DB);
-        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("ARROWCLICKFX  •  SWARM PROTOCOL"), cx, cy - 151, 0xFF72D8FF);
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("Отпусти V, чтобы выбрать"), cx, cy + 145, 0xFFB9C9DB);
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("ARROWCLICKFX  •  ПРОТОКОЛ РОЯ"), cx, cy - 151, 0xFF72D8FF);
         super.render(ctx, mouseX, mouseY, delta);
     }
 
