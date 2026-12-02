@@ -30,7 +30,7 @@ public final class AutoSaveManager {
         if (!inWorld) return;
 
         if (!pointsLoaded) {
-            ActionManager.loadPoints();
+            ActionManager.reloadPoints();
             pointsLoaded = true;
         }
 
