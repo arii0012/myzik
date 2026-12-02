@@ -255,7 +255,7 @@ public class ArrowClickFXClient implements ClientModInitializer {
             ctx.drawText(client.textRenderer, "§7Тема: §f" + com.arrowclickfx.gui.RussianLocalization.translate(CONFIG.getPresetDisplayName()), x, y, 0xFFFFFFFF, true);
             y += 11;
         }
-        if (CONFIG.showCps) {
+        if (CONFIG.showCps && CONFIG.hudWidgetCps) {
             String cps = String.format("КЛИК/С: %.1f", ComboSystem.getCps());
             if (ComboSystem.isOverdrive()) cps = "§c§l" + cps + " УСИЛЕНИЕ";
             ctx.drawText(client.textRenderer, cps, x, y, accent, true);
@@ -266,20 +266,20 @@ public class ArrowClickFXClient implements ClientModInitializer {
             ctx.drawText(client.textRenderer, "Точки: §f" + ActionManager.getPoints().size() + " §7| Авто: " + auto, x, y, 0xFFAAAAAA, true);
             y += 11;
         }
-        if (CONFIG.showPerformanceStats) {
+        if (CONFIG.showPerformanceStats && CONFIG.hudWidgetFps) {
             int fps = client.getCurrentFps();
             String performance = "§bFPS §f" + fps + " §7| Рой §f" + CursorSwarmManager.getAlive()
                     + " §7| Задачи §f" + ActionManager.getPoints().size();
             ctx.drawText(client.textRenderer, performance, x, y, 0xFFE0EAF5, true);
             y += 11;
         }
-        if (ComboSystem.getCombo() > 1) {
+        if (CONFIG.hudWidgetCombo && ComboSystem.getCombo() > 1) {
             ctx.drawText(client.textRenderer, "§6Комбо x" + ComboSystem.getCombo(), x, y, 0xFFFFAA00, true);
             y += 11;
         }
 
         // Swarm HUD
-        if (CONFIG.swarmEnabled) {
+        if (CONFIG.hudWidgetSwarm && CONFIG.swarmEnabled) {
             y += 4;
             ctx.drawText(client.textRenderer, "§bРой §f" + CursorSwarmManager.getAlive() +
                     " §7| " + com.arrowclickfx.gui.RussianLocalization.translate(CONFIG.swarmBehavior.displayName), x, y, 0xFFFFFFFF, true);
@@ -306,7 +306,7 @@ public class ArrowClickFXClient implements ClientModInitializer {
             }
         }
 
-        if (CONFIG.threatWarningsEnabled && ThreatAwareness.hasThreat()) {
+        if (CONFIG.hudWidgetRadar && CONFIG.threatWarningsEnabled && ThreatAwareness.hasThreat()) {
             double metres = Math.round(ThreatAwareness.threatDistance() * 10.0) / 10.0;
             int threats = ThreatAwareness.visibleThreatCount();
             String warning = "§c⚠ ВИДИМЫХ УГРОЗ: §f" + threats + " §7| Ближайший: "
