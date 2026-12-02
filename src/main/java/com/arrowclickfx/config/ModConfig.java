@@ -132,13 +132,13 @@ public class ModConfig {
 
     // ===== SWARM AI =====
     public boolean swarmEnabled = true;
-    public int swarmCount = 16;
+    public int swarmCount = 12;
     public boolean swarmMiningEnabled = true;
     public boolean swarmFollowBehind = false;
     public boolean swarmCompactMode = true;
     public SwarmFormation swarmFormation = SwarmFormation.ORBIT;
     public float swarmCursorScale = 0.72f;
-    public float swarmOrbitRadius = 0.95f;
+    public float swarmOrbitRadius = 1.35f;
     public boolean magnetItems = true;
     public boolean magnetExperience = true;
     public float magnetRadius = 12.0f;
@@ -159,7 +159,7 @@ public class ModConfig {
     public boolean parkourAutoJump = false;
     public boolean parkourSprintOnly = false;
     public int parkourJumpCooldownTicks = 8;
-    public int swarmMiningRadius = 8;
+    public int swarmMiningRadius = 4;
     public int swarmMiningVerticalRange = 3;
     public float swarmMiningPlayerClearance = 2.5f;
     public float swarmMiningMaxHardness = 8.0f;
@@ -170,7 +170,7 @@ public class ModConfig {
     public boolean swarmMineTerrain = false;
     public boolean swarmMineCrops = false;
     public boolean swarmMineAllBlocks = false;
-    public float swarmSpeed = 1.4f;
+    public float swarmSpeed = 0.85f;
     public SwarmBehaviorType swarmBehavior = SwarmBehaviorType.LOYAL;
     public SwarmAggressionLevel swarmAggression = SwarmAggressionLevel.DEFENSIVE;
     public SwarmDifficultyMode swarmDifficulty = SwarmDifficultyMode.STAMINA;
