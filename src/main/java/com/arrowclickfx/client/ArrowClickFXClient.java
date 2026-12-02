@@ -261,6 +261,13 @@ public class ArrowClickFXClient implements ClientModInitializer {
             ctx.drawText(client.textRenderer, "Точки: §f" + ActionManager.getPoints().size() + " §7| Авто: " + auto, x, y, 0xFFAAAAAA, true);
             y += 11;
         }
+        if (CONFIG.showPerformanceStats) {
+            int fps = client.getCurrentFps();
+            String performance = "§bFPS §f" + fps + " §7| Рой §f" + CursorSwarmManager.getAlive()
+                    + " §7| Задачи §f" + ActionManager.getPoints().size();
+            ctx.drawText(client.textRenderer, performance, x, y, 0xFFE0EAF5, true);
+            y += 11;
+        }
         if (ComboSystem.getCombo() > 1) {
             ctx.drawText(client.textRenderer, "§6Комбо x" + ComboSystem.getCombo(), x, y, 0xFFFFAA00, true);
             y += 11;
