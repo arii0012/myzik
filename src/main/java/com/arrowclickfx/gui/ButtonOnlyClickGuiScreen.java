@@ -170,7 +170,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                         () -> c.particleOnKill = !c.particleOnKill, null);
                 addAction("pclear", () -> "§c✕  Clear Particles", CustomParticleEngine::clear, null);
             }
-            default -> {
+            case 4 -> {
                 addToggle("ripple", () -> "Ripple  " + onOff(c.enableRipple),
                         () -> c.enableRipple = !c.enableRipple, null);
                 addToggle("ghost", () -> "Ghost Echo  " + onOff(c.enableGhostEcho),
@@ -190,6 +190,16 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                         () -> c.audioReactive = !c.audioReactive, null);
                 addToggle("bridge", () -> "Blueprint Assist  " + onOff(c.blueprintAssistEnabled),
                         () -> c.blueprintAssistEnabled = !c.blueprintAssistEnabled, null);
+                addToggle("autosave", () -> "Auto-save  " + onOff(Boolean.TRUE.equals(c.autoSaveEnabled)),
+                        () -> c.autoSaveEnabled = !Boolean.TRUE.equals(c.autoSaveEnabled), null);
+                addWheel("saveinterval", () -> "Save interval  §e" + c.autoSaveIntervalSeconds + "s",
+                        () -> c.autoSaveIntervalSeconds = Math.min(300, c.autoSaveIntervalSeconds + 10),
+                        () -> c.autoSaveIntervalSeconds = Math.max(10, c.autoSaveIntervalSeconds - 10),
+                        d -> c.autoSaveIntervalSeconds = (int) Math.max(10, Math.min(300,
+                                c.autoSaveIntervalSeconds + (d > 0 ? 10 : -10))), null);
+            }
+            case 5 -> {
+                // Help is rendered as a compact guide instead of interactive controls.
             }
         }
     }
@@ -269,14 +279,14 @@ public class ButtonOnlyClickGuiScreen extends Screen {
         ctx.drawText(textRenderer, "§8" + themeName, x + 16 + textRenderer.getWidth("ArrowClickFX") + 14, y + 13, 0xFF9AA3B2, false);
 
         // version chip
-        String ver = "v1.8";
+        String ver = "v1.9";
         int vw = textRenderer.getWidth(ver) + 10;
         int vx = x + panelW - vw - 14;
         ctx.fill(vx, y + 11, vx + vw, y + 23, 0x55101820);
         ctx.drawText(textRenderer, ver, vx + 5, y + 13, 0xFF7A8494, false);
 
         // tabs as premium pills
-        String[] pages = {"Core", "Swarm", "Combat", "FX", "Visual"};
+        String[] pages = {"Core", "Swarm", "Combat", "FX", "Visual", "Help"};
         int tx = x + 14;
         int pillY = y + 44;
         for (int i = 0; i < pages.length; i++) {
@@ -313,6 +323,46 @@ public class ButtonOnlyClickGuiScreen extends Screen {
             boolean hovered = b.contains(mouseX, mouseY);
             b.update(dt, hovered);
             b.render(ctx, textRenderer, accent, mouseX, mouseY, time);
+        }
+
+        if (page == 5) {
+            String[] helpLines = {
+                    "QUICK START",
+                    "F9  Toggle the cursor swarm",
+                    "F10  Send helpers out / recall",
+                    "INSERT  Add a point at your crosshair",
+                    "DELETE  Toggle saved-point automation",
+                    "RIGHT SHIFT  Open or close this menu",
+                    "RIGHT ALT  Switch visual preset",
+                    "RIGHT CTRL  Clear temporary effects",
+                    "",
+                    "MOUSE",
+                    "Left click  Activate a setting",
+                    "Right click  Use the secondary action",
+                    "Middle click  Set a keybind",
+                    "Mouse wheel  Adjust values",
+                    "Shift + wheel  Adjust faster",
+                    "",
+                    "SAVING",
+                    "Settings and points autosave periodically",
+                    "World exit also triggers a save",
+                    "Files are stored in .minecraft/config"
+            };
+            int helpY = y + 78;
+            for (int i = 0; i < helpLines.length; i++) {
+                String line = helpLines[i];
+                if (line.isEmpty()) {
+                    helpY += 5;
+                    continue;
+                }
+                boolean heading = i == 0 || i == 9 || i == 16;
+                if (heading) {
+                    ctx.drawText(textRenderer, line, x + 20, helpY, 0xFFB8C8E8, true);
+                } else {
+                    ctx.drawText(textRenderer, line, x + 20, helpY, 0xFFD4D9E4, false);
+                }
+                helpY += 13;
+            }
         }
 
         // footer bar
