@@ -99,6 +99,10 @@ public final class SwarmRenderer {
                 }
             }
 
+            if (cfg.swarmAscensionTier >= 4 && MinecraftClient.getInstance().player != null) {
+                renderAscension(matrices, consumers, cam, time, cfg.swarmAscensionTier);
+            }
+
             LaserWebMode.render(matrices, consumers, cam, time);
             EchoGhostReplay.render(matrices, consumers, cam);
 
@@ -141,6 +145,64 @@ public final class SwarmRenderer {
             }
         } catch (Throwable ignored) {
         }
+    }
+
+    private static void renderAscension(MatrixStack matrices, VertexConsumerProvider consumers,
+                                         Vec3d camera, float time, int tier) {
+        var player = MinecraftClient.getInstance().player;
+        if (player == null) return;
+        VertexConsumer buffer = consumers.getBuffer(RenderLayers.lines());
+        matrices.push();
+        matrices.translate(player.getX() - camera.x, player.getY() - camera.y,
+                player.getZ() - camera.z);
+        Matrix4f mat = matrices.peek().getPositionMatrix();
+
+        float pulse = 0.82f + 0.18f * (float) Math.sin(time * 2.4f);
+        // Tier IV: restrained energy wings behind the player.
+        for (int side : new int[]{-1, 1}) {
+            float sx = side;
+            float[][] wing = {
+                    {0.0f, 1.55f, -0.18f},
+                    {sx * 0.42f, 1.95f, -0.22f},
+                    {sx * 0.92f, 1.78f, -0.18f},
+                    {sx * 1.25f, 1.30f, -0.10f},
+                    {sx * 0.78f, 1.42f, -0.16f},
+                    {sx * 0.38f, 1.18f, -0.12f}
+            };
+            for (int i = 0; i < wing.length - 1; i++) {
+                float alpha = (i < 3 ? 0.66f : 0.38f) * pulse;
+                bufLine(buffer, mat, wing[i][0], wing[i][1], wing[i][2],
+                        wing[i + 1][0], wing[i + 1][1], wing[i + 1][2],
+                        0.35f, 0.82f, 1.0f, alpha);
+            }
+            bufLine(buffer, mat, 0, 1.55f, -0.18f, sx * 0.78f, 1.42f, -0.16f,
+                    0.72f, 0.48f, 1.0f, 0.55f * pulse);
+        }
+
+        // Tier V: a small floating crown with a warm, non-flashing halo.
+        if (tier >= 5) {
+            float radius = 0.48f;
+            float crownY = 2.25f + 0.035f * (float) Math.sin(time * 1.8f);
+            for (int i = 0; i < 20; i++) {
+                float a0 = (float) (i * Math.PI * 2 / 20 + time * 0.35f);
+                float a1 = (float) ((i + 1) * Math.PI * 2 / 20 + time * 0.35f);
+                float x0 = (float) Math.cos(a0) * radius;
+                float z0 = (float) Math.sin(a0) * radius;
+                float x1 = (float) Math.cos(a1) * radius;
+                float z1 = (float) Math.sin(a1) * radius;
+                bufLine(buffer, mat, x0, crownY, z0, x1, crownY, z1,
+                        1.0f, 0.78f, 0.28f, 0.82f * pulse);
+            }
+            for (int i = 0; i < 5; i++) {
+                float a = (float) (i * Math.PI * 2 / 5 + time * 0.35f);
+                float x = (float) Math.cos(a) * radius;
+                float z = (float) Math.sin(a) * radius;
+                bufLine(buffer, mat, x, crownY, z,
+                        x * 0.72f, crownY + 0.22f, z * 0.72f,
+                        1.0f, 0.9f, 0.55f, 0.9f * pulse);
+            }
+        }
+        matrices.pop();
     }
 
     /** Low-poly 3D mouse pointer with front, back and connecting bevels. */
