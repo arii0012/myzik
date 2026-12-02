@@ -230,9 +230,9 @@ public final class CursorSwarmManager {
         if (canInteract && attackQueueCooldown <= 0 && !attackQueue.isEmpty()) {
             LivingEntity next = attackQueue.remove(0);
             if (next != null && next.isAlive() && !next.isRemoved()
-                    && player.squaredDistanceTo(next) <= 3.2 * 3.2 && player.canSee(next)) {
+                    && player.canSee(next)) {
                 doAttack(client, next);
-                attackQueueCooldown = 10;
+                attackQueueCooldown = 4;
             }
         }
 
@@ -474,7 +474,7 @@ public final class CursorSwarmManager {
     }
 
     private static LivingEntity findNextAttackableHostile(World world, PlayerEntity player) {
-        double reach = 3.0;
+        double reach = Math.max(3.0, Math.min(32.0, ArrowClickFXClient.CONFIG.combatScanRadius));
         Box box = player.getBoundingBox().expand(reach);
         List<HostileEntity> targets = world.getEntitiesByClass(HostileEntity.class, box,
                 entity -> entity.isAlive() && !entity.isRemoved()
@@ -490,15 +490,27 @@ public final class CursorSwarmManager {
     }
 
     private static void doAttack(MinecraftClient client, LivingEntity target) {
-        if (client.interactionManager == null || client.player == null) return;
+        if (client.player == null || target == null || !target.isAlive()) return;
         try {
-            // Face and hit
-            client.interactionManager.attackEntity(client.player, target);
+            if (client.isInSingleplayer()) {
+                // Cursor hits are executed by the integrated server, not by the
+                // player's vanilla 3-block melee reach. This makes the visible
+                // swarm actually damage the mob it has selected.
+                double attackDamage = client.player.getAttributeValue(
+                        net.minecraft.entity.attribute.EntityAttributes.ATTACK_DAMAGE);
+                float cooldownScale = client.player.getAttackCooldownProgress(0.5f);
+                float damage = (float) Math.max(1.0, attackDamage * Math.max(0.35f, cooldownScale));
+                com.arrowclickfx.ability.ServerDamageBridge.damage(
+                        client, target.getUuid(), damage, Vec3d.ZERO, 0);
+            } else if (client.interactionManager != null) {
+                // Remote servers retain normal server-validated vanilla combat.
+                client.interactionManager.attackEntity(client.player, target);
+            }
             AudioReactiveEngine.bump(0.35f);
             CustomParticleEngine.spawnBurst(target.getX(), target.getY() + target.getHeight() * 0.5,
                     target.getZ(), 6, 0xFFFF3355);
             setFocusTarget(target, 2000);
-        } catch (Throwable ignored) {
+        } catch (RuntimeException ignored) {
         }
     }
 
