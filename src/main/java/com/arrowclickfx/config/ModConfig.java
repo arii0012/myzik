@@ -17,6 +17,8 @@ import net.fabricmc.loader.api.FabricLoader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.AtomicMoveNotSupportedException;
 
 public class ModConfig {
 
@@ -320,7 +322,16 @@ public class ModConfig {
                     cfg.syncAliases();
                     return cfg;
                 }
-            } catch (Exception ignored) {}
+            } catch (Exception error) {
+                // Keep a recoverable copy instead of silently overwriting a damaged config.
+                try {
+                    Path backup = CONFIG_PATH.resolveSibling("arrowclickfx.json.broken");
+                    Files.copy(CONFIG_PATH, backup, StandardCopyOption.REPLACE_EXISTING);
+                    System.err.println("[ArrowClickFX] Invalid config was backed up to " + backup);
+                } catch (IOException backupError) {
+                    System.err.println("[ArrowClickFX] Could not back up invalid config: " + backupError.getMessage());
+                }
+            }
         }
         ModConfig fresh = new ModConfig();
         fresh.save();
@@ -329,10 +340,22 @@ public class ModConfig {
 
     public void save() {
         syncAliases();
+        Path tempPath = CONFIG_PATH.resolveSibling("arrowclickfx.json.tmp");
         try {
             Files.createDirectories(CONFIG_PATH.getParent());
-            Files.writeString(CONFIG_PATH, GSON.toJson(this));
+            Files.writeString(tempPath, GSON.toJson(this));
+            try {
+                Files.move(tempPath, CONFIG_PATH,
+                        StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } catch (AtomicMoveNotSupportedException ignored) {
+                Files.move(tempPath, CONFIG_PATH, StandardCopyOption.REPLACE_EXISTING);
+            }
         } catch (IOException e) {
+            try {
+                Files.deleteIfExists(tempPath);
+            } catch (IOException cleanupError) {
+                e.addSuppressed(cleanupError);
+            }
             System.err.println("[ArrowClickFX] Failed to save config: " + e.getMessage());
         }
     }
