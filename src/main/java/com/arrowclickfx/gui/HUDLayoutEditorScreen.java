@@ -26,7 +26,13 @@ public final class HUDLayoutEditorScreen extends Screen {
     }
 
     private int previewWidth() {
-        return Math.min(230, Math.max(150, textRenderer.getWidth("FPS 144 | Рой 12 | Задачи 4") + 28));
+        ModConfig c = config();
+        int result = Math.max(150, textRenderer.getWidth("FPS 144 | Рой 12 | Задачи 4") + 28);
+        if (c.hudWidgetRadar && c.threatWarningsEnabled) {
+            result = Math.max(result, textRenderer.getWidth("РАДАР: ближайшая угроза 18.0 м") + 24);
+        }
+        if (c.showPreset) result = Math.max(result, textRenderer.getWidth("Тема: " + c.getPresetDisplayName()) + 24);
+        return Math.min(Math.max(150, width - 32), result);
     }
 
     private int previewHeight() {
