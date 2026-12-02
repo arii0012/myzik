@@ -189,7 +189,7 @@ public class ActionManager {
         boolean changed = false;
         while (it.hasNext()) {
             ActionPoint p = it.next();
-            if ((now - p.createdAt) / 1000.0 > cfg.pointLifetimeSec) {
+            if (cfg.pointLifetimeSec > 0 && (now - p.createdAt) / 1000.0 > cfg.pointLifetimeSec) {
                 it.remove();
                 changed = true;
                 continue;
