@@ -14,6 +14,8 @@ public final class RadialAbilityWheelScreen extends Screen {
     private static AbilityBranch selectedBranch = AbilityBranch.COMBAT;
     private float open, openVelocity;
     private int hoveredBranch = -1, hoveredAbility = -1;
+    // Keep the branch preview locked while the pointer moves inward to choose an ability.
+    private AbilityBranch previewBranch = selectedBranch;
 
     public RadialAbilityWheelScreen() { super(Text.literal("ArrowClickFX Ability Wheel")); }
     public static SwarmAbility getSelectedSwarmAbility() { return selected; }
@@ -53,8 +55,14 @@ public final class RadialAbilityWheelScreen extends Screen {
         float dx = (float) mouseX - width * 0.5f, dy = (float) mouseY - height * 0.5f;
         float distance = (float) Math.sqrt(dx * dx + dy * dy);
         hoveredBranch = hoveredAbility = -1;
-        if (distance >= 108 && distance <= 176) hoveredBranch = sector(dx, dy, 5);
-        else if (distance >= 36 && distance <= 98) hoveredAbility = sector(dx, dy, 8);
+        if (distance >= 108 && distance <= 176) {
+            hoveredBranch = sector(dx, dy, 5);
+            previewBranch = AbilityBranch.values()[hoveredBranch];
+        } else if (distance >= 36 && distance <= 98) {
+            // Do not fall back to the previously selected branch when the cursor
+            // crosses from the outer branch ring into the inner ability ring.
+            hoveredAbility = sector(dx, dy, 8);
+        }
     }
 
     private static int sector(float dx, float dy, int count) {
@@ -80,7 +88,7 @@ public final class RadialAbilityWheelScreen extends Screen {
         for (int i = 0; i < 5; i++) {
             float mid = (i + 0.5f) * TAU / 5 - (float)Math.PI * 0.5f;
             float a0 = i * TAU / 5 - (float)Math.PI * 0.5f, a1 = a0 + TAU / 5;
-            boolean active = i == (hoveredBranch >= 0 ? hoveredBranch : selectedBranch.ordinal());
+            boolean active = branches[i] == previewBranch;
             drawSector(ctx, cx, cy, (int)(109 * open), (int)(170 * open), a0, a1,
                     active ? 0xB83AC8E8 : 0x663B526C);
             int tx = cx + (int)(Math.cos(mid) * 139 * open), ty = cy + (int)(Math.sin(mid) * 139 * open);
@@ -88,20 +96,20 @@ public final class RadialAbilityWheelScreen extends Screen {
             ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(branches[i].title), tx, ty + 5, active ? 0xFFBCEEFF : 0xFF9AADC2);
         }
 
-        AbilityBranch branch = hoveredBranch >= 0 ? branches[hoveredBranch] : selectedBranch;
+        AbilityBranch branch = previewBranch;
         var abilities = branch.abilities();
         for (int i = 0; i < 8; i++) {
             float mid = (i + 0.5f) * TAU / 8 - (float)Math.PI * 0.5f;
             float a0 = i * TAU / 8 - (float)Math.PI * 0.5f, a1 = a0 + TAU / 8;
-            boolean active = branch == selectedBranch && i == hoveredAbility;
+            boolean active = branch == previewBranch && i == hoveredAbility;
             drawSector(ctx, cx, cy, (int)(38 * open), (int)(99 * open), a0, a1,
                     active ? 0xD05ADCF5 : 0x884A6683);
             int tx = cx + (int)(Math.cos(mid) * 68 * open), ty = cy + (int)(Math.sin(mid) * 68 * open);
             ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(abilities.get(i).icon), tx, ty - 7, active ? 0xFFFFFFFF : 0xFFD1E2F2);
         }
 
-        SwarmAbility preview = hoveredBranch < 0 && hoveredAbility >= 0 ? abilities.get(hoveredAbility) : selected;
-        if (hoveredBranch >= 0 && !branch.abilities().contains(preview)) preview = abilities.get(0);
+        SwarmAbility preview = hoveredAbility >= 0 ? abilities.get(hoveredAbility) : selected;
+        if (!branch.abilities().contains(preview)) preview = abilities.get(0);
         ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(preview.title), cx, cy - 8, 0xFFFFFFFF);
         ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(preview.subtitle), cx, cy + 8, 0xFFB1C6DA);
         ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("5 ВЕТОК  ·  8 СПОСОБНОСТЕЙ В КАЖДОЙ"), cx, cy + 194, 0xFF9CB5CB);
@@ -111,13 +119,14 @@ public final class RadialAbilityWheelScreen extends Screen {
     }
 
     public void commitSelection() {
-        AbilityBranch[] branches = AbilityBranch.values();
-        if (hoveredBranch >= 0 && hoveredBranch < 5) {
-            selectedBranch = branches[hoveredBranch];
-            if (!selectedBranch.abilities().contains(selected)) selected = selectedBranch.abilities().get(0);
-            return;
+        // Commit the previewed branch first, then the inner-ring ability.
+        // This allows one continuous V-hold gesture: outer ring -> inner ring.
+        selectedBranch = previewBranch == null ? selectedBranch : previewBranch;
+        if (hoveredAbility >= 0 && hoveredAbility < 8) {
+            selected = selectedBranch.abilities().get(hoveredAbility);
+        } else if (!selectedBranch.abilities().contains(selected)) {
+            selected = selectedBranch.abilities().get(0);
         }
-        if (hoveredAbility >= 0 && hoveredAbility < 8) selected = selectedBranch.abilities().get(hoveredAbility);
     }
 
     private static void drawRing(DrawContext ctx, int cx, int cy, int radius, int color, int segments) {
