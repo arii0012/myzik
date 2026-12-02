@@ -36,11 +36,13 @@ public final class SwarmRenderer {
             if (cam == null) return;
 
             float time = (System.currentTimeMillis() % 100000) / 1000f;
-            float glow = AudioReactiveEngine.glowBoost();
+            float glow = cfg.audioReactive ? AudioReactiveEngine.glowBoost() : 1f;
 
             if (count > 0) {
-                RibbonTrailRenderer.capture();
-                RibbonTrailRenderer.render(matrices, consumers, cam, time);
+                if (cfg.swarmRibbonTrails) {
+                    RibbonTrailRenderer.capture();
+                    RibbonTrailRenderer.render(matrices, consumers, cam, time);
+                }
 
                 VertexConsumer buffer = consumers.getBuffer(RenderLayers.lines());
                 SwarmVisualStyle style = cfg.swarmVisualStyle != null ? cfg.swarmVisualStyle : SwarmVisualStyle.CRYSTAL;
@@ -60,7 +62,7 @@ public final class SwarmRenderer {
 
                     float pulse = 1f + 0.15f * (float) Math.sin(CursorSwarmManager.getPhase(i) * 2);
                     float stretch = cfg.swarmBanking ? 1f + 0.25f * pulse : 1f;
-                    if (style == SwarmVisualStyle.SPIRIT && cfg.combatEnabled) stretch *= 1.6f;
+                    if (style == SwarmVisualStyle.SPIRIT && cfg.additiveGlow) stretch *= 1.12f;
 
                     matrices.push();
                     matrices.translate(ax, ay, az);
@@ -73,6 +75,9 @@ public final class SwarmRenderer {
                         case RETRO -> drawRetro(buffer, mat, r, g, b, a);
                         case SPIRIT -> drawSpirit(buffer, mat, r, g, b, a);
                         default -> drawCrystal(buffer, mat, r, g, b, a);
+                    }
+                    if (cfg.additiveGlow) {
+                        drawHalo(buffer, mat, time, CursorSwarmManager.getPhase(i), r, g, b, a);
                     }
                     matrices.pop();
                 }
@@ -122,18 +127,53 @@ public final class SwarmRenderer {
         }
     }
 
-    /** Classic mouse-cursor arrow silhouette */
+    /** Low-poly 3D mouse pointer with front, back and connecting bevels. */
     private static void drawCrystal(VertexConsumer buf, Matrix4f mat, float r, float g, float b, float a) {
-        // main arrow shaft
-        bufLine(buf, mat, 0, 1.4f, 0, 0, -0.9f, 0, r, g, b, a);
-        // arrow head
-        bufLine(buf, mat, 0, 1.4f, 0, 0.75f, 0.55f, 0, r, g, b, a);
-        bufLine(buf, mat, 0, 1.4f, 0, -0.55f, 0.35f, 0, r, g, b, a);
-        // notch / tail
-        bufLine(buf, mat, 0, -0.3f, 0, 0.35f, -0.85f, 0, r, g, b, a * 0.85f);
-        bufLine(buf, mat, 0, -0.3f, 0, -0.25f, -0.7f, 0, r, g, b, a * 0.75f);
-        // tip highlight
-        bufLine(buf, mat, 0, 1.4f, 0, 0.15f, 1.05f, 0, r, g, b, a * 0.5f);
+        float d = 0.16f;
+        float[][] front = {
+                {0f, 1.4f}, {-0.62f, 0.18f}, {-0.2f, -0.04f},
+                {-0.04f, -0.96f}, {0.28f, -0.8f}, {0.16f, -0.02f}, {0.7f, 0.28f}
+        };
+        for (int i = 0; i < front.length; i++) {
+            int n = (i + 1) % front.length;
+            bufLine(buf, mat, front[i][0], front[i][1], d,
+                    front[n][0], front[n][1], d, r, g, b, a);
+            bufLine(buf, mat, front[i][0], front[i][1], -d,
+                    front[n][0], front[n][1], -d, r, g, b, a * 0.58f);
+        }
+        for (int i : new int[]{0, 1, 3, 4, 6}) {
+            bufLine(buf, mat, front[i][0], front[i][1], d,
+                    front[i][0], front[i][1], -d, r, g, b, a * 0.72f);
+        }
+        bufLine(buf, mat, -0.18f, 0.12f, d + 0.01f,
+                0.08f, -0.64f, d + 0.01f, 1f, 1f, 1f, a * 0.7f);
+        bufLine(buf, mat, 0f, 1.4f, d, 0.12f, 1.04f, d * 1.35f,
+                1f, 1f, 1f, a * 0.5f);
+    }
+
+    /** Two lightweight orbit rings give each helper a readable 3D silhouette. */
+    private static void drawHalo(VertexConsumer buf, Matrix4f mat, float time, float phase,
+                                 float r, float g, float b, float alpha) {
+        int segments = 12;
+        float rotation = time * 0.65f + phase;
+        float radius = 1.55f;
+        for (int i = 0; i < segments; i++) {
+            float a0 = rotation + (float) (i * Math.PI * 2.0 / segments);
+            float a1 = rotation + (float) ((i + 1) * Math.PI * 2.0 / segments);
+            bufLine(buf, mat,
+                    (float) Math.cos(a0) * radius, 0.12f, (float) Math.sin(a0) * radius,
+                    (float) Math.cos(a1) * radius, 0.12f, (float) Math.sin(a1) * radius,
+                    r, g, b, alpha * 0.22f);
+        }
+        float inner = 0.82f;
+        for (int i = 0; i < 8; i++) {
+            float a0 = -rotation * 1.4f + (float) (i * Math.PI / 4.0);
+            float a1 = -rotation * 1.4f + (float) ((i + 1) * Math.PI / 4.0);
+            bufLine(buf, mat,
+                    (float) Math.cos(a0) * inner, -0.2f, (float) Math.sin(a0) * inner,
+                    (float) Math.cos(a1) * inner, -0.2f, (float) Math.sin(a1) * inner,
+                    r, g, b, alpha * 0.12f);
+        }
     }
 
     private static void drawAnime(VertexConsumer buf, Matrix4f mat, float r, float g, float b, float a) {
