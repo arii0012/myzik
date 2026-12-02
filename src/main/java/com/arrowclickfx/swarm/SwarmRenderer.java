@@ -129,9 +129,13 @@ public final class SwarmRenderer {
                     drawOrderBox(orderBuffer, orderMat, box, cam, 1.0f, 0.72f, 0.25f, 0.95f);
                 }
 
-                // One clean tether per visible character in radar range; never one line per cursor.
-                MinecraftClient mc = MinecraftClient.getInstance();
-                if (mc.player != null && cfg.combatShowMarkers) {
+                }
+            }
+
+            // One clean tether per visible character in radar range; never one line per cursor.
+            MinecraftClient mc = MinecraftClient.getInstance();
+            if (mc.player != null && cfg.combatShowMarkers) {
+                VertexConsumer threatBuffer = consumers.getBuffer(RenderLayers.lines());
                     double px = mc.player.getX() - cam.x;
                     double py = mc.player.getY() + mc.player.getHeight() * 0.55 - cam.y;
                     double pz = mc.player.getZ() - cam.z;
@@ -142,7 +146,7 @@ public final class SwarmRenderer {
                         float tx = (float) (target.getX() - cam.x);
                         float ty = (float) (target.getY() + target.getHeight() * 0.5 - cam.y);
                         float tz = (float) (target.getZ() - cam.z);
-                        bufLine(buffer, matrices.peek().getPositionMatrix(),
+                        bufLine(threatBuffer, matrices.peek().getPositionMatrix(),
                                 (float) px, (float) py, (float) pz, tx, ty, tz,
                                 1.0f, 0.30f, 0.38f, 0.48f);
                     }
