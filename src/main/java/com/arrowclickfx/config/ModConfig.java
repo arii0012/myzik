@@ -155,9 +155,9 @@ public class ModConfig {
     public boolean clutchCobweb = true;
     public float clutchTriggerFallSpeed = 0.45f;
     public boolean swarmLiftEnabled = true;
-    public int swarmLiftDurationTicks = 80;
-    public int swarmGlideDurationTicks = 90;
-    public int swarmLiftCooldownTicks = 180;
+    public int swarmLiftDurationTicks = 120;
+    public int swarmGlideDurationTicks = 140;
+    public int swarmLiftCooldownTicks = 160;
     public float swarmLiftPower = 0.18f;
     public float swarmGlideFallSpeed = 0.075f;
     public boolean parkourAutoJump = false;
