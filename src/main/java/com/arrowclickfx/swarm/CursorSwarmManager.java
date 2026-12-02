@@ -52,6 +52,7 @@ public final class CursorSwarmManager {
     private static Entity focusTarget = null;
     private static long focusUntil = 0;
     private static int attackCooldown = 0;
+    private static int lastAttackEntityId = -1;
     private static int mineCooldown = 0;
     private static int mineSearchCooldown = 0;
     private static int placeCooldown = 0;
@@ -74,6 +75,8 @@ public final class CursorSwarmManager {
         alive = 0;
         initialized = false;
         focusTarget = null;
+        attackCooldown = 0;
+        lastAttackEntityId = -1;
         miningPos = null;
         mineSearchCooldown = 0;
         remoteActive = false;
@@ -139,7 +142,7 @@ public final class CursorSwarmManager {
 
         PlayerEntity player = client.player;
         World world = client.world;
-        boolean canInteract = !cfg.onlySingleplayer || client.isInSingleplayer();
+        boolean canInteract = client.isInSingleplayer();
 
         if (focusTarget != null && (focusTarget.isRemoved() || !focusTarget.isAlive()
                 || System.currentTimeMillis() > focusUntil
@@ -153,14 +156,18 @@ public final class CursorSwarmManager {
             if (focusTarget != null) focusUntil = System.currentTimeMillis() + 2500;
         }
 
-        // Attack / mine actions
-        if (canInteract && attackCooldown <= 0) {
-            if (focusTarget instanceof LivingEntity living && living.isAlive()) {
-                doAttack(client, living);
-                attackCooldown = 3; // very fast
+        // Cursor attacks rotate across nearby visible hostiles.
+        // Vanilla reach and the integrated server still validate every hit.
+        if (attackCooldown > 0) attackCooldown--;
+        if (canInteract && cfg.combatEnabled && attackCooldown <= 0) {
+            LivingEntity nextTarget = findNextAttackableHostile(world, player);
+            if (nextTarget != null) {
+                focusTarget = nextTarget;
+                focusUntil = System.currentTimeMillis() + 1200;
+                doAttack(client, nextTarget);
+                lastAttackEntityId = nextTarget.getId();
+                attackCooldown = 10;
             }
-        } else if (attackCooldown > 0) {
-            attackCooldown--;
         }
 
         if (canInteract && mineCooldown <= 0 && focusTarget == null) {
@@ -277,12 +284,27 @@ public final class CursorSwarmManager {
         return best;
     }
 
+    private static LivingEntity findNextAttackableHostile(World world, PlayerEntity player) {
+        double reach = 4.5;
+        Box box = player.getBoundingBox().expand(reach);
+        List<HostileEntity> targets = world.getEntitiesByClass(HostileEntity.class, box,
+                entity -> entity.isAlive() && !entity.isRemoved()
+                        && entity.squaredDistanceTo(player) <= reach * reach);
+        if (targets.isEmpty()) return null;
+
+        targets.sort((a, b) -> Double.compare(
+                a.squaredDistanceTo(player), b.squaredDistanceTo(player)));
+        for (HostileEntity target : targets) {
+            if (target.getId() > lastAttackEntityId) return target;
+        }
+        return targets.get(0);
+    }
+
     private static void doAttack(MinecraftClient client, LivingEntity target) {
         if (client.interactionManager == null || client.player == null) return;
         try {
             // Face and hit
             client.interactionManager.attackEntity(client.player, target);
-            client.player.swingHand(Hand.MAIN_HAND);
             AudioReactiveEngine.bump(0.35f);
             CustomParticleEngine.spawnBurst(target.getX(), target.getY() + target.getHeight() * 0.5,
                     target.getZ(), 6, 0xFFFF3355);
