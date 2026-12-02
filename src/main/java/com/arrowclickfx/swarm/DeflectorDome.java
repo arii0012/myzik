@@ -19,18 +19,21 @@ public final class DeflectorDome {
 
     private static int flashTicks;
     private static boolean shieldHeld;
+    private static int shieldTicks;
 
     private DeflectorDome() {}
 
     public static void setShieldHeld(boolean held) { shieldHeld = held; }
+    public static void activateForTicks(int ticks) { shieldTicks = Math.max(shieldTicks, ticks); }
 
-    public static boolean isShieldActive() { return shieldHeld; }
+    public static boolean isShieldActive() { return shieldHeld || shieldTicks > 0; }
 
     public static void tick(MinecraftClient client) {
         ModConfig cfg = ArrowClickFXClient.CONFIG;
+        if (shieldTicks > 0) shieldTicks--;
         if (!cfg.swarmEnabled || !cfg.deflectorEnabled || client.player == null || client.world == null) return;
 
-        if (shieldHeld && client.isInSingleplayer() && !client.player.getAbilities().creativeMode) {
+        if (isShieldActive() && client.isInSingleplayer() && !client.player.getAbilities().creativeMode) {
             // A held shield slows a dangerous fall; it is not server-side invulnerability.
             Vec3d motion = client.player.getVelocity();
             if (motion.y < -0.12 && !client.player.isOnGround()) {
@@ -38,7 +41,7 @@ public final class DeflectorDome {
             }
         }
 
-        double radius = shieldHeld ? 4.5 : 3.0;
+        double radius = isShieldActive() ? 4.5 : 3.0;
         Box box = client.player.getBoundingBox().expand(radius);
         List<ProjectileEntity> list = client.world.getEntitiesByClass(ProjectileEntity.class, box,
                 p -> p.isAlive() && p.squaredDistanceTo(client.player) < radius * radius);
@@ -57,6 +60,6 @@ public final class DeflectorDome {
         if (flashTicks > 0) flashTicks--;
     }
 
-    public static boolean isFlashing() { return flashTicks > 0 || shieldHeld; }
-    public static float flashAlpha() { return shieldHeld ? 0.42f : flashTicks / 8f; }
+    public static boolean isFlashing() { return flashTicks > 0 || isShieldActive(); }
+    public static float flashAlpha() { return isShieldActive() ? 0.42f : flashTicks / 8f; }
 }
