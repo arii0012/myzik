@@ -358,6 +358,10 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                         () -> c.hudWidgetSwarm = !c.hudWidgetSwarm, null);
                 addToggle("hudradar", () -> "Виджет HUD: радар  " + onOff(c.hudWidgetRadar),
                         () -> c.hudWidgetRadar = !c.hudWidgetRadar, null);
+                addWheel("hudscale", () -> "Масштаб HUD  §b" + Math.round(c.hudScale * 100) + "%",
+                        () -> c.hudScale = Math.min(1.60f, c.hudScale + 0.05f),
+                        () -> c.hudScale = Math.max(0.65f, c.hudScale - 0.05f),
+                        d -> c.hudScale = Math.max(0.65f, Math.min(1.60f, c.hudScale + (d > 0 ? 0.05f : -0.05f))), null);
                 addAction("hudEditor", () -> "§bОткрыть редактор HUD (перетаскивание)",
                         () -> MinecraftClient.getInstance().setScreen(new HUDLayoutEditorScreen(this)), null);
                 addAction("timelineStudio", () -> "§dОткрыть Timeline Studio — визуальная шкала",
