@@ -235,6 +235,8 @@ public class ButtonOnlyClickGuiScreen extends Screen {
         panelY = (height - panelH) / 2;
     }
 
+    private static double timeSeconds() { return (System.nanoTime() % 100_000_000_000L) / 1_000_000_000.0; }
+
     private static void panelBody(DrawContext ctx, int x, int y, int w, int h, int color) {
         ctx.fill(x + 3, y, x + w - 3, y + h, color);
         ctx.fill(x, y + 3, x + w, y + h - 3, color);
@@ -280,11 +282,22 @@ public class ButtonOnlyClickGuiScreen extends Screen {
         // accent header bar + glow
         ctx.fill(x + 3, y, x + panelW - 3, y + 3, 0xFF000000 | accent);
         ctx.fill(x + 3, y + 3, x + panelW - 3, y + 36, 0x22000000 | accent);
+        float scan = (float) ((Math.sin(timeSeconds() * 1.8) + 1.0) * 0.5);
+        int scanX = x + 8 + (int) (scan * (panelW - 32));
+        ctx.fill(scanX, y + 4, scanX + 26, y + 5, 0x8878DFFF);
+        ctx.fill(scanX + 4, y + 5, scanX + 22, y + 6, 0x4478DFFF);
 
         // title block
         ctx.drawText(textRenderer, "§lArrowClickFX", x + 16, y + 12, 0xFFFFFFFF, true);
         String themeName = RussianLocalization.translate(c.masterTheme != null ? c.masterTheme.label : "Custom");
         ctx.drawText(textRenderer, "§8" + themeName, x + 16 + textRenderer.getWidth("ArrowClickFX") + 14, y + 13, 0xFF9AA3B2, false);
+
+        // compact live swarm status chip
+        String swarmStatus = "● " + CursorSwarmManager.getAlive() + " CURSORS";
+        int sw = textRenderer.getWidth(swarmStatus) + 12;
+        int sx = x + panelW - sw - 56;
+        ctx.fill(sx, y + 11, sx + sw, y + 23, 0x5520A0B8);
+        ctx.drawText(textRenderer, swarmStatus, sx + 6, y + 13, 0xFF8FEAFF, false);
 
         // version chip
         String ver = "v1.9";
@@ -424,7 +437,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
         int x = panelX;
         int y = panelY;
         int tx = x + 14;
-        String[] pages = {"Старт", "Рой", "Защита", "FX", "Вид", "Помощь"};
+        String[] pages = {"Старт", "Рой", "Модуль", "Эффекты", "Вид", "Помощь"};
         for (int i = 0; i < pages.length; i++) {
             int pw = textRenderer.getWidth(pages[i]) + 18;
             if (mouseX >= tx && mouseX <= tx + pw && mouseY >= y + 42 && mouseY <= y + 60) {
