@@ -30,10 +30,13 @@ public class ButtonOnlyClickGuiScreen extends Screen {
     private long openTime;
     private float openAnim;
     private int panelX, panelY;
-    private final int panelW = 360;
-    private final int panelH = 480;
-    private final int btnH = 26;
-    private final int btnGap = 5;
+    private final int panelW = 330;
+    private final int panelH = 450;
+    private final int btnH = 24;
+    private final int btnGap = 4;
+    private int contentScroll;
+    private boolean dragging;
+    private double dragOffsetX, dragOffsetY;
     private long lastNs;
     private float pageSlide;
     private float tabGlow;
@@ -69,6 +72,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
     private void buildPage(int p) {
         page = p;
         pageSlide = 0f;
+        contentScroll = 0;
         buttons.clear();
         ModConfig c = cfg();
         switch (p) {
@@ -130,6 +134,28 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                         () -> c.echoGhostEnabled = !c.echoGhostEnabled, null);
                 addAction("echoplay", () -> "§b▶  Replay Echo",
                         () -> EchoGhostReplay.triggerReplay(MinecraftClient.getInstance()), null);
+                addToggle("mining", () -> "Автодобыча  " + onOff(c.swarmMiningEnabled),
+                        () -> c.swarmMiningEnabled = !c.swarmMiningEnabled, null);
+                addWheel("mineradius", () -> "Радиус добычи  §e" + c.swarmMiningRadius,
+                        () -> c.swarmMiningRadius = Math.min(24, c.swarmMiningRadius + 1),
+                        () -> c.swarmMiningRadius = Math.max(2, c.swarmMiningRadius - 1),
+                        d -> c.swarmMiningRadius = (int) Math.max(2, Math.min(24, c.swarmMiningRadius + (d > 0 ? 1 : -1))), null);
+                addWheel("mineheight", () -> "Высота поиска  §e" + c.swarmMiningVerticalRange,
+                        () -> c.swarmMiningVerticalRange = Math.min(12, c.swarmMiningVerticalRange + 1),
+                        () -> c.swarmMiningVerticalRange = Math.max(1, c.swarmMiningVerticalRange - 1),
+                        d -> c.swarmMiningVerticalRange = (int) Math.max(1, Math.min(12, c.swarmMiningVerticalRange + (d > 0 ? 1 : -1))), null);
+                addToggle("mineclearance", () -> "Не копать у игрока  " + onOff(c.swarmMiningAvoidPlayer),
+                        () -> c.swarmMiningAvoidPlayer = !c.swarmMiningAvoidPlayer, null);
+                addWheel("mineclearanceradius", () -> "Отступ от игрока  §e" + String.format(java.util.Locale.ROOT, "%.1f", c.swarmMiningPlayerClearance),
+                        () -> c.swarmMiningPlayerClearance = Math.min(8f, c.swarmMiningPlayerClearance + 0.5f),
+                        () -> c.swarmMiningPlayerClearance = Math.max(1f, c.swarmMiningPlayerClearance - 0.5f),
+                        d -> c.swarmMiningPlayerClearance = Math.max(1f, Math.min(8f, c.swarmMiningPlayerClearance + (d > 0 ? 0.5f : -0.5f))), null);
+                addToggle("mineores", () -> "Руды  " + onOff(c.swarmMineOres), () -> c.swarmMineOres = !c.swarmMineOres, null);
+                addToggle("minelogs", () -> "Дерево  " + onOff(c.swarmMineLogs), () -> c.swarmMineLogs = !c.swarmMineLogs, null);
+                addToggle("minestone", () -> "Камень  " + onOff(c.swarmMineStone), () -> c.swarmMineStone = !c.swarmMineStone, null);
+                addToggle("mineterrain", () -> "Земля / песок  " + onOff(c.swarmMineTerrain), () -> c.swarmMineTerrain = !c.swarmMineTerrain, null);
+                addToggle("minecrops", () -> "Растения  " + onOff(c.swarmMineCrops), () -> c.swarmMineCrops = !c.swarmMineCrops, null);
+                addToggle("mineall", () -> "Любые блоки  " + onOff(c.swarmMineAllBlocks), () -> c.swarmMineAllBlocks = !c.swarmMineAllBlocks, null);
             }
             case 2 -> {
                 addToggle("combat", () -> "Combat  " + onOff(c.combatEnabled),
@@ -194,10 +220,16 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                 addToggle("autosave", () -> "Auto-save  " + onOff(Boolean.TRUE.equals(c.autoSaveEnabled)),
                         () -> c.autoSaveEnabled = !Boolean.TRUE.equals(c.autoSaveEnabled), null);
                 addWheel("saveinterval", () -> "Save interval  §e" + c.autoSaveIntervalSeconds + "s",
-                        () -> c.autoSaveIntervalSeconds = Math.min(300, c.autoSaveIntervalSeconds + 10),
-                        () -> c.autoSaveIntervalSeconds = Math.max(10, c.autoSaveIntervalSeconds - 10),
-                        d -> c.autoSaveIntervalSeconds = (int) Math.max(10, Math.min(300,
+                        () -> c.autoSaveIntervalSeconds = Math.min(600, c.autoSaveIntervalSeconds + 10),
+                        () -> c.autoSaveIntervalSeconds = Math.max(5, c.autoSaveIntervalSeconds - 10),
+                        d -> c.autoSaveIntervalSeconds = (int) Math.max(5, Math.min(600,
                                 c.autoSaveIntervalSeconds + (d > 0 ? 10 : -10))), null);
+                addToggle("savesettings", () -> "Сохранять настройки  " + onOff(c.autoSaveSettings),
+                        () -> c.autoSaveSettings = !c.autoSaveSettings, null);
+                addToggle("savepoints", () -> "Сохранять точки  " + onOff(c.autoSaveActionPoints),
+                        () -> c.autoSaveActionPoints = !c.autoSaveActionPoints, null);
+                addToggle("saveexit", () -> "Сохранение при выходе  " + onOff(c.autoSaveOnWorldExit),
+                        () -> c.autoSaveOnWorldExit = !c.autoSaveOnWorldExit, null);
                 addToggle("threatwarn", () -> "Threat alerts  " + onOff(c.threatWarningsEnabled),
                         () -> c.threatWarningsEnabled = !c.threatWarningsEnabled, null);
                 addWheel("threatdistance", () -> "Threat radius  §e" + (int) c.threatWarningRadius + "m",
@@ -231,8 +263,11 @@ public class ButtonOnlyClickGuiScreen extends Screen {
 
     @Override
     protected void init() {
-        panelX = (width - panelW) / 2;
-        panelY = (height - panelH) / 2;
+        ModConfig config = cfg();
+        panelX = config.menuX < 0 ? (width - panelW) / 2 : config.menuX;
+        panelY = config.menuY < 0 ? (height - panelH) / 2 : config.menuY;
+        panelX = Math.max(0, Math.min(width - panelW, panelX));
+        panelY = Math.max(0, Math.min(height - panelH, panelY));
     }
 
     private static double timeSeconds() { return (System.nanoTime() % 100_000_000_000L) / 1_000_000_000.0; }
@@ -333,18 +368,19 @@ public class ButtonOnlyClickGuiScreen extends Screen {
         int by = y + 74;
         int slideX = (int) ((1f - pageSlide) * 18);
         int maxY = y + panelH - 34;
-
+        ctx.enableScissor(x + 8, by, x + panelW - 8, maxY);
         for (int i = 0; i < buttons.size(); i++) {
             SmartButton b = buttons.get(i);
             b.x = x + 14 + slideX;
-            b.y = by + i * (btnH + btnGap);
+            b.y = by + i * (btnH + btnGap) - contentScroll;
             b.w = panelW - 28;
             b.h = btnH;
-            if (b.y + b.h > maxY) break;
+            if (b.y + b.h < by || b.y > maxY) continue;
             boolean hovered = b.contains(mouseX, mouseY);
             b.update(dt, hovered);
             b.render(ctx, textRenderer, accent, mouseX, mouseY, time);
         }
+        ctx.disableScissor();
 
         if (selectedInfoId != null) {
             String info = RussianLocalization.info(selectedInfoId);
@@ -436,6 +472,13 @@ public class ButtonOnlyClickGuiScreen extends Screen {
 
         int x = panelX;
         int y = panelY;
+        if (button == 0 && mouseY >= y + 4 && mouseY <= y + 36
+                && mouseX >= x && mouseX <= x + panelW) {
+            dragging = true;
+            dragOffsetX = mouseX - panelX;
+            dragOffsetY = mouseY - panelY;
+            return true;
+        }
         int tx = x + 14;
         String[] pages = {"Старт", "Рой", "Модуль", "Эффекты", "Вид", "Помощь"};
         for (int i = 0; i < pages.length; i++) {
@@ -450,7 +493,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
 
         boolean shift = isShiftHeld();
         for (SmartButton b : buttons) {
-            if (!b.contains(mouseX, mouseY)) continue;
+            if (b.y < y + 70 || b.y + b.h > y + panelH - 30 || !b.contains(mouseX, mouseY)) continue;
             if (button == 0 && mouseX >= b.x + b.w - 21) {
                 selectedInfoId = b.id;
                 return true;
@@ -469,13 +512,44 @@ public class ButtonOnlyClickGuiScreen extends Screen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
         for (SmartButton b : buttons) {
-            if (b.onWheel != null && b.contains(mouseX, mouseY)) {
+            if (b.onWheel != null && b.y >= panelY + 70 && b.y + b.h <= panelY + panelH - 30
+                    && b.contains(mouseX, mouseY)) {
                 b.scroll(verticalAmount);
                 cfg().save();
                 return true;
             }
         }
+        if (mouseX >= panelX && mouseX <= panelX + panelW
+                && mouseY >= panelY + 70 && mouseY <= panelY + panelH - 30) {
+            int viewport = panelH - 108;
+            int maxScroll = Math.max(0, buttons.size() * (btnH + btnGap) - viewport);
+            contentScroll = Math.max(0, Math.min(maxScroll,
+                    contentScroll - (int) (verticalAmount * (btnH + btnGap) * 3)));
+            return true;
+        }
         return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
+    }
+
+    @Override
+    public boolean mouseDragged(Click click, double deltaX, double deltaY) {
+        if (dragging && click.button() == 0) {
+            panelX = Math.max(0, Math.min(width - panelW, (int) (click.x() - dragOffsetX)));
+            panelY = Math.max(0, Math.min(height - panelH, (int) (click.y() - dragOffsetY)));
+            return true;
+        }
+        return super.mouseDragged(click, deltaX, deltaY);
+    }
+
+    @Override
+    public boolean mouseReleased(Click click) {
+        if (dragging && click.button() == 0) {
+            dragging = false;
+            cfg().menuX = panelX;
+            cfg().menuY = panelY;
+            cfg().save();
+            return true;
+        }
+        return super.mouseReleased(click);
     }
 
     @Override
