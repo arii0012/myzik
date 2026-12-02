@@ -90,6 +90,12 @@ public final class CursorSwarmManager {
         focusUntil = System.currentTimeMillis() + durationMs;
     }
 
+    public static void onEntityKilled(LivingEntity dead) {
+        if (dead == null) return;
+        if (focusTarget == dead) focusTarget = null;
+        KillDeathFxRenderer.triggerKill(dead);
+    }
+
     public static void onPlayerAttackedEntity(Entity target) {
         if (target != null) setFocusTarget(target, 3000);
     }
