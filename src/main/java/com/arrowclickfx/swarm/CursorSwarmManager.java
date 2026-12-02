@@ -282,31 +282,42 @@ public final class CursorSwarmManager {
     }
 
     private static void tryMine(MinecraftClient client, PlayerEntity player, World world, ModConfig cfg) {
-        if (client.interactionManager == null) return;
+        if (client.interactionManager == null || !cfg.swarmMiningEnabled) return;
         if (!cfg.canBreakBlocks && !cfg.autoBreak) return;
 
         BlockPos origin = player.getBlockPos();
+        int radius = Math.max(2, Math.min(24, cfg.swarmMiningRadius));
+        int vertical = Math.max(1, Math.min(12, cfg.swarmMiningVerticalRange));
         BlockPos best = null;
-        double bestScore = -1;
+        double bestScore = -Double.MAX_VALUE;
 
-        // Search nearby for valuable / breakable blocks
-        for (int dy = -1; dy <= 2; dy++) {
-            for (int dx = -3; dx <= 3; dx++) {
-                for (int dz = -3; dz <= 3; dz++) {
+        // Workers search a configurable work area instead of selecting the block under the player.
+        for (int dy = -vertical; dy <= vertical; dy++) {
+            for (int dx = -radius; dx <= radius; dx++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                    double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
+                    if (distance > radius) continue;
+                    if (cfg.swarmMiningAvoidPlayer
+                            && Math.sqrt(dx * dx + dz * dz) < cfg.swarmMiningPlayerClearance
+                            && dy >= -1 && dy <= 2) continue;
+
                     BlockPos pos = origin.add(dx, dy, dz);
-                    BlockState st = world.getBlockState(pos);
-                    if (st.isAir() || st.getHardness(world, pos) < 0) continue;
-                    if (st.isOf(Blocks.BEDROCK) || st.isOf(Blocks.BARRIER)) continue;
+                    BlockState state = world.getBlockState(pos);
+                    if (state.isAir() || state.getHardness(world, pos) < 0) continue;
+                    if (state.isOf(Blocks.BEDROCK) || state.isOf(Blocks.BARRIER)
+                            || state.isOf(Blocks.END_PORTAL) || state.isOf(Blocks.END_PORTAL_FRAME)) continue;
+                    if (world.getBlockEntity(pos) != null) continue;
 
-                    float hardness = st.getHardness(world, pos);
-                    if (hardness > 8f) continue; // skip tough unless ore-like
+                    float hardness = state.getHardness(world, pos);
+                    if (hardness > cfg.swarmMiningMaxHardness) continue;
+                    if (!matchesMiningFilter(state, cfg)) continue;
 
-                    boolean valuable = isValuable(st);
-                    double dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
-                    double score = (valuable ? 10 : 1) - dist;
+                    boolean valuable = isValuable(state);
+                    double score = (valuable ? 14.0 : 0.0) - distance - hardness * 0.18;
+                    if (pos.equals(miningPos)) score += 1.5; // keep the current assignment stable
                     if (score > bestScore) {
                         bestScore = score;
-                        best = pos;
+                        best = pos.toImmutable();
                     }
                 }
             }
@@ -319,17 +330,30 @@ public final class CursorSwarmManager {
         miningPos = best;
 
         try {
-            ClientPlayerInteractionManager im = client.interactionManager;
-            // Continuous break progress
-            Direction face = Direction.UP;
-            im.updateBlockBreakingProgress(best, face);
-            player.swingHand(Hand.MAIN_HAND);
+            ClientPlayerInteractionManager interaction = client.interactionManager;
+            // The swarm visually travels to the target; do not animate the player's hand.
+            interaction.updateBlockBreakingProgress(best, Direction.UP);
             if (world.getBlockState(best).isAir()) {
                 miningPos = null;
-                CustomParticleEngine.spawnBurst(best.getX() + 0.5, best.getY() + 0.5, best.getZ() + 0.5, 8, 0xFFFFCC44);
+                CustomParticleEngine.spawnBurst(best.getX() + 0.5, best.getY() + 0.5,
+                        best.getZ() + 0.5, 8, 0xFFFFCC44);
             }
         } catch (Throwable ignored) {
         }
+    }
+
+    private static boolean matchesMiningFilter(BlockState state, ModConfig cfg) {
+        if (cfg.swarmMineAllBlocks) return true;
+        String key = state.getBlock().getTranslationKey().toLowerCase(java.util.Locale.ROOT);
+        if (cfg.swarmMineOres && key.contains("ore")) return true;
+        if (cfg.swarmMineLogs && (key.contains("log") || key.contains("wood"))) return true;
+        if (cfg.swarmMineStone && (key.contains("stone") || key.contains("deepslate")
+                || key.contains("netherrack") || key.contains("blackstone"))) return true;
+        if (cfg.swarmMineTerrain && (key.contains("dirt") || key.contains("sand")
+                || key.contains("gravel") || key.contains("clay"))) return true;
+        if (cfg.swarmMineCrops && (key.contains("crop") || key.contains("wheat")
+                || key.contains("carrot") || key.contains("potato") || key.contains("beetroot"))) return true;
+        return false;
     }
 
     private static boolean isValuable(BlockState st) {
