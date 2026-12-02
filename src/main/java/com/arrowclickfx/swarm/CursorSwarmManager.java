@@ -411,10 +411,20 @@ public final class CursorSwarmManager {
             // preserve momentum and clamp speed. This removes sharp direction
             // changes and the "teleporting cursor" look without extra objects.
             double playerSpeed = player.getVelocity().length();
-            double response = 0.075 + Math.min(0.10, playerSpeed * 0.025);
-            double damping = 0.82 - Math.min(0.12, playerSpeed * 0.025);
-            double maxSp = Math.max(0.34, Math.min(8.0, speed * 0.48 + playerSpeed * 1.35))
-                    * (state[i] == 1 ? 1.12 : 1.0);
+            // The previous spring was deliberately slow and made the swarm lag behind
+            // when the player sprinted, jumped or changed direction quickly.
+            // Stronger response plus a bounded snap-back keeps the formation attached.
+            if (dist > 12.0) {
+                x[i] = tx;
+                y[i] = ty;
+                z[i] = tz;
+                vx[i] = vy[i] = vz[i] = 0.0;
+                continue;
+            }
+            double response = 0.18 + Math.min(0.12, playerSpeed * 0.035);
+            double damping = 0.70 - Math.min(0.08, playerSpeed * 0.018);
+            double maxSp = Math.max(0.75, Math.min(13.0, speed * 0.78 + playerSpeed * 2.4))
+                    * (state[i] == 1 ? 1.18 : 1.0);
             vx[i] = (vx[i] + dx * response) * damping;
             vy[i] = (vy[i] + dy * response) * damping;
             vz[i] = (vz[i] + dz * response) * damping;
