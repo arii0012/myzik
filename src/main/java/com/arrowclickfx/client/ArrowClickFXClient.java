@@ -104,7 +104,7 @@ public class ArrowClickFXClient implements ClientModInitializer {
                 CursorRenderer.clearAll();
                 ActionManager.clearPoints();
                 CursorSwarmManager.reset();
-                client.player.sendMessage(Text.literal("§e[ArrowClickFX] §fCleared"), true);
+                client.player.sendMessage(Text.literal("§e[ArrowClickFX] §fЭффекты очищены"), true);
             }
             while (nextPresetKey.wasPressed()) {
                 CONFIG.nextPreset();
@@ -113,28 +113,28 @@ public class ArrowClickFXClient implements ClientModInitializer {
             }
             while (addPointKey.wasPressed()) {
                 ActionManager.addPointFromCrosshair(client);
-                client.player.sendMessage(Text.literal("§e[ArrowClickFX] §fPoint §7#" + ActionManager.getPoints().size()), true);
+                client.player.sendMessage(Text.literal("§e[ArrowClickFX] §fТочка §7#" + ActionManager.getPoints().size()), true);
             }
             while (toggleAutoKey.wasPressed()) {
                 CONFIG.enableAutomation = !CONFIG.enableAutomation;
                 CONFIG.save();
-                client.player.sendMessage(Text.literal("§e[ArrowClickFX] §fAuto: " + (CONFIG.enableAutomation ? "§aON" : "§cOFF")), true);
+                client.player.sendMessage(Text.literal("§e[ArrowClickFX] §fАвтоматизация: " + (CONFIG.enableAutomation ? "§aВКЛ" : "§cВЫКЛ")), true);
             }
             while (cinematicKey.wasPressed()) {
                 CONFIG.cinematicMode = !CONFIG.cinematicMode;
-                client.player.sendMessage(Text.literal("§e[ArrowClickFX] §fCinematic: " + (CONFIG.cinematicMode ? "§aON" : "§cOFF")), true);
+                client.player.sendMessage(Text.literal("§e[ArrowClickFX] §fКинорежим: " + (CONFIG.cinematicMode ? "§aВКЛ" : "§cВЫКЛ")), true);
             }
             while (swarmToggleKey.wasPressed()) {
                 CONFIG.swarmEnabled = !CONFIG.swarmEnabled;
                 CONFIG.save();
                 if (!CONFIG.swarmEnabled) CursorSwarmManager.reset();
-                client.player.sendMessage(Text.literal("§e[ArrowClickFX] §fSwarm: " + (CONFIG.swarmEnabled ? "§aON" : "§cOFF")), true);
+                client.player.sendMessage(Text.literal("§e[ArrowClickFX] §fРой: " + (CONFIG.swarmEnabled ? "§aВКЛ" : "§cВЫКЛ")), true);
             }
             while (swarmRemoteKey.wasPressed()) {
                 if (CONFIG.swarmEnabled) {
                     CursorSwarmManager.toggleRemote(client);
-                    client.player.sendMessage(Text.literal("§e[ArrowClickFX] §fRemote: " +
-                            (CursorSwarmManager.isRemoteActive() ? "§aACTIVE" : "§cOFF")), true);
+                    client.player.sendMessage(Text.literal("§e[ArrowClickFX] §fЭкспедиция: " +
+                            (CursorSwarmManager.isRemoteActive() ? "§aАКТИВНА" : "§cВЫКЛ")), true);
                 }
             }
 
