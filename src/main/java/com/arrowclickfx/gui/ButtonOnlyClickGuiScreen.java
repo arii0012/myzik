@@ -116,6 +116,12 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                         () -> c.swarmCursorScale = Math.min(1.5f, c.swarmCursorScale + 0.05f),
                         () -> c.swarmCursorScale = Math.max(0.25f, c.swarmCursorScale - 0.05f),
                         d -> c.swarmCursorScale = Math.max(0.25f, Math.min(1.5f, c.swarmCursorScale + (d > 0 ? 0.05f : -0.05f))), null);
+                addToggle("mirrorFollow", () -> "Повторять мои движения позади  " + onOff(c.swarmFollowBehind),
+                        () -> c.swarmFollowBehind = !c.swarmFollowBehind, null);
+                addWheel("orbitRadius", () -> "Расстояние от меня  §e" + String.format(java.util.Locale.ROOT, "%.2f", c.swarmOrbitRadius),
+                        () -> c.swarmOrbitRadius = Math.min(2.5f, c.swarmOrbitRadius + 0.05f),
+                        () -> c.swarmOrbitRadius = Math.max(0.45f, c.swarmOrbitRadius - 0.05f),
+                        d -> c.swarmOrbitRadius = Math.max(0.45f, Math.min(2.5f, c.swarmOrbitRadius + (d > 0 ? 0.05f : -0.05f))), null);
             }
             case 2 -> {
                 addToggle("combat", () -> "Помощь против мобов  " + onOff(c.combatEnabled),
@@ -130,6 +136,8 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                         () -> c.swarmAutoAttack = !c.swarmAutoAttack, null);
                 addToggle("autoMine", () -> "Самостоятельно искать блоки  " + onOff(c.swarmAutoMine),
                         () -> c.swarmAutoMine = !c.swarmAutoMine, null);
+                addToggle("defendPlayer", () -> "Защищать меня от агрессоров  " + onOff(c.swarmDefendPlayer),
+                        () -> c.swarmDefendPlayer = !c.swarmDefendPlayer, null);
                 addAction("assignTarget", () -> "§b⌖ Назначить цель под прицелом",
                         () -> {
                             boolean assigned = CursorSwarmManager.assignCrosshairTarget(MinecraftClient.getInstance());
@@ -465,6 +473,9 @@ public class ButtonOnlyClickGuiScreen extends Screen {
             String[] helpLines = {
                     "F9 — включить или выключить рой",
                     "F10 — отправить курсоры / вернуть",
+                    "V — колесо способностей, R — активировать",
+                    "B — удерживать защитный купол",
+                    "X — атаковать видимые цели, Z — ставить блоки под ногами",
                     "F8 — кинорежим",
                     "Right Shift — открыть это меню",
                     "",
