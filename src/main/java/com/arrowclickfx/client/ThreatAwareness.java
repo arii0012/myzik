@@ -47,7 +47,7 @@ public final class ThreatAwareness {
             double distance = toward.length();
             if (distance < 0.001 || distance > radius) continue;
             double facing = look.dotProduct(toward.multiply(1.0 / distance));
-            if (facing < minDot || distance >= nearestDistance) continue;
+            if (facing < minDot) continue;
 
             // Require an unobstructed view: blocks hide the warning candidate.
             HitResult sight = client.world.raycast(new RaycastContext(
