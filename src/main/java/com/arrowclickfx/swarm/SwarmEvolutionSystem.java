@@ -64,7 +64,7 @@ public final class SwarmEvolutionSystem {
         String key = client.world.getRegistryKey().getValue() + "/" + client.player.getUuidAsString();
         if (!key.equals(activeKey)) {
             activeKey = key;
-            lastPosition = client.player.getPos();
+            lastPosition = new Vec3d(client.player.getX(), client.player.getY(), client.player.getZ());
             distanceRemainder = 0;
         }
         if (client.player.isCreative()) {
