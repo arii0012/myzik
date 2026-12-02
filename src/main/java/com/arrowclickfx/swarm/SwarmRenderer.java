@@ -109,6 +109,24 @@ public final class SwarmRenderer {
             LaserWebMode.render(matrices, consumers, cam, time);
             EchoGhostReplay.render(matrices, consumers, cam);
 
+            // Persistent order markers: cyan for the selected mob, amber for the selected block.
+            if (CursorSwarmManager.isManualFocusTarget() || CursorSwarmManager.isManualMiningTarget()) {
+                VertexConsumer orderBuffer = consumers.getBuffer(RenderLayers.lines());
+                Matrix4f orderMat = matrices.peek().getPositionMatrix();
+                Entity orderedEntity = CursorSwarmManager.isManualFocusTarget()
+                        ? CursorSwarmManager.getFocusTarget() : null;
+                if (orderedEntity != null && !orderedEntity.isRemoved()) {
+                    net.minecraft.util.math.Box box = orderedEntity.getBoundingBox().expand(0.10);
+                    drawOrderBox(orderBuffer, orderMat, box, cam, 0.30f, 0.88f, 1.0f, 0.95f);
+                }
+                net.minecraft.util.math.BlockPos orderedBlock = CursorSwarmManager.isManualMiningTarget()
+                        ? CursorSwarmManager.getMiningTarget() : null;
+                if (orderedBlock != null) {
+                    net.minecraft.util.math.Box box = new net.minecraft.util.math.Box(orderedBlock).expand(0.035);
+                    drawOrderBox(orderBuffer, orderMat, box, cam, 1.0f, 0.72f, 0.25f, 0.95f);
+                }
+            }
+
             if (DeflectorDome.isFlashing() && MinecraftClient.getInstance().player != null) {
                 VertexConsumer buffer = consumers.getBuffer(RenderLayers.lines());
                 Matrix4f mat = matrices.peek().getPositionMatrix();
@@ -376,6 +394,26 @@ public final class SwarmRenderer {
         }
         bufLine(buf, mat, 0, 1.0f, 0, 0, -1.0f, 0, 1f, 1f, 1f, a * 0.55f);
         bufLine(buf, mat, -0.45f, 0, 0, 0.45f, 0, 0, 1f, 1f, 1f, a * 0.55f);
+    }
+
+    private static void drawOrderBox(VertexConsumer buf, Matrix4f mat,
+                                      net.minecraft.util.math.Box box, Vec3d cam,
+                                      float red, float green, float blue, float alpha) {
+        float x0 = (float) (box.minX - cam.x), x1 = (float) (box.maxX - cam.x);
+        float y0 = (float) (box.minY - cam.y), y1 = (float) (box.maxY - cam.y);
+        float z0 = (float) (box.minZ - cam.z), z1 = (float) (box.maxZ - cam.z);
+        bufLine(buf, mat, x0,y0,z0, x1,y0,z0, red,green,blue,alpha);
+        bufLine(buf, mat, x1,y0,z0, x1,y0,z1, red,green,blue,alpha);
+        bufLine(buf, mat, x1,y0,z1, x0,y0,z1, red,green,blue,alpha);
+        bufLine(buf, mat, x0,y0,z1, x0,y0,z0, red,green,blue,alpha);
+        bufLine(buf, mat, x0,y1,z0, x1,y1,z0, red,green,blue,alpha);
+        bufLine(buf, mat, x1,y1,z0, x1,y1,z1, red,green,blue,alpha);
+        bufLine(buf, mat, x1,y1,z1, x0,y1,z1, red,green,blue,alpha);
+        bufLine(buf, mat, x0,y1,z1, x0,y1,z0, red,green,blue,alpha);
+        bufLine(buf, mat, x0,y0,z0, x0,y1,z0, red,green,blue,alpha);
+        bufLine(buf, mat, x1,y0,z0, x1,y1,z0, red,green,blue,alpha);
+        bufLine(buf, mat, x1,y0,z1, x1,y1,z1, red,green,blue,alpha);
+        bufLine(buf, mat, x0,y0,z1, x0,y1,z1, red,green,blue,alpha);
     }
 
     private static void bufLine(VertexConsumer buf, Matrix4f mat,
