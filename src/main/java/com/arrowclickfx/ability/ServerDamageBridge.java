@@ -97,6 +97,18 @@ public final class ServerDamageBridge {
         });
     }
 
+    public static void grantShieldResistance(MinecraftClient client, int durationTicks) {
+        if (client == null || client.player == null) return;
+        MinecraftServer server = client.getServer();
+        if (server == null) return;
+        UUID playerId = client.player.getUuid();
+        server.execute(() -> {
+            ServerPlayerEntity player = server.getPlayerManager().getPlayer(playerId);
+            if (player != null) player.addStatusEffect(new StatusEffectInstance(
+                    StatusEffects.RESISTANCE, Math.max(1, durationTicks), 1));
+        });
+    }
+
     public static void grantDashResistance(MinecraftClient client, int durationTicks) {
         if (client == null || client.player == null) return;
         MinecraftServer server = client.getServer();
