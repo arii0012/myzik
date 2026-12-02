@@ -61,7 +61,9 @@ public final class TimelineStudioScreen extends Screen {
         drawAction(ctx, actionX(0), 88, actionWidth(), "＋", 0xFF173C35);
         drawAction(ctx, actionX(1), 88, actionWidth(), EffectTimeline.isPlaying() ? "Ⅱ" : "▶", 0xFF19334B);
         drawAction(ctx, actionX(2), 88, actionWidth(), "Очистить", 0xFF49232A);
-        drawAction(ctx, actionX(3), 88, actionWidth(), "Удалить", 0xFF3A293B);\n        drawAction(ctx, actionX(4), 88, actionWidth(), "Экспорт", 0xFF263B4D);\n        drawAction(ctx, actionX(5), 88, actionWidth(), "Импорт", 0xFF263B4D);
+        drawAction(ctx, actionX(3), 88, actionWidth(), "Удалить", 0xFF3A293B);
+        drawAction(ctx, actionX(4), 88, actionWidth(), "Экспорт", 0xFF263B4D);
+        drawAction(ctx, actionX(5), 88, actionWidth(), "Импорт", 0xFF263B4D);
 
         int count = EffectTimeline.cueCount();
         int y = cardY();
