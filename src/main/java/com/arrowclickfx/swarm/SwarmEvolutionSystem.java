@@ -78,10 +78,13 @@ public final class SwarmEvolutionSystem {
                 distanceRemainder += moved;
                 Progress p = progress();
                 p.distance += moved;
+                boolean gainedXp = false;
                 while (distanceRemainder >= 16.0) {
                     p.xp += 1;
                     distanceRemainder -= 16.0;
+                    gainedXp = true;
                 }
+                if (gainedXp) save();
             }
         }
         lastPosition = now;
