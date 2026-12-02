@@ -154,7 +154,7 @@ public final class CursorSwarmManager {
         }
 
         // Bridge under feet when falling (always try if enabled)
-        if (canInteract && (cfg.blueprintAssistEnabled || cfg.swarmEnabled)) {
+        if (cfg.blueprintAssistEnabled && client.isInSingleplayer()) {
             tryBridge(client, player, world);
         }
 
