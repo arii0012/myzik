@@ -1,5 +1,7 @@
 package com.arrowclickfx.render;
 
+import com.arrowclickfx.util.RenderSafety;
+
 import com.arrowclickfx.action.ActionManager;
 import com.arrowclickfx.client.ArrowClickFXClient;
 import com.arrowclickfx.config.ModConfig;
@@ -35,7 +37,8 @@ public final class WorldMarkers {
         VertexConsumerProvider consumers = context.consumers();
         if (matrices == null || consumers == null) return;
 
-        Vec3d cam = MinecraftClient.getInstance().gameRenderer.getCamera().getCameraPos();
+        Vec3d cam = RenderSafety.cameraPosOrNull();
+        if (cam == null) return;
         float time = (System.currentTimeMillis() % 100000) / 1000f;
 
         for (ActionManager.ActionPoint point : ActionManager.getPoints()) {

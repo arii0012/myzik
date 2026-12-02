@@ -1,5 +1,7 @@
 package com.arrowclickfx.combat;
 
+import com.arrowclickfx.util.RenderSafety;
+
 import com.arrowclickfx.client.ArrowClickFXClient;
 import com.arrowclickfx.config.ModConfig;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
@@ -119,7 +121,8 @@ public final class WorldComboRenderer {
         VertexConsumerProvider consumers = context.consumers();
         if (matrices == null || consumers == null) return;
 
-        Vec3d cam = MinecraftClient.getInstance().gameRenderer.getCamera().getCameraPos();
+        Vec3d cam = RenderSafety.cameraPosOrNull();
+        if (cam == null) return;
         TextRenderer tr = client.textRenderer;
         float tickDelta = client.getRenderTickCounter().getTickProgress(false);
 

@@ -9,6 +9,7 @@ import com.arrowclickfx.particle.CustomParticleEngine;
 import com.arrowclickfx.input.KeybindRegistry;
 import com.arrowclickfx.hud.ToastManager;
 import com.arrowclickfx.gui.ButtonOnlyClickGuiScreen;
+import com.arrowclickfx.gui.MainMenuStyle;
 import com.arrowclickfx.render.CursorRenderer;
 import com.arrowclickfx.render.WorldMarkers;
 import com.arrowclickfx.swarm.CursorSwarmManager;
@@ -67,6 +68,7 @@ public class ArrowClickFXClient implements ClientModInitializer {
         SwarmRenderer.register();
         WorldComboRenderer.register();
         CustomParticleRenderer.register();
+        MainMenuStyle.register();
 
         menuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.arrowclickfx.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, KEY_CATEGORY));
@@ -88,7 +90,8 @@ public class ArrowClickFXClient implements ClientModInitializer {
                 "key.arrowclickfx.combat_pulse", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F7, KEY_CATEGORY));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (client.player == null) return;
+            if (client.player == null || client.world == null) return;
+            try {
 
             // GUI
             while (menuKey.wasPressed()) {
@@ -203,11 +206,15 @@ public class ArrowClickFXClient implements ClientModInitializer {
                 CursorSwarmManager.reset();
             }
             wasDead = dead;
+            } catch (Throwable t) {
+                // never crash the client from mod tick
+            }
         });
 
         HudRenderCallback.EVENT.register((context, tickCounter) -> {
+            try {
             MinecraftClient client = MinecraftClient.getInstance();
-            if (client.player == null || !CONFIG.enabled) return;
+            if (client.player == null || client.world == null || CONFIG == null || !CONFIG.enabled) return;
 
             if (!CONFIG.cinematicMode && CONFIG.showHud) {
                 renderHud(context, client);
@@ -218,6 +225,7 @@ public class ArrowClickFXClient implements ClientModInitializer {
             KillDeathFxRenderer.renderOverlay(context);
             WorldComboRenderer.renderHud(context);
             ToastManager.render(context, client.getWindow().getScaledWidth(), client.getWindow().getScaledHeight());
+            } catch (Throwable ignored) {}
         });
     }
 

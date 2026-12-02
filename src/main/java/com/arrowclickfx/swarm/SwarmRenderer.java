@@ -4,6 +4,7 @@ import com.arrowclickfx.anim.RibbonTrailRenderer;
 import com.arrowclickfx.audio.AudioReactiveEngine;
 import com.arrowclickfx.client.ArrowClickFXClient;
 import com.arrowclickfx.config.ModConfig;
+import com.arrowclickfx.util.RenderSafety;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
@@ -21,106 +22,107 @@ public final class SwarmRenderer {
     }
 
     private static void afterEntities(WorldRenderContext context) {
-        ModConfig cfg = ArrowClickFXClient.CONFIG;
-        if (!cfg.swarmEnabled || cfg.cinematicMode) return;
+        try {
+            ModConfig cfg = ArrowClickFXClient.CONFIG;
+            if (cfg == null || !cfg.swarmEnabled || cfg.cinematicMode) return;
+            if (!RenderSafety.worldReady()) return;
 
-        int count = CursorSwarmManager.getAgentCount();
-        MatrixStack matrices = context.matrices();
-        VertexConsumerProvider consumers = context.consumers();
-        if (matrices == null || consumers == null) return;
+            int count = CursorSwarmManager.getAgentCount();
+            MatrixStack matrices = context.matrices();
+            VertexConsumerProvider consumers = context.consumers();
+            if (matrices == null || consumers == null) return;
 
-        Vec3d cam = MinecraftClient.getInstance().gameRenderer.getCamera().getCameraPos();
-        float time = (System.currentTimeMillis() % 100000) / 1000f;
-        float glow = AudioReactiveEngine.glowBoost();
+            Vec3d cam = RenderSafety.cameraPosOrNull();
+            if (cam == null) return;
 
-        if (count > 0) {
-            RibbonTrailRenderer.capture();
-            RibbonTrailRenderer.render(matrices, consumers, cam, time);
+            float time = (System.currentTimeMillis() % 100000) / 1000f;
+            float glow = AudioReactiveEngine.glowBoost();
 
-            VertexConsumer buffer = consumers.getBuffer(RenderLayers.lines());
-            SwarmVisualStyle style = cfg.swarmVisualStyle != null ? cfg.swarmVisualStyle : SwarmVisualStyle.CRYSTAL;
+            if (count > 0) {
+                RibbonTrailRenderer.capture();
+                RibbonTrailRenderer.render(matrices, consumers, cam, time);
 
-            for (int i = 0; i < count; i++) {
-                double ax = CursorSwarmManager.getX(i) - cam.x;
-                double ay = CursorSwarmManager.getY(i) - cam.y;
-                double az = CursorSwarmManager.getZ(i) - cam.z;
-                if (ax * ax + ay * ay + az * az > 48 * 48) continue;
+                VertexConsumer buffer = consumers.getBuffer(RenderLayers.lines());
+                SwarmVisualStyle style = cfg.swarmVisualStyle != null ? cfg.swarmVisualStyle : SwarmVisualStyle.CRYSTAL;
 
-                float s = CursorSwarmManager.getSize(i) * glow;
-                int col = CursorSwarmManager.getColor(i);
-                float r = ((col >> 16) & 0xFF) / 255f;
-                float g = ((col >> 8) & 0xFF) / 255f;
-                float b = (col & 0xFF) / 255f;
-                float a = Math.max(0.5f, ((col >> 24) & 0xFF) / 255f);
+                for (int i = 0; i < count; i++) {
+                    double ax = CursorSwarmManager.getX(i) - cam.x;
+                    double ay = CursorSwarmManager.getY(i) - cam.y;
+                    double az = CursorSwarmManager.getZ(i) - cam.z;
+                    if (ax * ax + ay * ay + az * az > 48 * 48) continue;
 
-                float pulse = 1f + 0.15f * (float) Math.sin(CursorSwarmManager.getPhase(i) * 2);
-                float stretch = cfg.swarmBanking ? 1f + 0.25f * pulse : 1f;
-                // Spirit blades elongate in combat
-                if (style == SwarmVisualStyle.SPIRIT && cfg.combatEnabled) {
-                    stretch *= 1.6f;
+                    float s = CursorSwarmManager.getSize(i) * glow;
+                    int col = CursorSwarmManager.getColor(i);
+                    float r = ((col >> 16) & 0xFF) / 255f;
+                    float g = ((col >> 8) & 0xFF) / 255f;
+                    float b = (col & 0xFF) / 255f;
+                    float a = Math.max(0.5f, ((col >> 24) & 0xFF) / 255f);
+
+                    float pulse = 1f + 0.15f * (float) Math.sin(CursorSwarmManager.getPhase(i) * 2);
+                    float stretch = cfg.swarmBanking ? 1f + 0.25f * pulse : 1f;
+                    if (style == SwarmVisualStyle.SPIRIT && cfg.combatEnabled) stretch *= 1.6f;
+
+                    matrices.push();
+                    matrices.translate(ax, ay, az);
+                    matrices.scale(s * pulse * stretch, s * pulse, s * pulse);
+                    Matrix4f mat = matrices.peek().getPositionMatrix();
+
+                    switch (style) {
+                        case ANIME -> drawAnime(buffer, mat, r, g, b, a);
+                        case WIREFRAME -> drawWire(buffer, mat, r, g, b, a);
+                        case RETRO -> drawRetro(buffer, mat, r, g, b, a);
+                        case SPIRIT -> drawSpirit(buffer, mat, r, g, b, a);
+                        default -> drawCrystal(buffer, mat, r, g, b, a);
+                    }
+                    matrices.pop();
                 }
+            }
 
-                matrices.push();
-                matrices.translate(ax, ay, az);
-                matrices.scale(s * pulse * stretch, s * pulse, s * pulse);
+            LaserWebMode.render(matrices, consumers, cam, time);
+            EchoGhostReplay.render(matrices, consumers, cam);
+
+            if (DeflectorDome.isFlashing() && MinecraftClient.getInstance().player != null) {
+                VertexConsumer buffer = consumers.getBuffer(RenderLayers.lines());
                 Matrix4f mat = matrices.peek().getPositionMatrix();
+                float alpha = DeflectorDome.flashAlpha() * 0.7f;
+                double px = MinecraftClient.getInstance().player.getX();
+                double py = MinecraftClient.getInstance().player.getY() + 1;
+                double pz = MinecraftClient.getInstance().player.getZ();
+                int seg = 20;
+                float rad = 3f;
+                for (int i = 0; i < seg; i++) {
+                    float a0 = (float) (i * Math.PI * 2 / seg);
+                    float a1 = (float) ((i + 1) * Math.PI * 2 / seg);
+                    bufLine(buffer, mat,
+                            (float) (px + Math.cos(a0) * rad - cam.x), (float) (py - cam.y), (float) (pz + Math.sin(a0) * rad - cam.z),
+                            (float) (px + Math.cos(a1) * rad - cam.x), (float) (py - cam.y), (float) (pz + Math.sin(a1) * rad - cam.z),
+                            0.4f, 0.9f, 1f, alpha);
+                }
+            }
 
-                switch (style) {
-                    case ANIME -> drawAnime(buffer, mat, r, g, b, a);
-                    case WIREFRAME -> drawWire(buffer, mat, r, g, b, a);
-                    case RETRO -> drawRetro(buffer, mat, r, g, b, a);
-                    case SPIRIT -> drawSpirit(buffer, mat, r, g, b, a);
-                    default -> drawCrystal(buffer, mat, r, g, b, a);
+            if (KillDeathFxRenderer.isMemorialActive() && KillDeathFxRenderer.getDeathPos() != null) {
+                Vec3d dp = KillDeathFxRenderer.getDeathPos();
+                VertexConsumer buffer = consumers.getBuffer(RenderLayers.lines());
+                matrices.push();
+                matrices.translate(dp.x - cam.x, dp.y + 1.5 - cam.y, dp.z - cam.z);
+                Matrix4f mat = matrices.peek().getPositionMatrix();
+                int segments = 24;
+                float radius = 1.8f;
+                for (int i = 0; i < segments; i++) {
+                    float a0 = (float) (i * Math.PI * 2 / segments + time);
+                    float a1 = (float) ((i + 1) * Math.PI * 2 / segments + time);
+                    bufLine(buffer, mat,
+                            (float) Math.cos(a0) * radius, 0, (float) Math.sin(a0) * radius,
+                            (float) Math.cos(a1) * radius, 0, (float) Math.sin(a1) * radius,
+                            0.6f, 0.7f, 1f, 0.7f);
                 }
                 matrices.pop();
             }
-        }
-
-        LaserWebMode.render(matrices, consumers, cam, time);
-        EchoGhostReplay.render(matrices, consumers, cam);
-
-        if (DeflectorDome.isFlashing()) {
-            // simple dome flash ring
-            VertexConsumer buffer = consumers.getBuffer(RenderLayers.lines());
-            Matrix4f mat = matrices.peek().getPositionMatrix();
-            float alpha = DeflectorDome.flashAlpha() * 0.7f;
-            double px = MinecraftClient.getInstance().player != null ? MinecraftClient.getInstance().player.getX() : cam.x;
-            double py = MinecraftClient.getInstance().player != null ? MinecraftClient.getInstance().player.getY() + 1 : cam.y;
-            double pz = MinecraftClient.getInstance().player != null ? MinecraftClient.getInstance().player.getZ() : cam.z;
-            int seg = 20;
-            float rad = 3f;
-            for (int i = 0; i < seg; i++) {
-                float a0 = (float) (i * Math.PI * 2 / seg);
-                float a1 = (float) ((i + 1) * Math.PI * 2 / seg);
-                bufLine(buffer, mat,
-                        (float) (px + Math.cos(a0) * rad - cam.x), (float) (py - cam.y), (float) (pz + Math.sin(a0) * rad - cam.z),
-                        (float) (px + Math.cos(a1) * rad - cam.x), (float) (py - cam.y), (float) (pz + Math.sin(a1) * rad - cam.z),
-                        0.4f, 0.9f, 1f, alpha);
-            }
-        }
-
-        if (KillDeathFxRenderer.isMemorialActive() && KillDeathFxRenderer.getDeathPos() != null) {
-            Vec3d dp = KillDeathFxRenderer.getDeathPos();
-            VertexConsumer buffer = consumers.getBuffer(RenderLayers.lines());
-            matrices.push();
-            matrices.translate(dp.x - cam.x, dp.y + 1.5 - cam.y, dp.z - cam.z);
-            Matrix4f mat = matrices.peek().getPositionMatrix();
-            int segments = 24;
-            float radius = 1.8f;
-            for (int i = 0; i < segments; i++) {
-                float a0 = (float) (i * Math.PI * 2 / segments + time);
-                float a1 = (float) ((i + 1) * Math.PI * 2 / segments + time);
-                bufLine(buffer, mat,
-                        (float) Math.cos(a0) * radius, 0, (float) Math.sin(a0) * radius,
-                        (float) Math.cos(a1) * radius, 0, (float) Math.sin(a1) * radius,
-                        0.6f, 0.7f, 1f, 0.7f);
-            }
-            matrices.pop();
+        } catch (Throwable ignored) {
         }
     }
 
     private static void drawCrystal(VertexConsumer buf, Matrix4f mat, float r, float g, float b, float a) {
-        // octahedron
         bufLine(buf, mat, 0, 1.2f, 0, 1, 0, 0, r, g, b, a);
         bufLine(buf, mat, 0, 1.2f, 0, -1, 0, 0, r, g, b, a);
         bufLine(buf, mat, 0, 1.2f, 0, 0, 0, 1, r, g, b, a);
@@ -132,7 +134,6 @@ public final class SwarmRenderer {
     }
 
     private static void drawAnime(VertexConsumer buf, Matrix4f mat, float r, float g, float b, float a) {
-        // bold arrow + speed lines
         bufLine(buf, mat, 0, 1.3f, 0, 0, -0.8f, 0, r, g, b, a);
         bufLine(buf, mat, 0, 1.3f, 0, 0.7f, 0.3f, 0, r, g, b, a);
         bufLine(buf, mat, 0, 1.3f, 0, -0.7f, 0.3f, 0, r, g, b, a);
@@ -141,7 +142,6 @@ public final class SwarmRenderer {
     }
 
     private static void drawWire(VertexConsumer buf, Matrix4f mat, float r, float g, float b, float a) {
-        // cube wireframe
         float s = 0.8f;
         bufLine(buf, mat, -s, -s, -s, s, -s, -s, r, g, b, a);
         bufLine(buf, mat, s, -s, -s, s, -s, s, r, g, b, a);
@@ -167,7 +167,6 @@ public final class SwarmRenderer {
     }
 
     private static void drawSpirit(VertexConsumer buf, Matrix4f mat, float r, float g, float b, float a) {
-        // elongated blade
         bufLine(buf, mat, 0, 1.6f, 0, 0, -1.2f, 0, r, g, b, a);
         bufLine(buf, mat, 0, 1.6f, 0, 0.35f, 0.8f, 0, r, g, b, a * 0.8f);
         bufLine(buf, mat, 0, 1.6f, 0, -0.35f, 0.8f, 0, r, g, b, a * 0.8f);
