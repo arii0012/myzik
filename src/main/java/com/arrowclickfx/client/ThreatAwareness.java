@@ -5,6 +5,8 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.hit.HitResult;
+import net.minecraft.world.RaycastContext;
 
 /**
  * Read-only awareness helper. It never selects targets for actions or changes
@@ -43,6 +45,14 @@ public final class ThreatAwareness {
             if (distance < 0.001 || distance > radius) continue;
             double facing = look.dotProduct(toward.multiply(1.0 / distance));
             if (facing < minDot || distance >= nearestDistance) continue;
+
+            // Require an unobstructed view: blocks hide the warning candidate.
+            HitResult sight = client.world.raycast(new RaycastContext(
+                    eye, hostile.getBoundingBox().getCenter(),
+                    RaycastContext.ShapeType.COLLIDER,
+                    RaycastContext.FluidHandling.NONE,
+                    client.player));
+            if (sight.getType() != HitResult.Type.MISS) continue;
 
             nearest = hostile;
             nearestDistance = distance;
