@@ -3,6 +3,7 @@ package com.arrowclickfx.ability;
 import com.arrowclickfx.client.ArrowClickFXClient;
 import com.arrowclickfx.particle.CustomParticleEngine;
 import com.arrowclickfx.swarm.CursorSwarmManager;
+import com.arrowclickfx.swarm.DeflectorDome;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.mob.HostileEntity;
@@ -17,6 +18,9 @@ public final class CursorAbilityManager {
     private static final float[] velocityX = new float[CAPACITY];
     private static final float[] velocityY = new float[CAPACITY];
     private static final float[] velocityZ = new float[CAPACITY];
+    private static final double[] startX = new double[CAPACITY];
+    private static final double[] startY = new double[CAPACITY];
+    private static final double[] startZ = new double[CAPACITY];
     private static boolean useWasDown;
     private static boolean channeling;
     private static CursorAbility active = CursorAbility.DOMINION;
@@ -40,6 +44,15 @@ public final class CursorAbilityManager {
         if (flightTicks > 0) updateFlight(client);
     }
 
+    private static void captureStartPositions() {
+        int count = Math.min(CAPACITY, CursorSwarmManager.getAgentCount());
+        for (int i = 0; i < count; i++) {
+            startX[i] = CursorSwarmManager.getX(i);
+            startY[i] = CursorSwarmManager.getY(i);
+            startZ[i] = CursorSwarmManager.getZ(i);
+        }
+    }
+
     private static void begin(MinecraftClient client) {
         active = RadialSelection.selected();
         if (active == CursorAbility.DOMINION || active == CursorAbility.SKY_BRIDGE) {
@@ -52,14 +65,29 @@ public final class CursorAbilityManager {
         if (active == CursorAbility.METEOR) {
             target = client.crosshairTarget instanceof BlockHitResult hit
                     ? Vec3d.ofCenter(hit.getBlockPos()) : player.getEyePos().add(look.multiply(24.0));
-            flightTicks = 48;
-            for (int i = 0; i < CAPACITY; i++) progress[i] = 0.0f;
+            flightTicks = 72;
+            captureStartPositions();
+            CustomParticleEngine.spawnBurst(player.getX(), player.getY() + 0.8, player.getZ(), 26, 0xFF79DFFF);
         } else if (active == CursorAbility.SPATIAL_DASH) {
             player.setVelocity(look.multiply(1.45).add(0.0, 0.18, 0.0));
             flightTicks = 18;
-            for (int i = 0; i < CAPACITY; i++) progress[i] = 0.0f;
+            captureStartPositions();
+            CursorSwarmManager.commandAttackVisibleTargets(client);
             CustomParticleEngine.spawnBurst(player.getX(), player.getY() + 0.9, player.getZ(), 28, 0xFFBDEEFF);
-        } else cooldown = 8; // Abilities 5–7 are added in stage two.
+        } else if (active == CursorAbility.TORNADO) {
+            target = player.getEyePos().add(look.multiply(5.0));
+            flightTicks = 54;
+            captureStartPositions();
+            CustomParticleEngine.spawnBurst(target.x, target.y, target.z, 22, 0xFF66DFFF);
+        } else if (active == CursorAbility.DOME) {
+            DeflectorDome.activateForTicks(100);
+            CustomParticleEngine.spawnBurst(player.getX(), player.getY() + 1.0, player.getZ(), 42, 0xFF65DFFF);
+            cooldown = 24;
+        } else if (active == CursorAbility.GOD_HAND) {
+            CursorSwarmManager.commandAttackVisibleTargets(client);
+            CustomParticleEngine.spawnBurst(player.getX(), player.getY() + 1.0, player.getZ(), 54, 0xFFFFC56B);
+            cooldown = 30;
+        } else cooldown = 8;
     }
 
     private static void updateChannel(MinecraftClient client) {
@@ -113,6 +141,7 @@ public final class CursorAbilityManager {
                 CursorSwarmManager.setAgentPosition(i, origin);
             }
             flightTicks = 32;
+            CursorSwarmManager.commandAttackVisibleTargets(client);
         }
         cooldown = 8;
     }
@@ -128,23 +157,46 @@ public final class CursorAbilityManager {
                         CursorSwarmManager.getZ(i) + velocityZ[i]));
             }
         } else if (active == CursorAbility.METEOR) {
-            float t = 1.0f - flightTicks / 48.0f;
-            Vec3d start = target.add(0, 30, 0);
-            for (int i = 0; i < count; i++) {
-                double angle = i * Math.PI * 2.0 / Math.max(1, count);
-                double spread = 1.8 * (1.0 - t);
-                CursorSwarmManager.setAgentPosition(i, start.add(Math.cos(angle) * spread,
-                        -t * 30.0, Math.sin(angle) * spread));
-            }
-            if (flightTicks == 1) {
+            int elapsed = 72 - flightTicks;
+            Vec3d meteorTop = target.add(0.0, 22.0, 0.0);
+            if (elapsed < 18) {
+                double gather = elapsed / 18.0;
+                for (int i = 0; i < count; i++) {
+                    Vec3d origin = new Vec3d(startX[i], startY[i], startZ[i]);
+                    double angle = i * 2.399963;
+                    double radius = 0.18 + (i % 7) * 0.045;
+                    Vec3d formation = meteorTop.add(Math.cos(angle) * radius, (i % 5) * 0.055,
+                            Math.sin(angle) * radius);
+                    CursorSwarmManager.setAgentPosition(i, origin.lerp(formation, gather));
+                }
+            } else if (elapsed < 50) {
+                double fall = (elapsed - 18) / 32.0;
+                for (int i = 0; i < count; i++) {
+                    double angle = i * 2.399963;
+                    double spread = 0.18 + (i % 9) * 0.075;
+                    Vec3d position = new Vec3d(target.x + Math.cos(angle) * spread * (1.0 - fall * 0.55),
+                            target.y + 22.0 * (1.0 - fall) + (i % 5) * 0.06,
+                            target.z + Math.sin(angle) * spread * (1.0 - fall * 0.55));
+                    CursorSwarmManager.setAgentPosition(i, position);
+                }
+            } else if (elapsed == 50) {
                 CustomParticleEngine.spawnBurst(target.x, target.y, target.z, 64, 0xFF83DFFF);
                 CustomParticleEngine.spawnBurst(target.x, target.y + 0.4, target.z, 36, 0xFFFFFFFF);
-                if (client.interactionManager != null && client.player != null) {
-                    Box impact = new Box(target.x - 4.0, target.y - 2.0, target.z - 4.0,
-                            target.x + 4.0, target.y + 3.0, target.z + 4.0);
-                    for (HostileEntity hostile : client.world.getEntitiesByClass(HostileEntity.class, impact,
-                            entity -> entity.isAlive())) client.interactionManager.attackEntity(client.player, hostile);
+                CursorSwarmManager.commandAttackVisibleTargets(client);
+            }
+        } else if (active == CursorAbility.TORNADO) {
+            int elapsed = 54 - flightTicks;
+            if (elapsed < 38) {
+                for (int i = 0; i < count; i++) {
+                    double angle = elapsed * 0.24 + i * Math.PI * 2.0 / Math.max(1, count);
+                    double radius = 0.45 + (i % 6) * 0.12;
+                    double height = (elapsed * 0.10 + i * 0.025) % 3.8;
+                    CursorSwarmManager.setAgentPosition(i, target.add(Math.cos(angle) * radius,
+                            height - 1.8, Math.sin(angle) * radius));
                 }
+            } else if (elapsed == 38) {
+                CustomParticleEngine.spawnBurst(target.x, target.y, target.z, 58, 0xFF6CEBFF);
+                CursorSwarmManager.commandAttackVisibleTargets(client);
             }
         } else if (active == CursorAbility.SPATIAL_DASH) {
             PlayerEntity player = client.player;
