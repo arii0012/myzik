@@ -67,7 +67,7 @@ public final class BlueprintAssist {
     private static boolean tryClutch(MinecraftClient client, ModConfig cfg) {
         var player = client.player;
         Vec3d start = player.getEyePos();
-        Vec3d end = start.add(0, -6.0, 0);
+        Vec3d end = start.add(0, -4.5, 0);
         BlockHitResult hit = client.world.raycast(new RaycastContext(start, end,
                 RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, player));
         if (hit.getType() != HitResult.Type.BLOCK) return false;
