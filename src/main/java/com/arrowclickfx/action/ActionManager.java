@@ -24,6 +24,9 @@ import net.minecraft.util.math.Vec3d;
 import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -45,6 +48,12 @@ public class ActionManager {
 
     public static List<ActionPoint> getPoints() {
         return points;
+    }
+
+    public static void reloadPoints() {
+        points.clear();
+        loaded = false;
+        loadPoints();
     }
 
     public static void loadPoints() {
@@ -100,8 +109,15 @@ public class ActionManager {
                 }
                 data.add(d);
             }
-            try (FileWriter writer = new FileWriter(POINTS_FILE)) {
+            File tempFile = new File(POINTS_FILE.getParentFile(), POINTS_FILE.getName() + ".tmp");
+            try (FileWriter writer = new FileWriter(tempFile)) {
                 GSON.toJson(data, writer);
+            }
+            try {
+                Files.move(tempFile.toPath(), POINTS_FILE.toPath(),
+                        StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } catch (AtomicMoveNotSupportedException ignored) {
+                Files.move(tempFile.toPath(), POINTS_FILE.toPath(), StandardCopyOption.REPLACE_EXISTING);
             }
         } catch (Exception e) {
             System.err.println("[ArrowClickFX] Failed to save points: " + e.getMessage());
