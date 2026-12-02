@@ -248,8 +248,8 @@ public class ModConfig {
                     // Defaults for new fields if loading old config
                     if (cfg.autoSaveEnabled == null) cfg.autoSaveEnabled = Boolean.TRUE;
                     if (cfg.autoSaveIntervalSeconds < 5 || cfg.autoSaveIntervalSeconds > 600) cfg.autoSaveIntervalSeconds = 30;
-                    cfg.swarmMiningRadius = Math.max(2, Math.min(24, cfg.swarmMiningRadius));
-                    cfg.swarmMiningVerticalRange = Math.max(1, Math.min(12, cfg.swarmMiningVerticalRange));
+                    cfg.swarmMiningRadius = Math.max(2, Math.min(12, cfg.swarmMiningRadius));
+                    cfg.swarmMiningVerticalRange = Math.max(1, Math.min(6, cfg.swarmMiningVerticalRange));
                     cfg.swarmMiningPlayerClearance = Math.max(1.0f, Math.min(8.0f, cfg.swarmMiningPlayerClearance));
                     cfg.swarmMiningMaxHardness = Math.max(0.5f, Math.min(50.0f, cfg.swarmMiningMaxHardness));
                     if (cfg.threatWarningRadius < 6.0f || cfg.threatWarningRadius > 48.0f) cfg.threatWarningRadius = 18.0f;
