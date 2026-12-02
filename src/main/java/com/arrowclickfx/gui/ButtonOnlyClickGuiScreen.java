@@ -21,7 +21,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Premium button-grid GUI — glass panels, theme accent, spring open, spotlight.
+ * Premium glass settings panel — tabs, spotlight, spring open, theme accent.
  */
 public class ButtonOnlyClickGuiScreen extends Screen {
 
@@ -30,12 +30,13 @@ public class ButtonOnlyClickGuiScreen extends Screen {
     private long openTime;
     private float openAnim;
     private int panelX, panelY;
-    private final int panelW = 340;
-    private final int panelH = 380;
-    private final int btnH = 24;
-    private final int btnGap = 4;
+    private final int panelW = 360;
+    private final int panelH = 400;
+    private final int btnH = 26;
+    private final int btnGap = 5;
     private long lastNs;
     private float pageSlide;
+    private float tabGlow;
 
     public ButtonOnlyClickGuiScreen() {
         super(Text.literal("ArrowClickFX"));
@@ -70,7 +71,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
         buttons.clear();
         ModConfig c = cfg();
         switch (p) {
-            case 0 -> { // CORE
+            case 0 -> {
                 addToggle("enabled", () -> "Mod  " + onOff(c.enabled),
                         () -> c.enabled = !c.enabled, "toggle_mod");
                 addToggle("visuals", () -> "Visuals  " + onOff(c.showVisuals),
@@ -89,13 +90,13 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                         () -> c.enableGlow = !c.enableGlow, null);
                 addToggle("trail", () -> "Trail  " + onOff(c.enableTrail),
                         () -> c.enableTrail = !c.enableTrail, null);
-                addAction("clear", () -> "§cClear All FX", () -> {
+                addAction("clear", () -> "§c✕  Clear All FX", () -> {
                     CursorRenderer.clearAll();
                     CustomParticleEngine.clear();
                     CursorSwarmManager.reset();
                 }, null);
             }
-            case 1 -> { // SWARM
+            case 1 -> {
                 addToggle("swarm", () -> "Swarm  " + onOff(c.swarmEnabled),
                         () -> { c.swarmEnabled = !c.swarmEnabled; if (!c.swarmEnabled) CursorSwarmManager.reset(); },
                         "toggle_swarm");
@@ -106,11 +107,11 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                 addCycle("diff", () -> "Difficulty  §e" + c.swarmDifficulty.displayName,
                         () -> c.swarmDifficulty = c.swarmDifficulty.next(), null);
                 addWheel("count", () -> "Cursors  §a" + c.swarmCount,
-                        () -> c.swarmCount = Math.min(250, c.swarmCount + 1),
+                        () -> c.swarmCount = Math.min(48, c.swarmCount + 1),
                         () -> c.swarmCount = Math.max(1, c.swarmCount - 1),
                         d -> {
-                            int step = isShiftHeld() ? 10 : 1;
-                            c.swarmCount = (int) Math.max(1, Math.min(250, c.swarmCount + (d > 0 ? step : -step)));
+                            int step = isShiftHeld() ? 5 : 1;
+                            c.swarmCount = (int) Math.max(1, Math.min(48, c.swarmCount + (d > 0 ? step : -step)));
                         }, null);
                 addCycle("vstyle", () -> "Style  §d" + (c.swarmVisualStyle != null ? c.swarmVisualStyle.label : "?"),
                         () -> { if (c.swarmVisualStyle != null) c.swarmVisualStyle = c.swarmVisualStyle.next(); }, null);
@@ -126,15 +127,15 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                         () -> c.deflectorEnabled = !c.deflectorEnabled, null);
                 addToggle("echo", () -> "Echo Ghost  " + onOff(c.echoGhostEnabled),
                         () -> c.echoGhostEnabled = !c.echoGhostEnabled, null);
-                addAction("echoplay", () -> "§b▶ Replay Echo",
+                addAction("echoplay", () -> "§b▶  Replay Echo",
                         () -> EchoGhostReplay.triggerReplay(MinecraftClient.getInstance()), null);
             }
-            case 2 -> { // COMBAT
+            case 2 -> {
                 addToggle("combat", () -> "Combat  " + onOff(c.combatEnabled),
                         () -> c.combatEnabled = !c.combatEnabled, "toggle_combat");
                 addCycle("prio", () -> "Priority  §c" + c.combatPriority.label,
                         () -> c.combatPriority = c.combatPriority.next(), null);
-                addWheel("radius", () -> "Scan R  §e" + (int) c.combatScanRadius,
+                addWheel("radius", () -> "Scan Radius  §e" + (int) c.combatScanRadius,
                         () -> c.combatScanRadius = Math.min(48, c.combatScanRadius + 1),
                         () -> c.combatScanRadius = Math.max(8, c.combatScanRadius - 1),
                         d -> c.combatScanRadius = (float) Math.max(8, Math.min(48, c.combatScanRadius + (d > 0 ? 1 : -1))),
@@ -145,12 +146,12 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                         () -> c.combatChainKill = !c.combatChainKill, null);
                 addToggle("combo3d", () -> "3D Combo  " + onOff(c.combatCombo3D),
                         () -> c.combatCombo3D = !c.combatCombo3D, null);
-                addToggle("dmgnum", () -> "Dmg Numbers  " + onOff(c.combatDamageNumbers),
+                addToggle("dmgnum", () -> "Damage Numbers  " + onOff(c.combatDamageNumbers),
                         () -> c.combatDamageNumbers = !c.combatDamageNumbers, null);
-                addAction("pulse", () -> "§c◉ Radar Pulse",
+                addAction("pulse", () -> "§c◉  Radar Pulse",
                         com.arrowclickfx.combat.HostileMobScanner::triggerPulse, "radar_pulse");
             }
-            case 3 -> { // PARTICLES
+            case 3 -> {
                 addToggle("parts", () -> "Particles  " + onOff(c.particlesEnabled),
                         () -> c.particlesEnabled = !c.particlesEnabled, "toggle_particles");
                 addCycle("shape", () -> "Shape  §b" + safe(c.particleShape != null ? c.particleShape.label : "?"),
@@ -167,14 +168,14 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                         () -> c.particleAura = !c.particleAura, null);
                 addToggle("pkill", () -> "On Kill  " + onOff(c.particleOnKill),
                         () -> c.particleOnKill = !c.particleOnKill, null);
-                addAction("pclear", () -> "§cClear Particles", CustomParticleEngine::clear, null);
+                addAction("pclear", () -> "§c✕  Clear Particles", CustomParticleEngine::clear, null);
             }
-            default -> { // VISUAL
+            default -> {
                 addToggle("ripple", () -> "Ripple  " + onOff(c.enableRipple),
                         () -> c.enableRipple = !c.enableRipple, null);
                 addToggle("ghost", () -> "Ghost Echo  " + onOff(c.enableGhostEcho),
                         () -> c.enableGhostEcho = !c.enableGhostEcho, null);
-                addToggle("combo", () -> "Combo Sys  " + onOff(c.enableCombo),
+                addToggle("combo", () -> "Combo System  " + onOff(c.enableCombo),
                         () -> c.enableCombo = !c.enableCombo, null);
                 addToggle("hud", () -> "HUD  " + onOff(c.showHud),
                         () -> c.showHud = !c.showHud, null);
@@ -183,11 +184,11 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                         () -> c.maxArrows = Math.max(20, c.maxArrows - 10),
                         d -> c.maxArrows = (int) Math.max(20, Math.min(200, c.maxArrows + (d > 0 ? 10 : -10))),
                         null);
-                addToggle("lowfps", () -> "LowFPS Reduce  " + onOff(c.reduceParticlesWhenLowFps),
+                addToggle("lowfps", () -> "Low FPS Reduce  " + onOff(c.reduceParticlesWhenLowFps),
                         () -> c.reduceParticlesWhenLowFps = !c.reduceParticlesWhenLowFps, null);
                 addToggle("audio", () -> "Audio Reactive  " + onOff(c.audioReactive),
                         () -> c.audioReactive = !c.audioReactive, null);
-                addToggle("bridge", () -> "Blueprint  " + onOff(c.blueprintAssistEnabled),
+                addToggle("bridge", () -> "Blueprint Assist  " + onOff(c.blueprintAssistEnabled),
                         () -> c.blueprintAssistEnabled = !c.blueprintAssistEnabled, null);
             }
         }
@@ -216,94 +217,111 @@ public class ButtonOnlyClickGuiScreen extends Screen {
         panelY = (height - panelH) / 2;
     }
 
-    private void fillRounded(DrawContext ctx, int x, int y, int w, int h, int color) {
-        // soft pseudo-rounded: main + edge feather
-        ctx.fill(x + 2, y, x + w - 2, y + h, color);
-        ctx.fill(x, y + 2, x + w, y + h - 2, color);
+    private static void panelBody(DrawContext ctx, int x, int y, int w, int h, int color) {
+        ctx.fill(x + 3, y, x + w - 3, y + h, color);
+        ctx.fill(x, y + 3, x + w, y + h - 3, color);
         ctx.fill(x + 1, y + 1, x + w - 1, y + h - 1, color);
+        ctx.fill(x + 2, y + 2, x + w - 2, y + h - 2, color);
     }
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        // dim world
-        ctx.fill(0, 0, width, height, 0x99000000);
+        // backdrop blur-ish dim + vignette
+        ctx.fill(0, 0, width, height, 0xA6000000);
+        ctx.fill(0, 0, width, 40, 0x44000000);
+        ctx.fill(0, height - 40, width, height, 0x44000000);
 
         ModConfig c = cfg();
-        int accent = c.accentColor & 0x00FFFFFF;
+        int accent = (c.accentColor & 0x00FFFFFF);
 
         long now = System.nanoTime();
         float dt = AnimationEngine.clampDt((now - lastNs) / 1_000_000_000f);
         lastNs = now;
 
-        openAnim = Math.min(1f, (System.currentTimeMillis() - openTime) / 280f);
+        openAnim = Math.min(1f, (System.currentTimeMillis() - openTime) / 320f);
         UiAnimationPreset uip = c.uiAnimPreset != null ? c.uiAnimPreset : UiAnimationPreset.APPLE_SPRING;
         float ease = uip.evaluate(openAnim);
-        pageSlide = AnimationEngine.lerp(pageSlide, 1f, Math.min(1f, dt * 10f));
+        pageSlide = AnimationEngine.lerp(pageSlide, 1f, Math.min(1f, dt * 12f));
+        tabGlow = AnimationEngine.lerp(tabGlow, 1f, Math.min(1f, dt * 8f));
 
         int x = panelX;
-        int y = panelY + (int) ((1f - ease) * 24);
-        float scaleBias = 0.96f + ease * 0.04f;
+        int y = panelY + (int) ((1f - ease) * 28);
 
-        // outer glow / shadow layers
-        int shadow = (int) (ease * 40);
-        fillRounded(ctx, x + 6, y + 10, panelW, panelH, (shadow << 24));
-        fillRounded(ctx, x + 3, y + 5, panelW, panelH, ((shadow * 2 / 3) << 24));
+        // deep shadow stack
+        panelBody(ctx, x + 8, y + 14, panelW, panelH, 0x30000000);
+        panelBody(ctx, x + 4, y + 8, panelW, panelH, 0x45000000);
+        panelBody(ctx, x + 2, y + 3, panelW, panelH, 0x28000000);
 
         // glass body
-        fillRounded(ctx, x, y, panelW, panelH, 0xE80A0C14);
-        // inner highlight strip
-        ctx.fill(x + 8, y + 2, x + panelW - 8, y + 3, 0x22FFFFFF);
-        // accent top bar
-        ctx.fill(x + 2, y, x + panelW - 2, y + 3, 0xFF000000 | accent);
-        // soft accent wash
-        ctx.fill(x + 2, y + 3, x + panelW - 2, y + 28, 0x18000000 | accent);
+        panelBody(ctx, x, y, panelW, panelH, 0xF2080A12);
 
-        // title
-        ctx.drawText(textRenderer, "§lArrowClickFX", x + 14, y + 10, 0xFFFFFFFF, true);
-        ctx.drawText(textRenderer, "§7v1.8 · Right Shift", x + panelW - 100, y + 12, 0xFF888899, false);
+        // inner frame line
+        ctx.fill(x + 6, y + 6, x + panelW - 6, y + 7, 0x18FFFFFF);
+        ctx.fill(x + 6, y + panelH - 7, x + panelW - 6, y + panelH - 6, 0x10FFFFFF);
 
-        // page pills
+        // accent header bar + glow
+        ctx.fill(x + 3, y, x + panelW - 3, y + 3, 0xFF000000 | accent);
+        ctx.fill(x + 3, y + 3, x + panelW - 3, y + 36, 0x22000000 | accent);
+
+        // title block
+        ctx.drawText(textRenderer, "§lArrowClickFX", x + 16, y + 12, 0xFFFFFFFF, true);
+        String themeName = c.masterTheme != null ? c.masterTheme.label : "Custom";
+        ctx.drawText(textRenderer, "§8" + themeName, x + 16 + textRenderer.getWidth("ArrowClickFX") + 14, y + 13, 0xFF9AA3B2, false);
+
+        // version chip
+        String ver = "v1.8";
+        int vw = textRenderer.getWidth(ver) + 10;
+        int vx = x + panelW - vw - 14;
+        ctx.fill(vx, y + 11, vx + vw, y + 23, 0x55101820);
+        ctx.drawText(textRenderer, ver, vx + 5, y + 13, 0xFF7A8494, false);
+
+        // tabs as premium pills
         String[] pages = {"Core", "Swarm", "Combat", "FX", "Visual"};
-        int tx = x + 12;
-        int pillY = y + 34;
+        int tx = x + 14;
+        int pillY = y + 44;
         for (int i = 0; i < pages.length; i++) {
             boolean on = page == i;
-            int pw = textRenderer.getWidth(pages[i]) + 14;
+            int pw = textRenderer.getWidth(pages[i]) + 18;
             if (on) {
-                fillRounded(ctx, tx, pillY - 2, pw, 14, 0xFF000000 | accent);
-                ctx.drawText(textRenderer, pages[i], tx + 7, pillY, 0xFF000000, false);
+                // filled pill + soft outer glow
+                ctx.fill(tx - 1, pillY - 1, tx + pw + 1, pillY + 15, 0x44000000 | accent);
+                ctx.fill(tx, pillY, tx + pw, pillY + 14, 0xFF000000 | accent);
+                ctx.drawText(textRenderer, pages[i], tx + 9, pillY + 3, 0xFF0A0C10, false);
             } else {
-                fillRounded(ctx, tx, pillY - 2, pw, 14, 0x33222833);
-                ctx.drawText(textRenderer, pages[i], tx + 7, pillY, 0xFFAAAAAA, false);
+                ctx.fill(tx, pillY, tx + pw, pillY + 14, 0x33141A24);
+                ctx.drawText(textRenderer, pages[i], tx + 9, pillY + 3, 0xFF9AA3B2, false);
             }
-            tx += pw + 6;
+            tx += pw + 7;
         }
 
-        // divider
-        ctx.fill(x + 12, y + 52, x + panelW - 12, y + 53, 0x33FFFFFF);
+        // separator under tabs
+        ctx.fill(x + 14, y + 64, x + panelW - 14, y + 65, 0x22FFFFFF);
+        ctx.fill(x + 14, y + 65, x + panelW - 14, y + 66, 0x0A000000 | accent);
 
         float time = (System.currentTimeMillis() % 100000) / 1000f;
-        int by = y + 60;
-        int slideX = (int) ((1f - pageSlide) * 16);
+        int by = y + 74;
+        int slideX = (int) ((1f - pageSlide) * 18);
+        int maxY = y + panelH - 34;
 
         for (int i = 0; i < buttons.size(); i++) {
             SmartButton b = buttons.get(i);
-            b.x = x + 12 + slideX;
+            b.x = x + 14 + slideX;
             b.y = by + i * (btnH + btnGap);
-            b.w = panelW - 24;
+            b.w = panelW - 28;
             b.h = btnH;
-            if (b.y + b.h > y + panelH - 28) break;
+            if (b.y + b.h > maxY) break;
             boolean hovered = b.contains(mouseX, mouseY);
             b.update(dt, hovered);
-            b.render(ctx, textRenderer, 0xFF000000 | accent, mouseX, mouseY, time);
+            b.render(ctx, textRenderer, accent, mouseX, mouseY, time);
         }
 
-        // footer glass strip
-        ctx.fill(x + 2, y + panelH - 22, x + panelW - 2, y + panelH - 2, 0x44000000);
+        // footer bar
+        ctx.fill(x + 3, y + panelH - 26, x + panelW - 3, y + panelH - 3, 0x66060A10);
+        ctx.fill(x + 14, y + panelH - 26, x + panelW - 14, y + panelH - 25, 0x14FFFFFF);
         String footer = KeybindRegistry.isListening()
-                ? "§e● Press a key…  ESC/DEL clears"
-                : "§8MMB bind  ·  Wheel adjust  ·  Shift+Wheel ×10";
-        ctx.drawText(textRenderer, footer, x + 14, y + panelH - 16, 0xFFCCCCCC, false);
+                ? "§e●  Press any key…   ESC / DEL to clear"
+                : "§8MMB bind  ·  Wheel adjust  ·  Shift+Wheel faster  ·  Esc close";
+        ctx.drawText(textRenderer, footer, x + 16, y + panelH - 17, 0xFFB0B8C4, false);
 
         super.render(ctx, mouseX, mouseY, delta);
     }
@@ -316,15 +334,15 @@ public class ButtonOnlyClickGuiScreen extends Screen {
 
         int x = panelX;
         int y = panelY;
-        int tx = x + 12;
+        int tx = x + 14;
         String[] pages = {"Core", "Swarm", "Combat", "FX", "Visual"};
         for (int i = 0; i < pages.length; i++) {
-            int pw = textRenderer.getWidth(pages[i]) + 14;
-            if (mouseX >= tx && mouseX <= tx + pw && mouseY >= y + 32 && mouseY <= y + 48) {
+            int pw = textRenderer.getWidth(pages[i]) + 18;
+            if (mouseX >= tx && mouseX <= tx + pw && mouseY >= y + 42 && mouseY <= y + 60) {
                 buildPage(i);
                 return true;
             }
-            tx += pw + 6;
+            tx += pw + 7;
         }
 
         boolean shift = isShiftHeld();

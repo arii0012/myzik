@@ -60,8 +60,8 @@ public class ModConfig {
     public boolean prioritizeMobs = true;
     public boolean canBreakBlocks = true;
     public boolean autoBreak = true;
-    public boolean canPlaceBlocks = false;
-    public boolean autoPlace = false;
+    public boolean canPlaceBlocks = true;
+    public boolean autoPlace = true;
     public boolean canAttack = true;
     public boolean attackPlayers = false;
     public int attackColor = 0xFFFF5C5C;
@@ -106,9 +106,9 @@ public class ModConfig {
     public float uiAnimSpeed = 1.0f;
 
     // ===== SWARM AI =====
-    public boolean swarmEnabled = false;
-    public int swarmCount = 24;
-    public float swarmSpeed = 1.0f;
+    public boolean swarmEnabled = true;
+    public int swarmCount = 16;
+    public float swarmSpeed = 1.4f;
     public SwarmBehaviorType swarmBehavior = SwarmBehaviorType.LOYAL;
     public SwarmAggressionLevel swarmAggression = SwarmAggressionLevel.DEFENSIVE;
     public SwarmDifficultyMode swarmDifficulty = SwarmDifficultyMode.STAMINA;
@@ -122,7 +122,7 @@ public class ModConfig {
 
     
     // ===== COMBAT & RADAR =====
-    public boolean combatEnabled = false;
+    public boolean combatEnabled = true;
     public float combatScanRadius = 24f;
     public HostileMobScanner.PriorityMode combatPriority = HostileMobScanner.PriorityMode.NEAREST;
     public boolean combatScanHostiles = true;
@@ -171,7 +171,7 @@ public class ModConfig {
     public boolean laserWebEnabled = false;
     public boolean swarmMagnetEnabled = true;
     public boolean deflectorEnabled = true;
-    public boolean blueprintAssistEnabled = false;
+    public boolean blueprintAssistEnabled = true;
     public boolean echoGhostEnabled = true;
 
     public String getPresetDisplayName() {

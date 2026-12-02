@@ -122,15 +122,18 @@ public final class SwarmRenderer {
         }
     }
 
+    /** Classic mouse-cursor arrow silhouette */
     private static void drawCrystal(VertexConsumer buf, Matrix4f mat, float r, float g, float b, float a) {
-        bufLine(buf, mat, 0, 1.2f, 0, 1, 0, 0, r, g, b, a);
-        bufLine(buf, mat, 0, 1.2f, 0, -1, 0, 0, r, g, b, a);
-        bufLine(buf, mat, 0, 1.2f, 0, 0, 0, 1, r, g, b, a);
-        bufLine(buf, mat, 0, 1.2f, 0, 0, 0, -1, r, g, b, a);
-        bufLine(buf, mat, 0, -1.2f, 0, 1, 0, 0, r, g, b, a);
-        bufLine(buf, mat, 0, -1.2f, 0, -1, 0, 0, r, g, b, a);
-        bufLine(buf, mat, 0, -1.2f, 0, 0, 0, 1, r, g, b, a);
-        bufLine(buf, mat, 0, -1.2f, 0, 0, 0, -1, r, g, b, a);
+        // main arrow shaft
+        bufLine(buf, mat, 0, 1.4f, 0, 0, -0.9f, 0, r, g, b, a);
+        // arrow head
+        bufLine(buf, mat, 0, 1.4f, 0, 0.75f, 0.55f, 0, r, g, b, a);
+        bufLine(buf, mat, 0, 1.4f, 0, -0.55f, 0.35f, 0, r, g, b, a);
+        // notch / tail
+        bufLine(buf, mat, 0, -0.3f, 0, 0.35f, -0.85f, 0, r, g, b, a * 0.85f);
+        bufLine(buf, mat, 0, -0.3f, 0, -0.25f, -0.7f, 0, r, g, b, a * 0.75f);
+        // tip highlight
+        bufLine(buf, mat, 0, 1.4f, 0, 0.15f, 1.05f, 0, r, g, b, a * 0.5f);
     }
 
     private static void drawAnime(VertexConsumer buf, Matrix4f mat, float r, float g, float b, float a) {
