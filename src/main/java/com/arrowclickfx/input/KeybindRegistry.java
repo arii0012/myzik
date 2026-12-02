@@ -92,6 +92,15 @@ public final class KeybindRegistry {
         };
     }
 
+    public static String conflictFor(String id) {
+        int key = get(id);
+        if (key == GLFW.GLFW_KEY_UNKNOWN) return null;
+        for (Map.Entry<String, Integer> entry : binds.entrySet()) {
+            if (!entry.getKey().equals(id) && entry.getValue() == key) return entry.getKey();
+        }
+        return null;
+    }
+
     public static void startListening(String id) {
         listeningId = id;
     }
@@ -106,8 +115,11 @@ public final class KeybindRegistry {
             clear(listeningId);
             ToastManager.push("Bind", "cleared");
         } else {
-            set(listeningId, keyCode);
-            ToastManager.push("Bind", label(listeningId));
+            String assignedId = listeningId;
+            set(assignedId, keyCode);
+            String conflict = conflictFor(assignedId);
+            if (conflict == null) ToastManager.push("Bind", label(assignedId));
+            else ToastManager.push("Конфликт клавиш", assignedId + " / " + conflict);
         }
         listeningId = null;
         return true;
