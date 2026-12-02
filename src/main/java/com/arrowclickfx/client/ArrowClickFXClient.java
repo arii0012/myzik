@@ -6,7 +6,8 @@ import com.arrowclickfx.fx.ComboSystem;
 import com.arrowclickfx.gui.CustomClickGuiScreen;
 import com.arrowclickfx.particle.CustomParticleRenderer;
 import com.arrowclickfx.particle.CustomParticleEngine;
-import com.arrowclickfx.input.KeybindManager;
+import com.arrowclickfx.input.KeybindRegistry;
+import com.arrowclickfx.hud.ToastManager;
 import com.arrowclickfx.gui.ButtonOnlyClickGuiScreen;
 import com.arrowclickfx.render.CursorRenderer;
 import com.arrowclickfx.render.WorldMarkers;
@@ -54,7 +55,7 @@ public class ArrowClickFXClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         CONFIG = ModConfig.load();
-        KeybindManager.load();
+        KeybindRegistry.load();
         WorldMarkers.register();
         SwarmRenderer.register();
         WorldComboRenderer.register();
@@ -85,7 +86,7 @@ public class ArrowClickFXClient implements ClientModInitializer {
             // GUI
             while (menuKey.wasPressed()) {
                 if (client.currentScreen instanceof CustomClickGuiScreen) client.setScreen(null);
-                else if (client.currentScreen == null) client.setScreen(new CustomClickGuiScreen());
+                else if (client.currentScreen == null) client.setScreen(new ButtonOnlyClickGuiScreen());
             }
             while (clearKey.wasPressed()) {
                 CursorRenderer.clearAll();
@@ -152,7 +153,7 @@ public class ArrowClickFXClient implements ClientModInitializer {
 
             ComboSystem.tick();
             KillDeathFxRenderer.tick();
-            KeybindManager.tick(client);
+            KeybindRegistry.tick(client);
             if (CONFIG.particlesEnabled) CustomParticleEngine.tick(client);
 
             // Action Points
@@ -203,6 +204,7 @@ public class ArrowClickFXClient implements ClientModInitializer {
             }
             KillDeathFxRenderer.renderOverlay(context);
             WorldComboRenderer.renderHud(context);
+            ToastManager.render(context, client.getWindow().getScaledWidth(), client.getWindow().getScaledHeight());
         });
     }
 

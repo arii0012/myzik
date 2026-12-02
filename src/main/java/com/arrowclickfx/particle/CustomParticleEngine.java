@@ -11,17 +11,17 @@ import net.minecraft.world.World;
 import java.util.Random;
 
 /**
- * High-performance SoA particle engine. Up to MAX particles, zero alloc in tick.
+ * Zero-GC SoA particle engine. Up to 2500 particles.
  */
 public final class CustomParticleEngine {
 
     public enum Shape {
         NEON_SPARKS("Neon Sparks"),
-        STARS_RUNES("Stars & Runes"),
-        SAKURA_SNOW("Sakura / Snow"),
+        TESLA_ARCS("Tesla Arcs"),
+        SAKURA("Sakura"),
+        VOID_RUNES("Void Runes"),
         PLASMA_ORBS("Plasma Orbs"),
-        CYBER_PIXELS("Cyber Pixels"),
-        ELECTRIC_ARCS("Electric Arcs");
+        GLITCH_PIXELS("Glitch Pixels");
 
         public final String label;
         Shape(String label) { this.label = label; }
@@ -47,10 +47,10 @@ public final class CustomParticleEngine {
     }
 
     public enum Amount {
-        LOW(200, "Low"),
-        MED(500, "Med"),
-        HIGH(1000, "High"),
-        ULTRA(2000, "Ultra");
+        LOW(250, "Low"),
+        MED(750, "Med"),
+        HIGH(1500, "High"),
+        ULTRA(2500, "Ultra");
 
         public final int max;
         public final String label;
@@ -76,9 +76,8 @@ public final class CustomParticleEngine {
         }
     }
 
-    public static final int MAX = 2048;
+    public static final int MAX = 2560;
 
-    // SoA
     private static final float[] x = new float[MAX];
     private static final float[] y = new float[MAX];
     private static final float[] z = new float[MAX];
@@ -92,21 +91,17 @@ public final class CustomParticleEngine {
     private static final int[] color = new int[MAX];
     private static final byte[] alive = new byte[MAX];
 
-    private static int count = 0;
     private static final Random RND = new Random();
-    private static long lastFrameNs = 0;
+    private static long lastNs = 0;
+    private static int aliveCount = 0;
 
     private CustomParticleEngine() {}
 
-    public static int getCount() {
-        int c = 0;
-        for (int i = 0; i < MAX; i++) if (alive[i] != 0) c++;
-        return c;
-    }
+    public static int getAliveCount() { return aliveCount; }
 
     public static void clear() {
         for (int i = 0; i < MAX; i++) alive[i] = 0;
-        count = 0;
+        aliveCount = 0;
     }
 
     public static void spawnBurst(double cx, double cy, double cz, int n, int baseColor) {
@@ -116,20 +111,21 @@ public final class CustomParticleEngine {
         int spawned = 0;
         for (int i = 0; i < MAX && spawned < n; i++) {
             if (alive[i] != 0) continue;
-            if (getCount() >= cap) break;
+            if (aliveCount >= cap) break;
             alive[i] = 1;
+            aliveCount++;
             x[i] = (float) cx;
             y[i] = (float) cy;
             z[i] = (float) cz;
-            float speed = 0.08f + RND.nextFloat() * 0.25f;
+            float speed = 0.08f + RND.nextFloat() * 0.28f;
             double ang = RND.nextDouble() * Math.PI * 2;
             double pitch = (RND.nextDouble() - 0.5) * Math.PI;
             vx[i] = (float) (Math.cos(ang) * Math.cos(pitch) * speed);
-            vy[i] = (float) (Math.sin(pitch) * speed + 0.05);
+            vy[i] = (float) (Math.sin(pitch) * speed + 0.04);
             vz[i] = (float) (Math.sin(ang) * Math.cos(pitch) * speed);
-            maxLife[i] = 0.4f + RND.nextFloat() * 0.9f;
+            maxLife[i] = 0.35f + RND.nextFloat() * 1.0f;
             life[i] = maxLife[i];
-            size[i] = 0.06f + RND.nextFloat() * 0.12f;
+            size[i] = 0.05f + RND.nextFloat() * 0.12f;
             phase[i] = RND.nextFloat() * 6.28f;
             color[i] = tint(baseColor, cfg);
             spawned++;
@@ -156,10 +152,9 @@ public final class CustomParticleEngine {
         if (!cfg.particlesEnabled || client.player == null) return;
 
         long now = System.nanoTime();
-        float dt = lastFrameNs == 0 ? 0.05f : (now - lastFrameNs) / 1_000_000_000f;
-        lastFrameNs = now;
+        float dt = lastNs == 0 ? 0.05f : (now - lastNs) / 1_000_000_000f;
+        lastNs = now;
         dt = AnimationEngine.clampDt(dt);
-        // particles tick roughly every client tick; scale
         dt = Math.min(dt * 3f, 0.08f);
 
         Physics phys = cfg.particlePhysics != null ? cfg.particlePhysics : Physics.BURST;
@@ -168,17 +163,17 @@ public final class CustomParticleEngine {
         double pz = client.player.getZ();
         World world = client.world;
 
+        int count = 0;
         for (int i = 0; i < MAX; i++) {
             if (alive[i] == 0) continue;
             life[i] -= dt;
             if (life[i] <= 0) { alive[i] = 0; continue; }
-
+            count++;
             phase[i] += dt * 4f;
 
             switch (phys) {
                 case GRAVITY -> {
                     vy[i] -= 0.35f * dt;
-                    // ground bounce (simple)
                     if (world != null) {
                         BlockPos bp = BlockPos.ofFloored(x[i], y[i] - 0.05, z[i]);
                         if (!world.getBlockState(bp).isAir() && vy[i] < 0) {
@@ -192,7 +187,7 @@ public final class CustomParticleEngine {
                     float dy = (float) (py - y[i]);
                     float dz = (float) (pz - z[i]);
                     float dist = MathHelper.sqrt(dx * dx + dy * dy + dz * dz) + 0.001f;
-                    float pull = 0.6f * dt;
+                    float pull = 0.55f * dt;
                     vx[i] += dx / dist * pull;
                     vy[i] += dy / dist * pull;
                     vz[i] += dz / dist * pull;
@@ -202,7 +197,7 @@ public final class CustomParticleEngine {
                     float dz = z[i] - (float) pz;
                     vx[i] += -dz * 0.8f * dt;
                     vz[i] += dx * 0.8f * dt;
-                    vy[i] += 0.05f * dt;
+                    vy[i] += 0.04f * dt;
                 }
                 case ZERO_G -> {
                     vx[i] *= 0.99f;
@@ -210,26 +205,29 @@ public final class CustomParticleEngine {
                     vz[i] *= 0.99f;
                 }
                 default -> {
-                    // BURST: just damp
                     vx[i] *= 0.98f;
                     vy[i] *= 0.98f;
                     vz[i] *= 0.98f;
                 }
             }
 
-            // Sakura wind
-            if (cfg.particleShape == Shape.SAKURA_SNOW) {
+            if (cfg.particleShape == Shape.SAKURA) {
                 vx[i] += MathHelper.sin(phase[i]) * 0.02f;
                 vz[i] += MathHelper.cos(phase[i] * 0.7f) * 0.02f;
-                vy[i] -= 0.02f * dt;
+                vy[i] -= 0.015f * dt;
+            }
+
+            if (cfg.particleShape == Shape.GLITCH_PIXELS && RND.nextInt(20) == 0) {
+                x[i] += (RND.nextFloat() - 0.5f) * 0.3f;
+                z[i] += (RND.nextFloat() - 0.5f) * 0.3f;
             }
 
             x[i] += vx[i];
             y[i] += vy[i];
             z[i] += vz[i];
         }
+        aliveCount = count;
 
-        // Ambient triggers
         if (cfg.particleAura && (client.player.isSprinting() || !client.player.isOnGround())) {
             if (RND.nextInt(3) == 0) {
                 spawnTrail(px + (RND.nextFloat() - 0.5) * 0.6,
@@ -240,7 +238,6 @@ public final class CustomParticleEngine {
         }
     }
 
-    // Render accessors
     public static boolean isAlive(int i) { return alive[i] != 0; }
     public static float getX(int i) { return x[i]; }
     public static float getY(int i) { return y[i]; }

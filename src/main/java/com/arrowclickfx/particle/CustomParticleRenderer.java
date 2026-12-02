@@ -1,11 +1,10 @@
 package com.arrowclickfx.particle;
 
-import net.minecraft.client.MinecraftClient;
 import com.arrowclickfx.client.ArrowClickFXClient;
 import com.arrowclickfx.config.ModConfig;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
@@ -14,16 +13,15 @@ import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix4f;
 
 /**
- * Renders CustomParticleEngine particles as small line-based sprites.
- * Electric Arcs connect nearby particles.
+ * World particle renderer for CustomParticleEngine (1.21.11 world render package).
  */
 public final class CustomParticleRenderer {
 
     public static void register() {
-        WorldRenderEvents.AFTER_ENTITIES.register(CustomParticleRenderer::render);
+        WorldRenderEvents.AFTER_ENTITIES.register(CustomParticleRenderer::afterEntities);
     }
 
-    private static void render(WorldRenderContext context) {
+    private static void afterEntities(WorldRenderContext context) {
         ModConfig cfg = ArrowClickFXClient.CONFIG;
         if (!cfg.particlesEnabled || cfg.cinematicMode) return;
 
@@ -37,8 +35,7 @@ public final class CustomParticleRenderer {
         CustomParticleEngine.Shape shape = cfg.particleShape != null
                 ? cfg.particleShape : CustomParticleEngine.Shape.NEON_SPARKS;
 
-        // Collect alive indices for arcs (capped)
-        int[] idx = new int[64];
+        int[] idx = new int[96];
         int nIdx = 0;
 
         for (int i = 0; i < CustomParticleEngine.MAX; i++) {
@@ -74,44 +71,41 @@ public final class CustomParticleRenderer {
                     float len = 0.15f + s;
                     line(buf, mat, 0, 0, 0, vx * len * 8, vy * len * 8, vz * len * 8, r, g, b, a);
                 }
-                case STARS_RUNES -> {
-                    float ph = CustomParticleEngine.getPhase(i);
-                    float cs = (float) Math.cos(ph) * s;
-                    float sn = (float) Math.sin(ph) * s;
-                    line(buf, mat, -cs, -sn, 0, cs, sn, 0, r, g, b, a);
-                    line(buf, mat, -sn, cs, 0, sn, -cs, 0, r, g, b, a);
+                case TESLA_ARCS -> {
+                    float w = s * 0.5f;
+                    line(buf, mat, -w, 0, 0, w, 0, 0, r, g, b, a);
                 }
-                case SAKURA_SNOW -> {
-                    float ph = CustomParticleEngine.getPhase(i);
+                case SAKURA -> {
                     float w = s * 1.5f;
                     line(buf, mat, -w, 0, 0, w, 0, 0, r, g, b, a * 0.8f);
                     line(buf, mat, 0, -w * 0.4f, 0, 0, w * 0.4f, 0, r, g, b, a * 0.6f);
                 }
+                case VOID_RUNES -> {
+                    float ph = CustomParticleEngine.getPhase(i);
+                    float cs = (float) Math.cos(ph) * s;
+                    float sn = (float) Math.sin(ph) * s;
+                    line(buf, mat, -cs, -sn, 0, cs, sn, 0, r, g, b, a);
+                    line(buf, mat, -sn, cs, 0, sn, -cs, 0, r * 0.7f, g, b, a * 0.7f);
+                }
                 case PLASMA_ORBS -> {
-                    // small cross = soft orb approximation
                     float w = s;
                     line(buf, mat, -w, 0, 0, w, 0, 0, r, g, b, a);
                     line(buf, mat, 0, -w, 0, 0, w, 0, r, g, b, a);
                     line(buf, mat, 0, 0, -w, 0, 0, w, r, g, b, a * 0.7f);
                 }
-                case CYBER_PIXELS -> {
+                case GLITCH_PIXELS -> {
                     float w = s;
-                    // square outline
                     line(buf, mat, -w, -w, 0, w, -w, 0, r, g, b, a);
                     line(buf, mat, w, -w, 0, w, w, 0, r, g, b, a);
                     line(buf, mat, w, w, 0, -w, w, 0, r, g, b, a);
                     line(buf, mat, -w, w, 0, -w, -w, 0, r, g, b, a);
                 }
-                case ELECTRIC_ARCS -> {
-                    float w = s * 0.5f;
-                    line(buf, mat, -w, 0, 0, w, 0, 0, r, g, b, a);
-                }
             }
             matrices.pop();
         }
 
-        // Electric arcs between nearby particles
-        if (shape == CustomParticleEngine.Shape.ELECTRIC_ARCS && nIdx > 1) {
+        // Tesla arcs between nearby particles
+        if (shape == CustomParticleEngine.Shape.TESLA_ARCS && nIdx > 1) {
             for (int a = 0; a < nIdx; a++) {
                 int ia = idx[a];
                 float ax = CustomParticleEngine.getX(ia);
@@ -124,7 +118,7 @@ public final class CustomParticleRenderer {
                     float bz = CustomParticleEngine.getZ(ib);
                     float ddx = ax - bx, ddy = ay - by, ddz = az - bz;
                     float d2 = ddx * ddx + ddy * ddy + ddz * ddz;
-                    if (d2 < 1.2f * 1.2f && d2 > 0.01f) {
+                    if (d2 < 2.5f * 2.5f && d2 > 0.01f) {
                         int col = CustomParticleEngine.getColor(ia);
                         float r = ((col >> 16) & 0xFF) / 255f;
                         float g = ((col >> 8) & 0xFF) / 255f;
