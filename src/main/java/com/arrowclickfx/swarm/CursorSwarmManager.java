@@ -204,9 +204,17 @@ public final class CursorSwarmManager {
                 && player.getAttackCooldownProgress(0.5f) >= 0.90f
                 && (!Boolean.TRUE.equals(cfg.combatCriticalAssist) || player.isOnGround()
                     || SmartKillEngine.canCrit(player))) {
-            LivingEntity nextTarget = focusTarget instanceof LivingEntity assigned && assigned.isAlive()
-                    && assigned.squaredDistanceTo(player) <= 3.0 * 3.0 && player.canSee(assigned)
-                    ? assigned : findNextAttackableHostile(world, player);
+            LivingEntity nextTarget;
+            if (manualFocusTarget) {
+                // Keep the player's explicitly selected mob as the only target.
+                // The swarm waits until vanilla attack reach/line-of-sight is valid;
+                // it must not silently switch to a different nearby hostile.
+                nextTarget = focusTarget instanceof LivingEntity assigned && assigned.isAlive()
+                        && assigned.squaredDistanceTo(player) <= 3.0 * 3.0 && player.canSee(assigned)
+                        ? assigned : null;
+            } else {
+                nextTarget = findNextAttackableHostile(world, player);
+            }
             if (nextTarget != null) {
                 focusTarget = nextTarget;
                 focusUntil = System.currentTimeMillis() + 1200;
