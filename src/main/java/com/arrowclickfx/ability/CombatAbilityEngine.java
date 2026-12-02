@@ -76,13 +76,13 @@ public final class CombatAbilityEngine {
                 pulse(client, origin, 0xFFFFD66E, 30);
             }
             case CRIMSON_WALTZ -> {
-                chainTargets.addAll(findTargets(client, client.player.getPos(), 16.0, 8));
-                pulse(client, client.player.getPos(), 0xFFB91D48, 36);
+                chainTargets.addAll(findTargets(client, entityPos(client.player), 16.0, 8));
+                pulse(client, entityPos(client.player), 0xFFB91D48, 36);
             }
             case HYPER_RAILGUN_LANCE -> pulse(client, origin.add(direction.multiply(4)), 0xFF8FEAFF, 24);
             case BLADE_TORNADO_BARRAGE -> {
                 LivingEntity target = findLookTarget(client, 24.0);
-                if (target != null) origin = target.getPos().add(0, target.getHeight() * 0.5, 0);
+                if (target != null) origin = entityPos(target).add(0, target.getHeight() * 0.5, 0);
                 else origin = pointAhead(client, 5.0);
                 pulse(client, origin, 0xFF6CEBFF, 24);
             }
@@ -91,20 +91,20 @@ public final class CombatAbilityEngine {
                 if (target == null || target.getHealth() / Math.max(1.0f, target.getMaxHealth()) >= 0.35f) {
                     active = null; cooldown = 12; return;
                 }
-                origin = target.getPos();
+                origin = entityPos(target);
                 hitTargets.add(target.getUuid());
                 pulse(client, origin.add(0, 3.0, 0), 0xFFFFA23B, 42);
             }
             case ARC_CHAIN_LIGHTNING -> {
-                chainTargets.addAll(findTargets(client, client.player.getPos(), 10.0, 12));
+                chainTargets.addAll(findTargets(client, entityPos(client.player), 10.0, 12));
                 pulse(client, origin, 0xFF9BEFFF, 24);
             }
             case ORBITING_PHANTOM_BLADES -> {
-                origin = client.player.getPos();
+                origin = entityPos(client.player);
                 pulse(client, origin, 0xFFB7A7FF, 30);
             }
             case SWARM_SUPERNOVA -> {
-                origin = client.player.getPos().add(0, 0.9, 0);
+                origin = entityPos(client.player).add(0, 0.9, 0);
                 pulse(client, origin, 0xFFFFFFFF, 48);
             }
             default -> { active = null; return; }
@@ -131,7 +131,7 @@ public final class CombatAbilityEngine {
                 if (elapsed % 5 == 0 && dash > 0 && dash - 1 < chainTargets.size()) {
                     LivingEntity target = livingById(client, chainTargets.get(dash - 1));
                     if (target != null) {
-                        origin = target.getPos().add(0, target.getHeight() * 0.5, 0);
+                        origin = entityPos(target).add(0, target.getHeight() * 0.5, 0);
                         damageOne(client, target, baseDamage * (chainTargets.size() == 1 ? 4.0f : 2.0f), Vec3d.ZERO, 0);
                         pulse(client, origin, 0xFFCE1748, 18);
                     }
@@ -180,9 +180,9 @@ public final class CombatAbilityEngine {
                 renderOrbit(client, elapsed);
                 if (elapsed % 10 == 0 && elapsed <= 150) {
                     LivingEntity target = findLookTarget(client, 12.0);
-                    if (target == null) target = findNearestTarget(client, client.player.getPos(), 4.0);
+                    if (target == null) target = findNearestTarget(client, entityPos(client.player), 4.0);
                     if (target != null) damageOne(client, target, baseDamage * 1.5f, direction.multiply(0.35), 0);
-                    List<LivingEntity> pair = findTargets(client, client.player.getPos(), 12.0, 2);
+                    List<LivingEntity> pair = findTargets(client, entityPos(client.player), 12.0, 2);
                     if (pair.size() > 1) damageOne(client, pair.get(1), baseDamage * 1.5f, direction.multiply(0.35), 0);
                 }
                 if (elapsed >= 160) finishWithCooldown(100);
@@ -190,8 +190,8 @@ public final class CombatAbilityEngine {
             case SWARM_SUPERNOVA -> {
                 renderNova(client, elapsed);
                 if (elapsed == 16) {
-                    damageAreaRadial(client, client.player.getPos(), 16.0, baseDamage * 5.0f, 10.0, 100);
-                    pulse(client, client.player.getPos(), 0xFFFFFFFF, 100);
+                    damageAreaRadial(client, entityPos(client.player), 16.0, baseDamage * 5.0f, 10.0, 100);
+                    pulse(client, entityPos(client.player), 0xFFFFFFFF, 100);
                 }
                 if (elapsed >= 36) finishWithCooldown(160);
             }
@@ -216,7 +216,7 @@ public final class CombatAbilityEngine {
     private static void damageAreaRadial(MinecraftClient client, Vec3d center, double radius, float amount,
                                          double impulse, int fireTicks) {
         for (LivingEntity target : findTargets(client, center, radius, 250)) {
-            Vec3d away = target.getPos().subtract(center);
+            Vec3d away = entityPos(target).subtract(center);
             if (away.lengthSquared() < 1.0e-5) away = new Vec3d(0, 0.1, 0);
             Vec3d push = away.normalize().multiply(impulse).add(0, 0.35, 0);
             damageOne(client, target, amount, push, fireTicks);
@@ -263,6 +263,10 @@ public final class CombatAbilityEngine {
         if (id == null || client.world == null) return null;
         Entity entity = client.world.getEntity(id);
         return entity instanceof LivingEntity living && living.isAlive() ? living : null;
+    }
+
+    private static Vec3d entityPos(Entity entity) {
+        return new Vec3d(entity.getX(), entity.getY(), entity.getZ());
     }
 
     private static Vec3d pointAhead(MinecraftClient client, double distance) {
@@ -314,7 +318,7 @@ public final class CombatAbilityEngine {
     private static void renderOrbit(MinecraftClient client, int phase) {
         for (int i = 0; i < 12; i++) {
             double a = phase * 0.12 + i * Math.PI * 2 / 12;
-            pulse(client, client.player.getPos().add(Math.cos(a) * 2.2, 1.0 + Math.sin(a * 2) * 0.35, Math.sin(a) * 2.2), 0xFFB7A7FF, 1);
+            pulse(client, entityPos(client.player).add(Math.cos(a) * 2.2, 1.0 + Math.sin(a * 2) * 0.35, Math.sin(a) * 2.2), 0xFFB7A7FF, 1);
         }
     }
 
@@ -322,7 +326,7 @@ public final class CombatAbilityEngine {
         double radius = phase < 16 ? 0.15 + phase * 0.10 : 1.75 + (phase - 16) * 0.85;
         if (phase % 2 == 0) for (int i = 0; i < 16; i++) {
             double a = i * Math.PI * 2 / 16;
-            pulse(client, client.player.getPos().add(Math.cos(a) * radius, 0.8, Math.sin(a) * radius), 0xFFFFFFFF, 1);
+            pulse(client, entityPos(client.player).add(Math.cos(a) * radius, 0.8, Math.sin(a) * radius), 0xFFFFFFFF, 1);
         }
     }
 

@@ -36,8 +36,7 @@ public final class ServerDamageBridge {
             target.damage(world, world.getDamageSources().playerAttack(attacker), amount);
             if (target.isAlive() && impulse.lengthSquared() > 1.0e-8) {
                 target.addVelocity(impulse.x, impulse.y, impulse.z);
-                target.velocityModified = true;
-            }
+                }
             if (target.isAlive() && fireTicks > 0) target.setOnFireFor(Math.max(1, (fireTicks + 19) / 20));
         });
         return true;
