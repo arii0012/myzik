@@ -270,6 +270,17 @@ public class ArrowClickFXClient implements ClientModInitializer {
         if (CONFIG.hudWidgetRadar && CONFIG.threatWarningsEnabled && ThreatAwareness.hasThreat()) extraHeight += 19;
         int panelHeight = Math.max(20, visibleRows * 11 + extraHeight + 10);
         int panelWidth = 224;
+        if (CONFIG.hudWidgetRadar && CONFIG.threatWarningsEnabled && ThreatAwareness.hasThreat()) {
+            String radarMeasure = "⚠ ВИДИМЫХ УГРОЗ: " + ThreatAwareness.visibleThreatCount()
+                    + " | Ближайший: " + ThreatAwareness.threatName() + " ("
+                    + Math.round(ThreatAwareness.threatDistance() * 10.0) / 10.0 + " м)";
+            panelWidth = Math.max(panelWidth, client.textRenderer.getWidth(radarMeasure) + 18);
+        }
+        if (CONFIG.showPerformanceStats && CONFIG.hudWidgetFps) {
+            String statsMeasure = "FPS " + client.getCurrentFps() + " | Рой "
+                    + CursorSwarmManager.getAlive() + " | Задачи " + ActionManager.getPoints().size();
+            panelWidth = Math.max(panelWidth, client.textRenderer.getWidth(statsMeasure) + 18);
+        }
         if (CONFIG.hudCardBackground) {
             int alpha = Math.round(CONFIG.hudCardOpacity * 255.0f) << 24;
             ctx.fill(x - 6, y - 6, x + panelWidth, y + panelHeight - 6, alpha | 0x00101828);
