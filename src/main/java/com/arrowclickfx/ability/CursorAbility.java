@@ -1,13 +1,13 @@
 package com.arrowclickfx.ability;
 
 public enum CursorAbility {
-    DOMINION("Cursor Dominion", "Orbiting ring", "✦", 0.0f),
-    SKY_BRIDGE("Sky Bridge", "Ascension pillar", "↑", 0.25f),
-    METEOR("Meteor Strike", "Cursor meteor rain", "✧", 16.0f),
-    SPATIAL_DASH("Spatial Path", "Supersonic dash", "➤", 10.0f),
-    TORNADO("Cursor Tornado", "Spiral barrage", "≋", 8.0f),
-    DOME("Dominion Dome", "Containment sphere", "◉", 18.0f),
-    GOD_HAND("God Hand", "Swarm telekinesis", "✥", 5.0f);
+    DOMINION("Кольцо Доминиона", "Вращающаяся орбита", "✦", 0.0f),
+    SKY_BRIDGE("Небесный мост", "Столб вознесения", "↑", 0.25f),
+    METEOR("Метеоритный дождь", "Удар по выбранной точке", "✧", 16.0f),
+    SPATIAL_DASH("Пространственный путь", "Сверхзвуковой рывок", "➤", 10.0f),
+    TORNADO("Вихревой залп", "Смерч курсоров", "≋", 8.0f),
+    DOME("Сфера захвата", "Купол курсоров", "◉", 18.0f),
+    GOD_HAND("Рука Бога", "Телекинез роя", "✥", 5.0f);
 
     public final String title;
     public final String subtitle;
