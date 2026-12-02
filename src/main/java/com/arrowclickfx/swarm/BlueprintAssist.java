@@ -5,6 +5,10 @@ import com.arrowclickfx.config.ModConfig;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Item;
+import net.minecraft.item.Items;
+import net.minecraft.util.hit.HitResult;
+import net.minecraft.world.RaycastContext;
 import net.minecraft.util.Hand;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
@@ -30,9 +34,12 @@ public final class BlueprintAssist {
             return;
         }
 
+        var player = client.player;
+        if (player.getVelocity().y < -cfg.clutchTriggerFallSpeed && !player.isOnGround()
+                && !player.getAbilities().flying && tryClutch(client, cfg)) return;
+
         if (cfg.blueprintForwardBridge && tryForwardBridge(client, cfg)) return;
 
-        var player = client.player;
         if (player.getVelocity().y > -0.35 || player.isOnGround() || player.getAbilities().flying) return;
 
         BlockPos target = BlockPos.ofFloored(player.getX(), player.getY() - 1.0, player.getZ());
@@ -55,6 +62,39 @@ public final class BlueprintAssist {
 
         placeFromHotbar(client, slot, anchor, face);
         cooldown = 5;
+    }
+
+    private static boolean tryClutch(MinecraftClient client, ModConfig cfg) {
+        var player = client.player;
+        Vec3d start = player.getEyePos();
+        Vec3d end = start.add(0, -6.0, 0);
+        BlockHitResult hit = client.world.raycast(new RaycastContext(start, end,
+                RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, player));
+        if (hit.getType() != HitResult.Type.BLOCK) return false;
+
+        int slot = -1;
+        if (cfg.clutchWaterBucket) slot = findHotbarItem(client, Items.WATER_BUCKET);
+        if (slot < 0 && cfg.clutchCobweb) slot = findHotbarItem(client, Items.COBWEB);
+        if (slot < 0) return false;
+
+        int previous = player.getInventory().getSelectedSlot();
+        try {
+            player.getInventory().setSelectedSlot(slot);
+            client.interactionManager.interactBlock(player, Hand.MAIN_HAND, hit);
+            cooldown = 12;
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        } finally {
+            player.getInventory().setSelectedSlot(previous);
+        }
+    }
+
+    private static int findHotbarItem(MinecraftClient client, Item item) {
+        for (int i = 0; i < 9; i++) {
+            if (client.player.getInventory().getStack(i).isOf(item)) return i;
+        }
+        return -1;
     }
 
     private static boolean tryForwardBridge(MinecraftClient client, ModConfig cfg) {
