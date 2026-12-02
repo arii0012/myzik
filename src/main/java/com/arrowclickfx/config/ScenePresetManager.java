@@ -3,6 +3,7 @@ package com.arrowclickfx.config;
 import com.arrowclickfx.client.ArrowClickFXClient;
 import com.arrowclickfx.hud.ToastManager;
 import com.arrowclickfx.particle.CustomParticleEngine;
+import com.arrowclickfx.swarm.SwarmVisualStyle;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import net.fabricmc.loader.api.FabricLoader;
@@ -31,7 +32,7 @@ public final class ScenePresetManager {
         CustomParticleEngine.Physics particlePhysics;
         CustomParticleEngine.Amount particleAmount;
         CustomParticleEngine.ColorMode particleColorMode;
-        ModConfig.SwarmVisualStyle swarmVisualStyle;
+        SwarmVisualStyle swarmVisualStyle;
     }
 
     private static Path file(int slot) {
@@ -108,7 +109,7 @@ public final class ScenePresetManager {
             c.glowStrength = clamp(s.glowStrength, 0.1f, 2.5f, 1f);
             c.trailLength = clamp(s.trailLength, 0.1f, 2f, 0.7f);
             c.arrowSize = clamp(s.arrowSize, 0.3f, 2.5f, 1f);
-            c.cinematicBarScale = clamp(s.cinematicBarScale, 0.1f, 1f, 0.5f);
+            c.cinematicBarScale = clamp(s.cinematicBarScale, 0.5f, 1.8f, 1f);
             c.maxArrows = Math.max(20, Math.min(200, s.maxArrows));
             c.swarmAscensionTier = Math.max(1, Math.min(5, s.swarmAscensionTier));
             if (s.particleShape != null) c.particleShape = s.particleShape;
