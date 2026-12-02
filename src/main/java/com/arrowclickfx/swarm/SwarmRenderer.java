@@ -58,7 +58,7 @@ public final class SwarmRenderer {
                     if (ax * ax + ay * ay + az * az > 48 * 48) continue;
 
                     boolean worker = CursorSwarmManager.isMiningAgent(i);
-                    float s = CursorSwarmManager.getSize(i) * glow * (worker ? 1.65f : 1f);
+                    float s = CursorSwarmManager.getSize(i) * glow * (worker ? 3.4f : 1f);
                     int col = CursorSwarmManager.getColor(i);
                     float r = ((col >> 16) & 0xFF) / 255f;
                     float g = ((col >> 8) & 0xFF) / 255f;
