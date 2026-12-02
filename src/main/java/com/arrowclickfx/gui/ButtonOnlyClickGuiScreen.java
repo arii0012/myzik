@@ -407,7 +407,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
         // Restrained header: no scanline, no flashing glow.
         ctx.fill(x + 1, y + 1, x + panelW - 1, y + 2, 0xFF000000 | accent);
         ctx.drawText(textRenderer, uiText("ArrowClickFX"), x + 18, y + 14, 0xFFF2F5FA, true);
-        ctx.drawText(textRenderer, uiText("Настройки роя"), x + 18, y + 27, 0xFF8994A5, false);
+        ctx.drawText(textRenderer, uiText("CONTROL CENTER  •  " + RadialAbilityWheelScreen.getSelected().title), x + 18, y + 27, 0xFF8994A5, false);
 
         String status = CursorSwarmManager.getAlive() + " курсоров";
         int statusWidth = textRenderer.getWidth(uiText(status));
@@ -415,17 +415,17 @@ public class ButtonOnlyClickGuiScreen extends Screen {
 
         // Quiet vertical navigation. Each page has one clear purpose.
         ctx.fill(x + 10, y + 48, x + 112, y + panelH - 34, 0x4418202D);
-        String[] pages = {"Главная", "Рой", "Цели", "Защита", "Магнит", "Полёт", "Эффекты", "Стили", "Идеи", "Справка"};
+        String[] pages = {"Главная", "Рой", "Бой", "Защита", "Предметы", "Полёт", "Эффекты", "Курсоры", "Обзор", "Клавиши"};
         String[] subtitles = {
-                "Основные настройки и сохранение",
-                "Формации, количество и внешний вид",
-                "Добыча и помощь против мобов",
-                "Защита, строительство и радар",
+                "Основные переключатели и сохранение",
+                "Построение, размер и дистанция",
+                "Цели, добыча и защита от агрессоров",
+                "Щит, блоки и спасение при падении",
                 "Подбор предметов и опыта",
-                "Временный подъём и планирование",
-                "Частицы, HUD и визуальные эффекты",
-                "Галерея стилей курсоров",
-                "Идеи следующих обновлений",
+                "Подъём и управление планированием",
+                "Частицы и интерфейс",
+                "Внешний вид курсоров",
+                "Возможности мода",
                 "Управление и горячие клавиши"
         };
         for (int i = 0; i < pages.length; i++) {
