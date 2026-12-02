@@ -148,7 +148,6 @@ public final class SwarmRenderer {
                                 (float) px, (float) py, (float) pz, tx, ty, tz,
                                 1.0f, 0.30f, 0.38f, 0.48f);
                     }
-                }
             }
 
             if (DeflectorDome.isFlashing() && MinecraftClient.getInstance().player != null) {
