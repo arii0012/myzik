@@ -68,9 +68,16 @@ public final class HUDLayoutEditorScreen extends Screen {
         int h = previewHeight();
         ctx.getMatrices().pushMatrix();
         ctx.getMatrices().scale(c.hudScale, c.hudScale);
-        ctx.fill(x - 5, y - 5, x + w + 5, y + h + 5, 0x553AA9FF);
-        ctx.fill(x - 2, y - 2, x + w + 2, y + h + 2, 0xDD0D1724);
-        ctx.fill(x - 2, y - 2, x + w + 2, y, c.accentColor);
+        if (c.hudCardBackground) {
+            int alpha = Math.round(c.hudCardOpacity * 255.0f) << 24;
+            ctx.fill(x - 6, y - 6, x + w + 6, y + h + 6, 0x553AA9FF);
+            ctx.fill(x - 3, y - 3, x + w + 3, y + h + 3, alpha | 0x00101828);
+            if (c.hudCardAccentRail) ctx.fill(x - 3, y - 3, x, y + h + 3, c.accentColor);
+        } else {
+            ctx.fill(x - 5, y - 5, x + w + 5, y + h + 5, 0x553AA9FF);
+            ctx.fill(x - 2, y - 2, x + w + 2, y + h + 2, 0xDD0D1724);
+            ctx.fill(x - 2, y - 2, x + w + 2, y, c.accentColor);
+        }
         int lineY = y + 7;
         if (c.showPreset) {
             ctx.drawText(textRenderer, "Тема: " + c.getPresetDisplayName(), x + 7, lineY, 0xFFEAF1FF, true);
