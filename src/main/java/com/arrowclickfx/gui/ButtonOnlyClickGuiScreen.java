@@ -164,6 +164,14 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                         () -> c.blueprintBridgeIntervalTicks = Math.min(10, c.blueprintBridgeIntervalTicks + 1),
                         () -> c.blueprintBridgeIntervalTicks = Math.max(0, c.blueprintBridgeIntervalTicks - 1),
                         d -> c.blueprintBridgeIntervalTicks = Math.max(0, Math.min(10, c.blueprintBridgeIntervalTicks + (d > 0 ? 1 : -1))), null);
+                addToggle("clutchwater", () -> "Автоклатч: вода  " + onOff(c.clutchWaterBucket),
+                        () -> c.clutchWaterBucket = !c.clutchWaterBucket, null);
+                addToggle("clutchweb", () -> "Автоклатч: паутина  " + onOff(c.clutchCobweb),
+                        () -> c.clutchCobweb = !c.clutchCobweb, null);
+                addWheel("clutchspeed", () -> "Порог падения  §e" + String.format(java.util.Locale.ROOT, "%.2f", c.clutchTriggerFallSpeed),
+                        () -> c.clutchTriggerFallSpeed = Math.min(1.5f, c.clutchTriggerFallSpeed + 0.05f),
+                        () -> c.clutchTriggerFallSpeed = Math.max(0.25f, c.clutchTriggerFallSpeed - 0.05f),
+                        d -> c.clutchTriggerFallSpeed = Math.max(0.25f, Math.min(1.5f, c.clutchTriggerFallSpeed + (d > 0 ? 0.05f : -0.05f))), null);
                 addToggle("deflect", () -> "Deflector  " + onOff(c.deflectorEnabled),
                         () -> c.deflectorEnabled = !c.deflectorEnabled, null);
                 addToggle("echo", () -> "Echo Ghost  " + onOff(c.echoGhostEnabled),
