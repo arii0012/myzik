@@ -276,7 +276,7 @@ public class ArrowClickFXClient implements ClientModInitializer {
             if (CONFIG.hudCardAccentRail) {
                 ctx.fill(x - 6, y - 6, x - 3, y + panelHeight - 6, accent);
             }
-            ctx.fill(x - 3, y - 6, x + panelWidth, y - 5, 0x443FFFFFFF);
+            ctx.fill(x - 3, y - 6, x + panelWidth, y - 5, 0x44FFFFFF);
         }
 
         if (CONFIG.showPreset) {
