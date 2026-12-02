@@ -33,7 +33,7 @@ import java.util.Random;
  */
 public final class CursorSwarmManager {
 
-    public static final int MAX_AGENTS = 48;
+    public static final int MAX_AGENTS = 250;
 
     private static final double[] x = new double[MAX_AGENTS];
     private static final double[] y = new double[MAX_AGENTS];
@@ -538,6 +538,13 @@ public final class CursorSwarmManager {
     }
 
     public static int getAgentCount() { return alive; }
+    public static void setAgentPosition(int index, Vec3d position) {
+        if (index < 0 || index >= alive || position == null) return;
+        x[index] = position.x;
+        y[index] = position.y;
+        z[index] = position.z;
+        vx[index] = vy[index] = vz[index] = 0.0;
+    }
     public static boolean isMiningAgent(int i) { return i >= 0 && i < alive && state[i] == 2; }
     public static double getX(int i) { return x[i]; }
     public static double getY(int i) { return y[i]; }
