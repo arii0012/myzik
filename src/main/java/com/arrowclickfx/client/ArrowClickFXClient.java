@@ -7,6 +7,7 @@ import com.arrowclickfx.gui.CustomClickGuiScreen;
 import com.arrowclickfx.particle.CustomParticleRenderer;
 import com.arrowclickfx.particle.CustomParticleEngine;
 import com.arrowclickfx.input.KeybindRegistry;
+import com.arrowclickfx.event.PlayerEventEffects;
 import com.arrowclickfx.hud.ToastManager;
 import com.arrowclickfx.gui.ButtonOnlyClickGuiScreen;
 import com.arrowclickfx.gui.MainMenuStyle;
@@ -170,6 +171,7 @@ public class ArrowClickFXClient implements ClientModInitializer {
             ComboSystem.tick();
             KillDeathFxRenderer.tick();
             KeybindRegistry.tick(client);
+            PlayerEventEffects.tick(client);
             SwarmLiftAssist.tick(client);
             AudioReactiveEngine.tick(client);
             if (CONFIG.particlesEnabled) CustomParticleEngine.tick(client);
