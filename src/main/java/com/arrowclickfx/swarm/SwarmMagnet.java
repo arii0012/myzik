@@ -3,14 +3,24 @@ package com.arrowclickfx.swarm;
 import com.arrowclickfx.client.ArrowClickFXClient;
 import com.arrowclickfx.config.ModConfig;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.world.World;
 
 import java.util.List;
+import java.util.UUID;
 
-/** Singleplayer-only item and XP attraction with acceleration, damping and a speed cap. */
+/**
+ * Singleplayer item/XP magnet.
+ * Entity velocity is changed on the integrated-server thread, not on the render client,
+ * so normal server synchronization cannot immediately overwrite the attraction force.
+ */
 public final class SwarmMagnet {
     private static int cooldown;
 
@@ -24,42 +34,55 @@ public final class SwarmMagnet {
             cooldown--;
             return;
         }
-        cooldown = 1;
+        cooldown = 2;
 
+        MinecraftServer server = client.getServer();
+        if (server == null) return;
+        UUID playerId = client.player.getUuid();
+        RegistryKey<World> dimension = client.world.getRegistryKey();
         double radius = Math.max(3.0, Math.min(32.0, cfg.magnetRadius));
         double strength = Math.max(0.05, Math.min(0.8, cfg.magnetStrength));
-        Vec3d target = new Vec3d(client.player.getX(),
-                client.player.getY() + client.player.getHeight() * 0.55,
-                client.player.getZ());
-        Box search = client.player.getBoundingBox().expand(radius);
+        boolean pullItems = cfg.magnetItems;
+        boolean pullExperience = cfg.magnetExperience;
+        boolean nearbyOnly = cfg.magnetOnlyNearby;
 
-        if (cfg.magnetItems) {
-            List<ItemEntity> items = client.world.getEntitiesByClass(
-                    ItemEntity.class, search, ItemEntity::isAlive);
-            for (ItemEntity item : items) {
-                Vec3d delta = target.subtract(item.getPos());
-                double distance = delta.length();
-                if (distance < 0.65 || distance > radius) continue;
-                if (cfg.magnetOnlyNearby
-                        && (Math.abs(delta.y) > 3.5
-                        || Math.sqrt(delta.x * delta.x + delta.z * delta.z) > 8.0)) continue;
-                applyPull(item.getVelocity(), delta, distance, radius, strength, item::setVelocity);
-            }
-        }
+        server.execute(() -> {
+            ServerWorld world = server.getWorld(dimension);
+            if (world == null) return;
+            ServerPlayerEntity player = server.getPlayerManager().getPlayer(playerId);
+            if (player == null || !player.isAlive()) return;
 
-        if (cfg.magnetExperience) {
-            List<ExperienceOrbEntity> orbs = client.world.getEntitiesByClass(
-                    ExperienceOrbEntity.class, search, ExperienceOrbEntity::isAlive);
-            for (ExperienceOrbEntity orb : orbs) {
-                Vec3d delta = target.subtract(orb.getPos());
-                double distance = delta.length();
-                if (distance < 0.45 || distance > radius) continue;
-                if (cfg.magnetOnlyNearby
-                        && (Math.abs(delta.y) > 3.5
-                        || Math.sqrt(delta.x * delta.x + delta.z * delta.z) > 8.0)) continue;
-                applyPull(orb.getVelocity(), delta, distance, radius, strength * 1.15, orb::setVelocity);
+            Vec3d target = new Vec3d(player.getX(),
+                    player.getY() + player.getHeight() * 0.55,
+                    player.getZ());
+            Box search = player.getBoundingBox().expand(radius);
+
+            if (pullItems) {
+                List<ItemEntity> items = world.getEntitiesByClass(
+                        ItemEntity.class, search, ItemEntity::isAlive);
+                for (ItemEntity item : items) {
+                    Vec3d delta = target.subtract(item.getPos());
+                    double distance = delta.length();
+                    if (distance < 0.65 || distance > radius) continue;
+                    if (nearbyOnly && (Math.abs(delta.y) > 3.5
+                            || Math.sqrt(delta.x * delta.x + delta.z * delta.z) > 8.0)) continue;
+                    applyPull(item.getVelocity(), delta, distance, radius, strength, item::setVelocity);
+                }
             }
-        }
+
+            if (pullExperience) {
+                List<ExperienceOrbEntity> orbs = world.getEntitiesByClass(
+                        ExperienceOrbEntity.class, search, ExperienceOrbEntity::isAlive);
+                for (ExperienceOrbEntity orb : orbs) {
+                    Vec3d delta = target.subtract(orb.getPos());
+                    double distance = delta.length();
+                    if (distance < 0.45 || distance > radius) continue;
+                    if (nearbyOnly && (Math.abs(delta.y) > 3.5
+                            || Math.sqrt(delta.x * delta.x + delta.z * delta.z) > 8.0)) continue;
+                    applyPull(orb.getVelocity(), delta, distance, radius, strength * 1.15, orb::setVelocity);
+                }
+            }
+        });
     }
 
     private static void applyPull(Vec3d current, Vec3d delta, double distance,
