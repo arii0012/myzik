@@ -174,11 +174,12 @@ public final class CursorSwarmManager {
             }
         }
 
-        if (canInteract && mineCooldown <= 0 && focusTarget == null) {
+        // Mining is independent from target acquisition: nearby mobs no longer
+        // permanently suspend the mining worker. Keep the break-progress call
+        // on consecutive ticks, as required by vanilla block breaking.
+        if (canInteract && mineCooldown <= 0) {
             tryMine(client, player, world, cfg);
-            // More cursors coordinate more frequent mining progress updates in singleplayer.
-            // Cap at one update per game tick to avoid an unbounded interaction loop.
-            mineCooldown = Math.max(0, 2 - Math.min(2, alive / 16));
+            mineCooldown = 0;
         } else if (mineCooldown > 0) {
             mineCooldown--;
         }
@@ -253,14 +254,18 @@ public final class CursorSwarmManager {
                 default -> { }
             }
 
-            // Dive on target
-            if (focusTarget != null && (i % 3) == ((int) (t * 4) % 3)) {
-                ox = focusTarget.getX() - px + (RND.nextDouble() - 0.5) * 0.4;
-                oy = focusTarget.getY() + focusTarget.getHeight() * 0.5 - py;
-                oz = focusTarget.getZ() - pz + (RND.nextDouble() - 0.5) * 0.4;
+            // A stable subset calmly circles the target instead of snapping into
+            // its hitbox. The deterministic offsets avoid per-tick random jitter.
+            if (focusTarget != null && i % 3 == 0) {
+                double targetAngle = i * 2.399963229728653 + t * 0.72;
+                double targetRadius = 0.95 + (i % 2) * 0.22;
+                ox = focusTarget.getX() - px + Math.cos(targetAngle) * targetRadius;
+                oy = focusTarget.getY() + focusTarget.getHeight() * 0.56 - py
+                        + Math.sin(targetAngle * 1.7) * 0.16;
+                oz = focusTarget.getZ() - pz + Math.sin(targetAngle) * targetRadius;
                 state[i] = 1;
-                color[i] = 0xFFFF3355;
-                size[i] = 0.16f;
+                color[i] = 0xFFFF6688;
+                size[i] = 0.15f;
             } else if (miningPos != null && (i % 5) == 0) {
                 ox = miningPos.getX() + 0.5 - px;
                 oy = miningPos.getY() + 0.5 - py;
@@ -283,11 +288,21 @@ public final class CursorSwarmManager {
             double dz = tz - z[i];
             double dist = Math.sqrt(dx * dx + dy * dy + dz * dz) + 1e-6;
 
-            // snappy follow
-            double maxSp = speed * (state[i] == 1 ? 1.8 : 1.0);
-            vx[i] = vx[i] * 0.55 + (dx / dist) * maxSp * 0.45;
-            vy[i] = vy[i] * 0.55 + (dy / dist) * maxSp * 0.45;
-            vz[i] = vz[i] * 0.55 + (dz / dist) * maxSp * 0.45;
+            // Critically damped-ish spring motion: accelerate toward the target,
+            // preserve momentum and clamp speed. This removes sharp direction
+            // changes and the "teleporting cursor" look without extra objects.
+            double maxSp = Math.max(0.10, Math.min(0.34, speed * 0.38))
+                    * (state[i] == 1 ? 1.12 : 1.0);
+            vx[i] = (vx[i] + dx * 0.075) * 0.82;
+            vy[i] = (vy[i] + dy * 0.075) * 0.82;
+            vz[i] = (vz[i] + dz * 0.075) * 0.82;
+            double velocity = Math.sqrt(vx[i] * vx[i] + vy[i] * vy[i] + vz[i] * vz[i]);
+            if (velocity > maxSp) {
+                double scale = maxSp / velocity;
+                vx[i] *= scale;
+                vy[i] *= scale;
+                vz[i] *= scale;
+            }
 
             x[i] += vx[i];
             y[i] += vy[i];
@@ -358,7 +373,9 @@ public final class CursorSwarmManager {
         if (!cfg.canBreakBlocks && !cfg.autoBreak) return;
 
         BlockPos origin = player.getBlockPos();
-        int radius = Math.max(2, Math.min(12, cfg.swarmMiningRadius));
+        // Vanilla client interaction cannot break blocks outside normal reach.
+        // Keep the search close enough that updateBlockBreakingProgress is accepted.
+        int radius = Math.max(2, Math.min(4, cfg.swarmMiningRadius));
         int vertical = Math.max(1, Math.min(6, cfg.swarmMiningVerticalRange));
         if (miningPos != null) {
             BlockState current = world.getBlockState(miningPos);
@@ -390,6 +407,7 @@ public final class CursorSwarmManager {
                             && dy >= -1 && dy <= 2) continue;
 
                     BlockPos pos = origin.add(dx, dy, dz);
+                    if (player.squaredDistanceTo(Vec3d.ofCenter(pos)) > 4.25 * 4.25) continue;
                     BlockState state = world.getBlockState(pos);
                     if (state.isAir() || state.getHardness(world, pos) < 0) continue;
                     if (state.isOf(Blocks.BEDROCK) || state.isOf(Blocks.BARRIER)
@@ -522,12 +540,16 @@ public final class CursorSwarmManager {
     private static void spawnAroundPlayer(MinecraftClient client, int count) {
         PlayerEntity p = client.player;
         if (p == null) return;
+        int previousAlive = alive;
         alive = Math.min(count, MAX_AGENTS);
-        for (int i = 0; i < alive; i++) {
-            double angle = i * Math.PI * 2.0 / alive;
-            x[i] = p.getX() + Math.cos(angle) * 1.4;
-            y[i] = p.getY() + 1.0 + Math.sin(angle * 2) * 0.3;
-            z[i] = p.getZ() + Math.sin(angle) * 1.4;
+        // Preserve existing agent coordinates when the count changes. Only newly
+        // added agents are initialized, so moving the count slider cannot teleport
+        // the whole swarm back to the player.
+        for (int i = previousAlive; i < alive; i++) {
+            double angle = i * 2.399963229728653;
+            x[i] = p.getX() + Math.cos(angle) * 1.35;
+            y[i] = p.getY() + 1.05 + Math.sin(angle * 2) * 0.18;
+            z[i] = p.getZ() + Math.sin(angle) * 1.35;
             vx[i] = vy[i] = vz[i] = 0;
             phase[i] = RND.nextFloat() * 6.28f;
             size[i] = 0.13f;
