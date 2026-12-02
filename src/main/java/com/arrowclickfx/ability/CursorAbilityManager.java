@@ -202,6 +202,23 @@ public final class CursorAbilityManager {
                 CustomParticleEngine.spawnBurst(target.x, target.y, target.z, 64, 0xFF83DFFF);
                 CustomParticleEngine.spawnBurst(target.x, target.y + 0.4, target.z, 36, 0xFFFFFFFF);
                 CursorSwarmManager.commandAttackVisibleTargets(client);
+            } else if (elapsed <= 58) {
+                double scatter = (elapsed - 50) * 0.55;
+                for (int i = 0; i < count; i++) {
+                    double angle = i * 2.399963;
+                    CursorSwarmManager.setAgentPosition(i, target.add(Math.cos(angle) * scatter,
+                            0.35 + (i % 5) * 0.12 + scatter * 0.10, Math.sin(angle) * scatter));
+                }
+            } else {
+                double returning = (elapsed - 59) / 13.0;
+                for (int i = 0; i < count; i++) {
+                    double angle = i * 2.399963;
+                    Vec3d scattered = target.add(Math.cos(angle) * 4.4, 0.7 + (i % 5) * 0.12,
+                            Math.sin(angle) * 4.4);
+                    Vec3d home = new Vec3d(CursorSwarmManager.getX(i), CursorSwarmManager.getY(i),
+                            CursorSwarmManager.getZ(i));
+                    CursorSwarmManager.setAgentPosition(i, scattered.lerp(home, returning));
+                }
             }
         } else if (active == CursorAbility.NOVA) {
             int elapsed = 36 - flightTicks;
