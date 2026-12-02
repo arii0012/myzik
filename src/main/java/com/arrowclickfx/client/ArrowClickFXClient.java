@@ -67,6 +67,8 @@ public class ArrowClickFXClient implements ClientModInitializer {
     public static KeyBinding abilityWheelKey;
     public static KeyBinding abilityUseKey;
     public static KeyBinding shieldKey;
+    public static KeyBinding attackAllKey;
+    public static KeyBinding scaffoldKey;
 
     private static boolean wasLeftPressed = false;
     private static boolean wasRightPressed = false;
@@ -104,17 +106,28 @@ public class ArrowClickFXClient implements ClientModInitializer {
         abilityWheelKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.arrowclickfx.ability_wheel", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_V, KEY_CATEGORY));
         abilityUseKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.arrowclickfx.ability_use", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, KEY_CATEGORY));
+                "key.arrowclickfx.ability_use", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_R, KEY_CATEGORY));
         shieldKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.arrowclickfx.shield", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_R, KEY_CATEGORY));
+                "key.arrowclickfx.shield", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_B, KEY_CATEGORY));
+        attackAllKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.arrowclickfx.attack_all", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_X, KEY_CATEGORY));
+        scaffoldKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.arrowclickfx.scaffold", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_Z, KEY_CATEGORY));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             AutoSaveManager.tick(client);
             if (client.player == null || client.world == null) return;
             try {
             ThreatAwareness.tick(client, CONFIG);
-            // Hold the configured R ability key to raise the temporary cursor shield.
+            // R activates the selected ability; B holds the temporary defensive dome.
             DeflectorDome.setShieldHeld(shieldKey.isPressed() && CONFIG.deflectorEnabled);
+            BlueprintAssist.setScaffoldHeld(scaffoldKey.isPressed());
+            while (attackAllKey.wasPressed()) {
+                if (CONFIG.swarmEnabled && CONFIG.combatEnabled) {
+                    HostileMobScanner.triggerPulse();
+                    CursorSwarmManager.commandAttackVisibleTargets(client);
+                }
+            }
 
             // Hold V OR the middle mouse button to open the radial wheel.
             // Polling the mouse directly keeps it usable while the swarm is mining/attacking,
