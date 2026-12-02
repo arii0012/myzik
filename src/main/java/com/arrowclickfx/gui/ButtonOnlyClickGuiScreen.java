@@ -128,6 +128,42 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                         () -> c.laserWebEnabled = !c.laserWebEnabled, null);
                 addToggle("magnet", () -> "Magnet  " + onOff(c.swarmMagnetEnabled),
                         () -> c.swarmMagnetEnabled = !c.swarmMagnetEnabled, null);
+                addToggle("magnetitems", () -> "Притягивать предметы  " + onOff(c.magnetItems),
+                        () -> c.magnetItems = !c.magnetItems, null);
+                addToggle("magnetxp", () -> "Притягивать опыт  " + onOff(c.magnetExperience),
+                        () -> c.magnetExperience = !c.magnetExperience, null);
+                addWheel("magnetradius", () -> "Радиус магнита  §e" + (int) c.magnetRadius,
+                        () -> c.magnetRadius = Math.min(32f, c.magnetRadius + 1f),
+                        () -> c.magnetRadius = Math.max(3f, c.magnetRadius - 1f),
+                        d -> c.magnetRadius = Math.max(3f, Math.min(32f, c.magnetRadius + (d > 0 ? 1f : -1f))), null);
+                addWheel("magnetstrength", () -> "Сила магнита  §e" + String.format(java.util.Locale.ROOT, "%.2f", c.magnetStrength),
+                        () -> c.magnetStrength = Math.min(0.8f, c.magnetStrength + 0.05f),
+                        () -> c.magnetStrength = Math.max(0.05f, c.magnetStrength - 0.05f),
+                        d -> c.magnetStrength = Math.max(0.05f, Math.min(0.8f, c.magnetStrength + (d > 0 ? 0.05f : -0.05f))), null);
+                addToggle("magnetnear", () -> "Только рядом  " + onOff(c.magnetOnlyNearby),
+                        () -> c.magnetOnlyNearby = !c.magnetOnlyNearby, null);
+                addToggle("followbehind", () -> "Рой позади  " + onOff(c.swarmFollowBehind),
+                        () -> c.swarmFollowBehind = !c.swarmFollowBehind, null);
+                addToggle("compact", () -> "Компактный рой  " + onOff(c.swarmCompactMode),
+                        () -> c.swarmCompactMode = !c.swarmCompactMode, null);
+                addWheel("cursorscale", () -> "Размер курсоров  §e" + String.format(java.util.Locale.ROOT, "%.2f", c.swarmCursorScale),
+                        () -> c.swarmCursorScale = Math.min(1.5f, c.swarmCursorScale + 0.05f),
+                        () -> c.swarmCursorScale = Math.max(0.25f, c.swarmCursorScale - 0.05f),
+                        d -> c.swarmCursorScale = Math.max(0.25f, Math.min(1.5f, c.swarmCursorScale + (d > 0 ? 0.05f : -0.05f))), null);
+                addWheel("orbitradius", () -> "Радиус орбиты  §e" + String.format(java.util.Locale.ROOT, "%.2f", c.swarmOrbitRadius),
+                        () -> c.swarmOrbitRadius = Math.min(2.5f, c.swarmOrbitRadius + 0.05f),
+                        () -> c.swarmOrbitRadius = Math.max(0.45f, c.swarmOrbitRadius - 0.05f),
+                        d -> c.swarmOrbitRadius = Math.max(0.45f, Math.min(2.5f, c.swarmOrbitRadius + (d > 0 ? 0.05f : -0.05f))), null);
+                addToggle("forwardbridge", () -> "Строить впереди  " + onOff(c.blueprintForwardBridge),
+                        () -> c.blueprintForwardBridge = !c.blueprintForwardBridge, null);
+                addWheel("bridgedistance", () -> "Длина дорожки  §e" + c.blueprintBridgeDistance,
+                        () -> c.blueprintBridgeDistance = Math.min(5, c.blueprintBridgeDistance + 1),
+                        () -> c.blueprintBridgeDistance = Math.max(1, c.blueprintBridgeDistance - 1),
+                        d -> c.blueprintBridgeDistance = Math.max(1, Math.min(5, c.blueprintBridgeDistance + (d > 0 ? 1 : -1))), null);
+                addWheel("bridgeinterval", () -> "Задержка стройки  §e" + c.blueprintBridgeIntervalTicks + " т.",
+                        () -> c.blueprintBridgeIntervalTicks = Math.min(10, c.blueprintBridgeIntervalTicks + 1),
+                        () -> c.blueprintBridgeIntervalTicks = Math.max(0, c.blueprintBridgeIntervalTicks - 1),
+                        d -> c.blueprintBridgeIntervalTicks = Math.max(0, Math.min(10, c.blueprintBridgeIntervalTicks + (d > 0 ? 1 : -1))), null);
                 addToggle("deflect", () -> "Deflector  " + onOff(c.deflectorEnabled),
                         () -> c.deflectorEnabled = !c.deflectorEnabled, null);
                 addToggle("echo", () -> "Echo Ghost  " + onOff(c.echoGhostEnabled),
