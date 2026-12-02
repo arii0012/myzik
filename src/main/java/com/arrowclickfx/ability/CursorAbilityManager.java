@@ -1,6 +1,7 @@
 package com.arrowclickfx.ability;
 
 import com.arrowclickfx.client.ArrowClickFXClient;
+import com.arrowclickfx.ability.AbilityBranch;
 import com.arrowclickfx.particle.CustomParticleEngine;
 import com.arrowclickfx.swarm.CursorSwarmManager;
 import com.arrowclickfx.swarm.DeflectorDome;
@@ -43,6 +44,11 @@ public final class CursorAbilityManager {
             useWasDown = false;
             telekineticTarget = null;
             handFlightVisualTicks = 0;
+            return;
+        }
+        if (AbilityBranch.of(com.arrowclickfx.gui.RadialAbilityWheelScreen.getSelectedSwarmAbility()) == AbilityBranch.COMBAT) {
+            channeling = false;
+            useWasDown = ArrowClickFXClient.abilityUseKey != null && ArrowClickFXClient.abilityUseKey.isPressed();
             return;
         }
         SwarmEnergyManager.tick(client);

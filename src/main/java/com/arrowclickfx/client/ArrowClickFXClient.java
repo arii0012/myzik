@@ -2,6 +2,9 @@ package com.arrowclickfx.client;
 
 import com.arrowclickfx.action.ActionManager;
 import com.arrowclickfx.ability.CursorAbilityManager;
+import com.arrowclickfx.ability.CombatAbilityEngine;
+import com.arrowclickfx.ability.CombatAbilityRenderer;
+import com.arrowclickfx.ability.AbilityBranch;
 import com.arrowclickfx.ability.SwarmEnergyManager;
 import com.arrowclickfx.config.ModConfig;
 import com.arrowclickfx.fx.ComboSystem;
@@ -82,11 +85,13 @@ public class ArrowClickFXClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        AbilityBranch.validateRegistry();
         CONFIG = ModConfig.load();
         KeybindRegistry.load();
         EffectTimeline.load();
         WorldMarkers.register();
         SwarmRenderer.register();
+        CombatAbilityRenderer.register();
         WorldComboRenderer.register();
         CustomParticleRenderer.register();
         MainMenuStyle.register();
@@ -255,6 +260,7 @@ public class ArrowClickFXClient implements ClientModInitializer {
                 EchoGhostReplay.tick(client);
                 ParkourAssist.tick(client);
                 SwarmAmbientEffects.tick(client);
+                CombatAbilityEngine.tick(client);
                 CursorAbilityManager.tick(client);
             }
 
