@@ -113,7 +113,7 @@ public class ModConfig {
     public float uiOpacity = 0.82f;
     public float uiRoundness = 8f;
     public float uiAnimSpeed = 1.0f;
-    public boolean uiUniformFont = false;
+    public boolean uiBoldLabels = false;
 
     // ===== SWARM AI =====
     public boolean swarmEnabled = true;
