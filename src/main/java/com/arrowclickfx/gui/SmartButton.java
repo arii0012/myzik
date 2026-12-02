@@ -61,30 +61,42 @@ public final class SmartButton {
     }
 
     public void render(DrawContext ctx, TextRenderer tr, int accentRgb, double mouseX, double mouseY, float time) {
-        // Quiet surfaces and restrained state transitions.
-        int bodyAlpha = (int) (0x38 + hover * 18 + pulse * 10);
-        fillSoft(ctx, x, y, w, h, (bodyAlpha << 24) | 0x00151B25);
-        ctx.fill(x + 4, y + 1, x + w - 4, y + 2, 0x0EFFFFFF);
+        // Soft layered surface with a clear, quiet hover response.
+        int bodyAlpha = (int) (0x72 + hover * 24 + pulse * 12);
+        fillSoft(ctx, x, y, w, h, (bodyAlpha << 24) | 0x00151D29);
+        ctx.fill(x + 5, y + 1, x + w - 5, y + 2, 0x18FFFFFF);
+        ctx.fill(x + 5, y + h - 2, x + w - 5, y + h - 1, 0x14000000);
 
-        float rail = Math.max(hover * 0.65f, pulse * 0.45f);
-        if (rail > 0.04f) {
-            int alpha = Math.min(150, (int) (rail * 150));
-            ctx.fill(x, y + 5, x + 2, y + h - 5, (alpha << 24) | accentRgb);
+        float rail = Math.max(hover * 0.78f, pulse * 0.58f);
+        if (rail > 0.035f) {
+            int alpha = Math.min(190, (int) (rail * 190));
+            ctx.fill(x, y + 6, x + 2, y + h - 6, (alpha << 24) | accentRgb);
+            ctx.fill(x + 2, y + 6, x + 3, y + h - 6, (alpha / 3 << 24) | accentRgb);
         }
         if (hover > 0.05f) {
-            int alpha = (int) (hover * 72);
-            ctx.fill(x, y, x + w, y + 1, (alpha << 24) | accentRgb);
+            int alpha = (int) (hover * 90);
+            ctx.fill(x + 5, y + 1, x + w - 5, y + 2, (alpha << 24) | accentRgb);
         }
         if (press > 0.05f) {
-            ctx.fill(x + 2, y + 2, x + w - 2, y + h - 2, ((int) (press * 24) << 24));
+            ctx.fill(x + 2, y + 2, x + w - 2, y + h - 2, ((int) (press * 30) << 24));
         }
 
-        int infoX = x + w - 19;
+        int infoX = x + w - 20;
         int infoY = y + (h - 14) / 2;
-        ctx.fill(infoX, infoY, infoX + 14, infoY + 14, 0x55202A3A);
-        ctx.drawText(tr, uiText("i"), infoX + 5, infoY + 3, 0xFF9EADBF, false);
+        ctx.fill(infoX, infoY, infoX + 15, infoY + 14, 0x77303D50);
+        ctx.drawText(tr, uiText("?"), infoX + 5, infoY + 3, 0xFFB8C7D8, false);
 
-        String text = RussianLocalization.translate(label.get());
+        String rawLabel = label.get();
+        boolean enabled = rawLabel.contains("ВКЛ") || rawLabel.contains("ON");
+        boolean disabled = rawLabel.contains("ВЫКЛ") || rawLabel.contains("OFF");
+        if (kind == Kind.TOGGLE && (enabled || disabled)) {
+            int sx = x + w - 48;
+            int sy = y + (h - 14) / 2;
+            ctx.fill(sx, sy, sx + 20, sy + 14, enabled ? 0x5531B98A : 0x55495A6D);
+            ctx.fill(sx + 5, sy + 5, sx + 10, sy + 10, enabled ? 0xFF63E6B0 : 0xFF8290A2);
+        }
+
+        String text = RussianLocalization.translate(rawLabel);
         int textY = y + (h - 8) / 2;
         if (ArrowClickFXClient.CONFIG != null && ArrowClickFXClient.CONFIG.uiBoldLabels) {
             ctx.drawText(tr, Text.literal(text).setStyle(Style.EMPTY.withFont(new StyleSpriteSource.Font(Identifier.of("minecraft", "uniform"))).withBold(true)),
@@ -100,7 +112,7 @@ public final class SmartButton {
             case ACTION -> "run";
         });
         int chipW = tr.getWidth(uiText(chip)) + 8;
-        int chipX = x + w - chipW - (keybindId != null ? 58 : 32);
+        int chipX = x + w - chipW - (keybindId != null ? 76 : 50);
         ctx.fill(chipX, y + 6, chipX + chipW, y + h - 6, 0x33202838);
         ctx.drawText(tr, uiText("§8" + chip), chipX + 4, textY, 0xFF8490A0, false);
 
@@ -108,7 +120,7 @@ public final class SmartButton {
             boolean listening = KeybindRegistry.isListening() && keybindId.equals(KeybindRegistry.listeningId);
             String badge = listening ? "···" : KeybindRegistry.label(keybindId);
             int bw = Math.max(22, tr.getWidth(uiText(badge)) + 10);
-            int bx = x + w - bw - 28;
+            int bx = x + w - bw - 46;
             int by = y + 4;
             int background = listening ? 0xCC9A762C : 0x66151D2A;
             ctx.fill(bx, by, bx + bw, y + h - 4, background);
