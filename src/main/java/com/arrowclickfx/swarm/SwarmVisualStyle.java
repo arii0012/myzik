@@ -5,7 +5,10 @@ public enum SwarmVisualStyle {
     ANIME("Anime Cel"),
     WIREFRAME("Cyber Wire"),
     RETRO("Retro 8-Bit"),
-    SPIRIT("Spirit Blades");
+    SPIRIT("Spirit Blades"),
+    MINIMAL("Minimal Dot"),
+    AURORA("Aurora Wings"),
+    ORBITAL("Orbital Rings");
 
     public final String label;
     SwarmVisualStyle(String label) { this.label = label; }
