@@ -90,10 +90,30 @@ public final class SwarmKagunePhysics {
                 float red = 0.28f + taper * 0.55f;
                 float green = 0.015f + 0.025f * (float) Math.sin(time * 4 + j);
                 float blue = 0.035f;
-                line(lines, mat, a.subtract(camera), b.subtract(camera), red, green, blue, 0.95f);
+                Vec3d segment = b.subtract(a);
+                Vec3d lateral = new Vec3d(-segment.z, 0.0, segment.x);
+                if (lateral.lengthSquared() < 1.0e-5) lateral = new Vec3d(1.0, 0.0, 0.0);
+                lateral = lateral.normalize().multiply(0.035 + taper * 0.045);
+                Vec3d aL = a.add(lateral), bL = b.add(lateral);
+                Vec3d aR = a.subtract(lateral), bR = b.subtract(lateral);
+                // Paired rails plus cross braces turn each chain into a tapered ribbon-like 3D tendril.
+                line(lines, mat, aL.subtract(camera), bL.subtract(camera), red, green, blue, 0.90f);
+                line(lines, mat, aR.subtract(camera), bR.subtract(camera), red, green, blue, 0.90f);
+                line(lines, mat, aL.subtract(camera), aR.subtract(camera), 1.0f, 0.10f, 0.14f, 0.64f);
+                line(lines, mat, bL.subtract(camera), bR.subtract(camera), 1.0f, 0.10f, 0.14f, 0.64f);
                 if (j % 2 == 0) {
                     Vec3d pulse = b.add(0, 0.035 * Math.sin(time * 5 + j + c), 0);
                     line(lines, mat, b.subtract(camera), pulse.subtract(camera), 1.0f, 0.08f, 0.12f, 0.85f);
+                }
+                if (j == POINTS - 1) {
+                    double radius = 0.075;
+                    for (int k = 0; k < 8; k++) {
+                        double t0 = k * Math.PI / 4.0 + time * 0.8;
+                        double t1 = (k + 1) * Math.PI / 4.0 + time * 0.8;
+                        Vec3d p0 = b.add(Math.cos(t0) * radius, Math.sin(t0) * radius, 0);
+                        Vec3d p1 = b.add(Math.cos(t1) * radius, Math.sin(t1) * radius, 0);
+                        line(lines, mat, p0.subtract(camera), p1.subtract(camera), 1.0f, 0.18f, 0.24f, 0.90f);
+                    }
                 }
             }
         }

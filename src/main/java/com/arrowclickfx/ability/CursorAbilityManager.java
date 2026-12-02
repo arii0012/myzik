@@ -37,8 +37,13 @@ public final class CursorAbilityManager {
     private CursorAbilityManager() {}
 
     public static void tick(MinecraftClient client) {
-        if (client.player == null || client.world == null || !ArrowClickFXClient.CONFIG.swarmEnabled) {
-            channeling = false; useWasDown = false; return;
+        if (client.player == null || client.world == null || ArrowClickFXClient.CONFIG == null
+                || !ArrowClickFXClient.CONFIG.swarmEnabled) {
+            channeling = false;
+            useWasDown = false;
+            telekineticTarget = null;
+            handFlightVisualTicks = 0;
+            return;
         }
         SwarmEnergyManager.tick(client);
         if (cooldown > 0) cooldown--;
@@ -104,6 +109,9 @@ public final class CursorAbilityManager {
             telekineticTarget = client.crosshairTarget instanceof EntityHitResult hit
                     && hit.getEntity() instanceof LivingEntity living && living.isAlive()
                     ? living : findReachTarget(client, 8.0);
+            if (telekineticTarget == player || telekineticTarget instanceof PlayerEntity) {
+                telekineticTarget = null;
+            }
             if (telekineticTarget != null) {
                 channeling = true;
                 CustomParticleEngine.spawnBurst(telekineticTarget.getX(),
@@ -385,9 +393,13 @@ public final class CursorAbilityManager {
     }
 
     public static void reset() {
-        channeling = false; useWasDown = false; flightTicks = 0; cooldown = 0;
+        channeling = false;
+        useWasDown = false;
+        flightTicks = 0;
+        cooldown = 0;
         telekineticTarget = null;
         handFlightVisualTicks = 0;
+        SwarmLiftAssist.reset();
         SwarmEnergyManager.reset();
     }
 

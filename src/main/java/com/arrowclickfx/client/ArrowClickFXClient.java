@@ -42,6 +42,8 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.util.Identifier;
@@ -50,6 +52,10 @@ import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
 public class ArrowClickFXClient implements ClientModInitializer {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger("ArrowClickFX");
+    private static long lastTickErrorLog;
+    private static long lastHudErrorLog;
 
     public static final String MOD_ID = "arrowclickfx";
     public static final KeyBinding.Category KEY_CATEGORY = KeyBinding.Category.create(Identifier.of("arrowclickfx", "main"));
@@ -265,8 +271,12 @@ public class ArrowClickFXClient implements ClientModInitializer {
                 CursorSwarmManager.reset();
             }
             wasDead = dead;
-            } catch (Throwable t) {
-                // never crash the client from mod tick
+            } catch (RuntimeException t) {
+                long now = System.currentTimeMillis();
+                if (now - lastTickErrorLog > 5000L) {
+                    lastTickErrorLog = now;
+                    LOGGER.error("ArrowClickFX client tick failed; gameplay tick was safely aborted", t);
+                }
             }
         });
 
@@ -286,7 +296,13 @@ public class ArrowClickFXClient implements ClientModInitializer {
             ToastManager.render(context, client.getWindow().getScaledWidth(), client.getWindow().getScaledHeight());
             CinematicOverlay.render(context);
             if (CONFIG.swarmEnabled) renderEnergyHud(context, client);
-            } catch (Throwable ignored) {}
+            } catch (RuntimeException t) {
+                long now = System.currentTimeMillis();
+                if (now - lastHudErrorLog > 5000L) {
+                    lastHudErrorLog = now;
+                    LOGGER.error("ArrowClickFX HUD render failed", t);
+                }
+            }
         });
     }
 

@@ -113,6 +113,12 @@ public final class SwarmLiftAssist {
         cooldownTicks = cfg.swarmLiftCooldownTicks;
     }
 
+    public static void reset() {
+        phase = IDLE;
+        remainingTicks = 0;
+        cooldownTicks = 0;
+    }
+
     public static boolean isActive() {
         return phase != IDLE;
     }

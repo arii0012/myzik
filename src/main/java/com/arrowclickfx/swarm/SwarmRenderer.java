@@ -347,11 +347,28 @@ public final class SwarmRenderer {
                 bufLine(buf,mat,p0[0],p0[1],p0[2],p1[0],p1[1],p1[2],r,g,b,a);
             }
         }
+        // A third recessed shell ring and radial ribs make the abdomen read as a solid low-poly body.
+        for (int ring = 0; ring < 3; ring++) {
+            float z = (ring - 1) * bodyZ * 0.58f;
+            float k = ring == 1 ? 0.72f : 1.0f;
+            for (int j = 0; j < 6; j++) {
+                float a0 = (float)(j * Math.PI / 3.0);
+                float a1 = (float)((j + 1) * Math.PI / 3.0);
+                bufLine(buf,mat,(float)Math.cos(a0)*bodyX*k,(float)Math.sin(a0)*bodyY*k,z,
+                        (float)Math.cos(a1)*bodyX*k,(float)Math.sin(a1)*bodyY*k,z,
+                        r,g,b,a*(ring == 1 ? 0.52f : 0.76f));
+            }
+        }
         for (int j=0;j<6;j++) {
             float angle=(float)(j*Math.PI/3.0);
             float sx=(float)Math.cos(angle)*bodyX*0.72f;
             float sy=(float)Math.sin(angle)*bodyY*0.72f;
             bufLine(buf,mat,sx,sy,-bodyZ,sx,sy,bodyZ,r,g,b,a*0.72f);
+            // Jointed shell ribs connect front, waist and rear rings.
+            bufLine(buf,mat,sx*0.92f,sy*0.92f,-bodyZ*0.82f,
+                    sx*0.70f,sy*0.70f,0,r,g,b,a*0.66f);
+            bufLine(buf,mat,sx*0.70f,sy*0.70f,0,
+                    sx*0.92f,sy*0.92f,bodyZ*0.82f,r,g,b,a*0.66f);
             for (int side : new int[]{-1,1}) {
                 float z=side*0.10f;
                 float swing=(float)Math.sin(time*9.0f+phase+j*1.7f)*0.14f;
@@ -377,17 +394,34 @@ public final class SwarmRenderer {
                 {0f, 1.4f}, {-0.62f, 0.18f}, {-0.2f, -0.04f},
                 {-0.04f, -0.96f}, {0.28f, -0.8f}, {0.16f, -0.02f}, {0.7f, 0.28f}
         };
+        // Front and rear perimeter rails form a genuinely volumetric pointer silhouette.
         for (int i = 0; i < front.length; i++) {
             int n = (i + 1) % front.length;
             bufLine(buf, mat, front[i][0], front[i][1], d,
                     front[n][0], front[n][1], d, r, g, b, a);
-            bufLine(buf, mat, front[i][0], front[i][1], -d,
-                    front[n][0], front[n][1], -d, r, g, b, a * 0.58f);
+            bufLine(buf, mat, front[i][0] * 0.88f, front[i][1] * 0.88f, -d,
+                    front[n][0] * 0.88f, front[n][1] * 0.88f, -d, r, g, b, a * 0.68f);
         }
-        for (int i : new int[]{0, 1, 3, 4, 6}) {
-            bufLine(buf, mat, front[i][0], front[i][1], d,
-                    front[i][0], front[i][1], -d, r, g, b, a * 0.72f);
+        for (int i = 0; i < front.length; i++) {
+            int n = (i + 1) % front.length;
+            if (i % 2 == 0 || i == 6) {
+                bufLine(buf, mat, front[i][0], front[i][1], d,
+                        front[i][0] * 0.88f, front[i][1] * 0.88f, -d, r, g, b, a * 0.82f);
+            }
+            // Facet ribs converge toward a recessed inner core.
+            float cx = (front[i][0] + front[n][0]) * 0.5f;
+            float cy = (front[i][1] + front[n][1]) * 0.5f;
+            bufLine(buf, mat, cx, cy, d, cx * 0.42f, cy * 0.42f, d * 1.18f,
+                    Math.min(1f, r + 0.18f), Math.min(1f, g + 0.18f),
+                    Math.min(1f, b + 0.18f), a * 0.62f);
         }
+        // Raised center spine and two depth layers create a faceted crystal body.
+        bufLine(buf, mat, 0f, 0.82f, d * 0.95f, 0.02f, -0.62f, d * 0.95f,
+                1f, 1f, 1f, a * 0.56f);
+        bufLine(buf, mat, -0.26f, 0.08f, -d * 0.62f, 0.02f, 0.40f, -d * 0.62f,
+                r, g, b, a * 0.72f);
+        bufLine(buf, mat, 0.02f, 0.40f, -d * 0.62f, 0.34f, 0.12f, -d * 0.62f,
+                r, g, b, a * 0.72f);
         bufLine(buf, mat, -0.18f, 0.12f, d + 0.01f,
                 0.08f, -0.64f, d + 0.01f, 1f, 1f, 1f, a * 0.7f);
         bufLine(buf, mat, 0f, 1.4f, d, 0.12f, 1.04f, d * 1.35f,
