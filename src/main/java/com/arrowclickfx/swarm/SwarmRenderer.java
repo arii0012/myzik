@@ -46,7 +46,7 @@ public final class SwarmRenderer {
                     * ascension * cinematicBoost;
 
             if (count > 0) {
-                if (cfg.swarmRibbonTrails) {
+                if (cfg.swarmRibbonTrails && count <= 96) {
                     RibbonTrailRenderer.capture();
                     RibbonTrailRenderer.render(matrices, consumers, cam, time * visualTempo);
                 }
@@ -58,7 +58,7 @@ public final class SwarmRenderer {
                     double ax = CursorSwarmManager.getX(i) - cam.x;
                     double ay = CursorSwarmManager.getY(i) - cam.y;
                     double az = CursorSwarmManager.getZ(i) - cam.z;
-                    if (ax * ax + ay * ay + az * az > 48 * 48) continue;
+                    if (ax * ax + ay * ay + az * az > 36 * 36) continue;
 
                     boolean worker = CursorSwarmManager.isMiningAgent(i);
                     float s = CursorSwarmManager.getSize(i) * glow * (worker ? 3.4f : 1f);
@@ -66,11 +66,11 @@ public final class SwarmRenderer {
                     float r = ((col >> 16) & 0xFF) / 255f;
                     float g = ((col >> 8) & 0xFF) / 255f;
                     float b = (col & 0xFF) / 255f;
-                    float a = Math.max(0.5f, ((col >> 24) & 0xFF) / 255f);
+                    float a = Math.min(0.88f, Math.max(0.28f, ((col >> 24) & 0xFF) / 255f));
 
-                    float pulse = 1f + (0.15f + Math.min(0.08f, density * 0.0016f))
+                    float pulse = 1f + (0.08f + Math.min(0.035f, density * 0.0007f))
                             * (float) Math.sin(CursorSwarmManager.getPhase(i) * 2 * visualTempo);
-                    float stretch = cfg.swarmBanking ? 1f + 0.25f * pulse : 1f;
+                    float stretch = cfg.swarmBanking ? 1f + 0.12f * pulse : 1f;
                     if (style == SwarmVisualStyle.SPIRIT && cfg.additiveGlow) stretch *= 1.12f;
 
                     matrices.push();
@@ -92,7 +92,7 @@ public final class SwarmRenderer {
                             default -> drawCrystal(buffer, mat, r, g, b, a);
                         }
                     }
-                    if (cfg.additiveGlow) {
+                    if (cfg.additiveGlow && (count <= 24 || i % 3 == 0)) {
                         drawHalo(buffer, mat, time * visualTempo, CursorSwarmManager.getPhase(i), r, g, b, a);
                     }
                     matrices.pop();
