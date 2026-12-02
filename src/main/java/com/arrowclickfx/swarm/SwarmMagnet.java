@@ -23,7 +23,7 @@ public final class SwarmMagnet {
     public static void tick(MinecraftClient client) {
         ModConfig cfg = ArrowClickFXClient.CONFIG;
         if (!cfg.swarmEnabled || !cfg.swarmMagnetEnabled || client.player == null || client.world == null) return;
-        if (cfg.onlySingleplayer && !client.isInSingleplayer()) return;
+        if (!client.isInSingleplayer()) return;
         if (cooldown > 0) { cooldown--; return; }
         cooldown = 2;
 
