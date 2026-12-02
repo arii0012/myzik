@@ -31,16 +31,14 @@ public final class BlueprintAssist {
 
     public static void tick(MinecraftClient client) {
         ModConfig cfg = ArrowClickFXClient.CONFIG;
-        if (cfg == null || !cfg.swarmEnabled || !cfg.blueprintAssistEnabled
+        if (cfg == null || !cfg.blueprintAssistEnabled
                 || client.player == null || client.world == null || client.interactionManager == null
                 || !client.isInSingleplayer()) return;
 
         restoreSelectedSlot(client);
         if (clutchRetryCooldown > 0) clutchRetryCooldown--;
-        if (cooldown > 0) {
-            cooldown--;
-            return;
-        }
+        if (cooldown > 0) cooldown--;
+        if (cooldown > 0) return;
 
         var player = client.player;
         double fallSpeed = -player.getVelocity().y;
