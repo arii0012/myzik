@@ -105,16 +105,15 @@ public final class BlueprintAssist {
             );
             if (!client.world.getBlockState(target).isAir()) continue;
 
-            BlockPos anchor = target.offset(Math.abs(fx) >= Math.abs(fz)
-                    ? (fx >= 0 ? Direction.WEST : Direction.EAST)
-                    : (fz >= 0 ? Direction.NORTH : Direction.SOUTH));
+            Direction face = Math.abs(fx) >= Math.abs(fz)
+                    ? (fx >= 0 ? Direction.EAST : Direction.WEST)
+                    : (fz >= 0 ? Direction.SOUTH : Direction.NORTH);
+            BlockPos anchor = target.offset(face.getOpposite());
             if (client.world.getBlockState(anchor).isAir()) return false;
 
             int previous = player.getInventory().getSelectedSlot();
             try {
                 player.getInventory().setSelectedSlot(slot);
-                Direction face = Direction.fromVector(target.getX() - anchor.getX(),
-                        target.getY() - anchor.getY(), target.getZ() - anchor.getZ());
                 client.interactionManager.interactBlock(player, net.minecraft.util.Hand.MAIN_HAND,
                         new net.minecraft.util.hit.BlockHitResult(
                                 net.minecraft.util.math.Vec3d.ofCenter(anchor), face, anchor, false));
