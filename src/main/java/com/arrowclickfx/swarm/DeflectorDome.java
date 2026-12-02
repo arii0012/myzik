@@ -36,8 +36,7 @@ public final class DeflectorDome {
             Vec3d away = new Vec3d(p.getX() - client.player.getX(), 0.2, p.getZ() - client.player.getZ()).normalize();
             if (cfg.onlySingleplayer && client.isInSingleplayer()) {
                 p.setVelocity(away.multiply(0.9).add(0, 0.15, 0));
-                p.velocityModified = true;
-            }
+                            }
             flashTicks = 8;
             AudioReactiveEngine.bump(0.5f);
             CustomParticleEngine.spawnBurst(p.getX(), p.getY(), p.getZ(), 10, 0xFF66FFFF);

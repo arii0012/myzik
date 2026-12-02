@@ -12,6 +12,7 @@ import com.arrowclickfx.render.CursorRenderer;
 import com.arrowclickfx.swarm.CursorSwarmManager;
 import com.arrowclickfx.swarm.SwarmVisualStyle;
 import com.arrowclickfx.swarm.EchoGhostReplay;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -98,7 +99,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                         () -> c.swarmCount = Math.min(250, c.swarmCount + 1),
                         () -> c.swarmCount = Math.max(1, c.swarmCount - 1),
                         d -> {
-                            int step = Screen.hasShiftDown() ? 10 : 1;
+                            int step = isShiftHeld() ? 10 : 1;
                             c.swarmCount = (int) Math.max(1, Math.min(250, c.swarmCount + (d > 0 ? step : -step)));
                         }, null);
                 addToggle("remote", () -> "Remote: " + onOff(c.swarmRemoteEnabled),
@@ -284,7 +285,9 @@ public class ButtonOnlyClickGuiScreen extends Screen {
             tx += tw + 14;
         }
 
-        boolean shift = Screen.hasShiftDown();
+        long win = this.client.getWindow().getHandle();
+        boolean shift = GLFW.glfwGetKey(win, GLFW.GLFW_KEY_LEFT_SHIFT) == GLFW.GLFW_PRESS
+                || GLFW.glfwGetKey(win, GLFW.GLFW_KEY_RIGHT_SHIFT) == GLFW.GLFW_PRESS;
         for (SmartButton b : buttons) {
             if (!b.contains(mouseX, mouseY)) continue;
             if (button == 2 || (button == 0 && shift)) {

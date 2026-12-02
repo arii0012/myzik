@@ -42,7 +42,7 @@ import org.lwjgl.glfw.GLFW;
 public class ArrowClickFXClient implements ClientModInitializer {
 
     public static final String MOD_ID = "arrowclickfx";
-    public static final KeyBinding.Category KEY_CATEGORY = KeyBinding.Category.register(Identifier.of("arrowclickfx", "main"));
+    public static final KeyBinding.Category KEY_CATEGORY = KeyBinding.Category.create(Identifier.of("arrowclickfx", "main"));
     public static ModConfig CONFIG;
 
     public static KeyBinding menuKey;

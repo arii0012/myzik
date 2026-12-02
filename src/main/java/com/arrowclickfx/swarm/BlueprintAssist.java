@@ -46,8 +46,8 @@ public final class BlueprintAssist {
         // Only attempt place in singleplayer to avoid anti-cheat
         if (!client.isInSingleplayer()) return;
 
-        int prev = client.player.getInventory().selectedSlot;
-        client.player.getInventory().selectedSlot = slot;
+        int prev = client.player.getInventory().getSelectedSlot();
+        client.player.getInventory().setSelectedSlot(slot);
         // client-side interaction: use attack/place pipeline carefully
         if (client.interactionManager != null) {
             // try place below by right-clicking against face
@@ -62,7 +62,7 @@ public final class BlueprintAssist {
                     )
             );
         }
-        client.player.getInventory().selectedSlot = prev;
+        client.player.getInventory().setSelectedSlot(prev);
         cooldown = 5;
     }
 }

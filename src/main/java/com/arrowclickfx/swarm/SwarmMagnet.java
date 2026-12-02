@@ -39,8 +39,7 @@ public final class SwarmMagnet {
             if (dist < 0.4 || dist > r) continue;
             Vec3d pull = delta.normalize().multiply(0.25);
             item.setVelocity(item.getVelocity().multiply(0.6).add(pull));
-            item.velocityModified = true;
-        }
+                    }
 
         List<ExperienceOrbEntity> orbs = client.world.getEntitiesByClass(ExperienceOrbEntity.class, box, e -> e.isAlive());
         for (ExperienceOrbEntity orb : orbs) {
@@ -49,7 +48,6 @@ public final class SwarmMagnet {
             double dist = delta.length();
             if (dist < 0.3 || dist > r) continue;
             orb.setVelocity(orb.getVelocity().multiply(0.5).add(delta.normalize().multiply(0.3)));
-            orb.velocityModified = true;
-        }
+                    }
     }
 }
