@@ -101,6 +101,11 @@ public class ModConfig {
     public boolean showCps = true;
     public boolean showPreset = true;
     public boolean showPointsCount = true;
+    public boolean hudWidgetFps = true;
+    public boolean hudWidgetCps = true;
+    public boolean hudWidgetCombo = true;
+    public boolean hudWidgetSwarm = true;
+    public boolean hudWidgetRadar = true;
     public int hudX = 8;
     public int hudY = 8;
 
