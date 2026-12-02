@@ -160,6 +160,7 @@ public final class KeybindRegistry {
                 cfg.singularityVisualEnabled = !cfg.singularityVisualEnabled;
                 ToastManager.push("Gravity FX", cfg.singularityVisualEnabled ? "ON" : "OFF");
             }
+            case "swarm_lift" -> com.arrowclickfx.swarm.SwarmLiftAssist.activate(client);
             default -> {}
         }
         cfg.save();
