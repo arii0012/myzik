@@ -1,5 +1,7 @@
 package com.arrowclickfx.render;
 
+import com.arrowclickfx.anim.AnimationEngine;
+import com.arrowclickfx.anim.ClickAnimationStyle;
 import com.arrowclickfx.client.ArrowClickFXClient;
 import com.arrowclickfx.config.ModConfig;
 import com.arrowclickfx.fx.ComboSystem;
@@ -11,8 +13,7 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * High-performance click visualizer with object pooling.
- * Supports glow, ripple, trail, ghost echo and overdrive modulation.
+ * High-performance click visualizer with multiple animation styles + pooling.
  */
 public final class CursorRenderer {
 
@@ -21,17 +22,17 @@ public final class CursorRenderer {
     private static final List<Arrow> pool = new ArrayList<>(POOL_SIZE);
     private static final Random RANDOM = new Random();
 
-    // Trail ring buffer (zero alloc)
     private static final int TRAIL_LEN = 20;
     private static final double[] trailX = new double[TRAIL_LEN];
     private static final double[] trailY = new double[TRAIL_LEN];
     private static int trailIndex = 0;
     private static boolean trailInited = false;
 
-    // Ghost echoes
     private static final int GHOST_POOL = 24;
     private static final List<Ghost> ghosts = new ArrayList<>(GHOST_POOL);
     private static final List<Ghost> ghostPool = new ArrayList<>(GHOST_POOL);
+
+    private static long lastFrameNs = 0;
 
     static {
         for (int i = 0; i < POOL_SIZE; i++) pool.add(new Arrow());
@@ -46,14 +47,10 @@ public final class CursorRenderer {
             int fps = MinecraftClient.getInstance().getCurrentFps();
             if (fps > 0 && fps < cfg.lowFpsThreshold && active.size() > 36) return;
         }
-
-        if (active.size() >= cfg.maxArrows) {
-            recycle(active.remove(0));
-        }
+        if (active.size() >= cfg.maxArrows) recycle(active.remove(0));
 
         Arrow a = obtain();
-        a.x = x;
-        a.y = y;
+        a.x = x; a.y = y;
         a.baseColor = color;
         a.life = 1.0f;
         a.maxLife = cfg.arrowLifetime;
@@ -63,22 +60,17 @@ public final class CursorRenderer {
         a.isLeft = isLeft;
         a.ripple = 0f;
         a.glowPhase = RANDOM.nextFloat() * 6.28f;
+        a.style = cfg.clickAnimStyle != null ? cfg.clickAnimStyle : ClickAnimationStyle.CLASSIC;
+        a.seed = RANDOM.nextInt(10000);
 
-        // Overdrive boost
         if (ComboSystem.isOverdrive()) {
             a.size *= 1.0f + ComboSystem.getOverdrive() * 0.6f;
             a.rotSpeed *= 1.4f;
         }
-
         applyPreset(a, cfg.preset);
         active.add(a);
 
-        // Ghost echo
-        if (cfg.enableGhostEcho) {
-            spawnGhost(x, y, color, a.size);
-        }
-
-        // Update trail head
+        if (cfg.enableGhostEcho) spawnGhost(x, y, color, a.size);
         if (cfg.enableTrail) {
             trailX[trailIndex] = x;
             trailY[trailIndex] = y;
@@ -91,10 +83,9 @@ public final class CursorRenderer {
         switch (preset) {
             case "CLEAN" -> { a.size *= 0.9f; a.rotSpeed *= 0.3f; }
             case "NEON" -> { a.size *= 1.15f; a.glowPhase += 1.5f; }
-            case "RAINBOW" -> { /* color overridden in render */ }
             case "MINIMAL" -> { a.size *= 0.7f; a.rotSpeed = 0; }
             case "CYBER" -> { a.size *= 1.05f; a.rotSpeed *= 1.4f; }
-            default -> { /* CHAOTIC */ }
+            default -> {}
         }
     }
 
@@ -116,143 +107,189 @@ public final class CursorRenderer {
         ModConfig cfg = ArrowClickFXClient.CONFIG;
         if (!cfg.enabled || !cfg.showVisuals) return;
 
-        float dt = 0.016f; // approx frame
+        long now = System.nanoTime();
+        float dt = lastFrameNs == 0 ? 0.016f : (now - lastFrameNs) / 1_000_000_000f;
+        lastFrameNs = now;
+        dt = AnimationEngine.clampDt(dt);
 
-        // Trail
-        if (cfg.enableTrail && trailInited) {
-            renderTrail(ctx, cfg);
-        }
+        float time = (System.currentTimeMillis() % 100000) / 1000f;
 
-        // Ghosts
+        if (cfg.enableTrail && trailInited) renderTrail(ctx, cfg, time);
+
         if (cfg.enableGhostEcho) {
             for (int i = ghosts.size() - 1; i >= 0; i--) {
                 Ghost g = ghosts.get(i);
                 g.life -= dt * 2.2f;
-                if (g.life <= 0) {
-                    ghosts.remove(i);
-                    ghostPool.add(g);
-                    continue;
-                }
+                if (g.life <= 0) { ghosts.remove(i); ghostPool.add(g); continue; }
                 int alpha = (int) (g.life * 90);
-                int col = (alpha << 24) | (g.color & 0x00FFFFFF);
                 float s = g.size * (1.4f - g.life * 0.4f);
-                // Chromatic-ish: slight offset
                 fillCentered(ctx, g.x + 1.2, g.y, s * 0.7f, (alpha / 2 << 24) | 0x00FF3333);
                 fillCentered(ctx, g.x - 1.2, g.y, s * 0.7f, (alpha / 2 << 24) | 0x003333FF);
-                fillCentered(ctx, g.x, g.y, s * 0.6f, col);
+                fillCentered(ctx, g.x, g.y, s * 0.6f, (alpha << 24) | (g.color & 0x00FFFFFF));
             }
         }
 
-        // Arrows
         for (int i = active.size() - 1; i >= 0; i--) {
             Arrow a = active.get(i);
-            a.life -= dt / a.maxLife;
+            a.life -= dt / Math.max(0.05f, a.maxLife);
             a.rotation += a.rotSpeed * dt;
             a.ripple += dt * 3.5f;
             a.glowPhase += dt * 4f;
-
-            if (a.life <= 0) {
-                active.remove(i);
-                recycle(a);
-                continue;
-            }
+            if (a.life <= 0) { active.remove(i); recycle(a); continue; }
 
             int color = a.baseColor;
             if ("RAINBOW".equals(cfg.preset)) {
-                float hue = (a.glowPhase * 40) % 360;
-                color = hsbToRgb(hue, 0.9f, 1f) | 0xFF000000;
+                color = AnimationEngine.hsb((a.glowPhase * 40) % 360, 0.9f, 1f, 255);
             }
-
             float alphaMul = a.life;
             int alpha = (int) (alphaMul * 255);
             int col = (alpha << 24) | (color & 0x00FFFFFF);
-
             float s = a.size * (0.7f + a.life * 0.3f);
 
-            // Glow
             if (cfg.enableGlow) {
-                int glowA = (int) (alpha * 0.25f);
-                int glowCol = (glowA << 24) | (color & 0x00FFFFFF);
-                fillCentered(ctx, a.x, a.y, s * 2.1f, glowCol);
+                int glowA = (int) (alpha * 0.28f);
+                fillCentered(ctx, a.x, a.y, s * 2.2f, (glowA << 24) | (color & 0x00FFFFFF));
             }
 
-            // Core arrow (simple diamond / cross)
-            drawArrow(ctx, a.x, a.y, s, a.rotation, col);
+            renderStyle(ctx, a, s, col, alpha, color, time);
+        }
+    }
 
-            // Ripple
-            if (cfg.enableRipple && a.ripple < 1.6f) {
-                float r = s * (1.2f + a.ripple * 2.5f);
-                int rAlpha = (int) ((1f - a.ripple / 1.6f) * alpha * 0.45f);
-                int rCol = (rAlpha << 24) | (color & 0x00FFFFFF);
-                drawCircleApprox(ctx, a.x, a.y, r, rCol);
+    private static void renderStyle(DrawContext ctx, Arrow a, float s, int col, int alpha, int color, float time) {
+        ClickAnimationStyle style = a.style != null ? a.style : ClickAnimationStyle.CLASSIC;
+        switch (style) {
+            case SHOCKWAVE -> {
+                drawArrow(ctx, a.x, a.y, s, a.rotation, col);
+                if (a.ripple < 1.8f) {
+                    float r1 = s * (1.2f + a.ripple * 2.8f);
+                    float r2 = s * (0.8f + a.ripple * 2.0f);
+                    int ra = (int) ((1f - a.ripple / 1.8f) * alpha * 0.5f);
+                    drawCircle(ctx, a.x, a.y, r1, (ra << 24) | (color & 0x00FFFFFF));
+                    drawCircle(ctx, a.x, a.y, r2, ((ra / 2) << 24) | (color & 0x00FFFFFF));
+                }
+            }
+            case STARBURST -> {
+                int rays = 8;
+                for (int r = 0; r < rays; r++) {
+                    double ang = a.rotation * Math.PI / 180 + r * Math.PI * 2 / rays;
+                    float len = s * (1.5f + a.ripple);
+                    double ex = a.x + Math.cos(ang) * len;
+                    double ey = a.y + Math.sin(ang) * len;
+                    fillCentered(ctx, ex, ey, s * 0.25f * a.life, col);
+                }
+                fillCentered(ctx, a.x, a.y, s * 0.8f, col);
+            }
+            case VORTEX -> {
+                for (int k = 0; k < 6; k++) {
+                    float t = k / 6f + a.ripple * 0.3f;
+                    double ang = a.glowPhase + t * 4.5;
+                    float rad = s * (0.4f + t * 1.8f) * a.life;
+                    fillCentered(ctx, a.x + Math.cos(ang) * rad, a.y + Math.sin(ang) * rad, s * 0.3f, col);
+                }
+            }
+            case CYBER_LOCK -> {
+                float gap = s * (2.2f - a.ripple * 1.2f);
+                float arm = s * 0.7f;
+                // four corner brackets
+                ctx.fill((int) (a.x - gap), (int) (a.y - gap), (int) (a.x - gap + arm), (int) (a.y - gap + 2), col);
+                ctx.fill((int) (a.x - gap), (int) (a.y - gap), (int) (a.x - gap + 2), (int) (a.y - gap + arm), col);
+                ctx.fill((int) (a.x + gap - arm), (int) (a.y - gap), (int) (a.x + gap), (int) (a.y - gap + 2), col);
+                ctx.fill((int) (a.x + gap - 2), (int) (a.y - gap), (int) (a.x + gap), (int) (a.y - gap + arm), col);
+                ctx.fill((int) (a.x - gap), (int) (a.y + gap - 2), (int) (a.x - gap + arm), (int) (a.y + gap), col);
+                ctx.fill((int) (a.x - gap), (int) (a.y + gap - arm), (int) (a.x - gap + 2), (int) (a.y + gap), col);
+                ctx.fill((int) (a.x + gap - arm), (int) (a.y + gap - 2), (int) (a.x + gap), (int) (a.y + gap), col);
+                ctx.fill((int) (a.x + gap - 2), (int) (a.y + gap - arm), (int) (a.x + gap), (int) (a.y + gap), col);
+            }
+            case SAKURA -> {
+                for (int k = 0; k < 5; k++) {
+                    double ang = a.seed * 0.01 + k * 1.25 + a.ripple * 0.8;
+                    float rad = s * (0.8f + a.ripple * 1.5f + k * 0.15f);
+                    double px = a.x + Math.cos(ang) * rad;
+                    double py = a.y + Math.sin(ang) * rad * 0.7 - a.ripple * 6;
+                    int pc = AnimationEngine.lerpColor(0xFFFF8FB8, 0xFFFFFFFF, k / 5f);
+                    int pa = (int) (alpha * (1f - k / 6f));
+                    fillCentered(ctx, px, py, s * 0.35f, (pa << 24) | (pc & 0x00FFFFFF));
+                }
+            }
+            case LIGHTNING -> {
+                double x0 = a.x, y0 = a.y;
+                Random rng = new Random(a.seed);
+                for (int k = 0; k < 5; k++) {
+                    double x1 = a.x + (rng.nextDouble() - 0.5) * s * 3 * (1 + a.ripple);
+                    double y1 = a.y + (rng.nextDouble() - 0.5) * s * 3 * (1 + a.ripple);
+                    // segment as small fills
+                    for (int m = 0; m < 4; m++) {
+                        float tt = m / 4f;
+                        fillCentered(ctx, x0 + (x1 - x0) * tt, y0 + (y1 - y0) * tt, s * 0.2f, col);
+                    }
+                    x0 = x1; y0 = y1;
+                }
+                fillCentered(ctx, a.x, a.y, s * 0.5f, col);
+            }
+            case LIQUID -> {
+                for (int k = 0; k < 3; k++) {
+                    float r = s * (1.0f + a.ripple * (1.5f + k * 0.8f));
+                    int ra = (int) ((1f - a.ripple / 2f) * alpha * (0.4f - k * 0.1f));
+                    if (ra > 0) drawCircle(ctx, a.x, a.y, r, (ra << 24) | (color & 0x00FFFFFF));
+                }
+                fillCentered(ctx, a.x, a.y, s * 0.4f, col);
+            }
+            case SACRED -> {
+                float r = s * (1.3f + 0.3f * (float) Math.sin(a.glowPhase));
+                drawCircle(ctx, a.x, a.y, r, col);
+                drawCircle(ctx, a.x, a.y, r * 0.65f, col);
+                for (int k = 0; k < 6; k++) {
+                    double ang = a.rotation * Math.PI / 180 + k * Math.PI / 3;
+                    fillCentered(ctx, a.x + Math.cos(ang) * r, a.y + Math.sin(ang) * r, s * 0.25f, col);
+                }
+            }
+            default -> {
+                drawArrow(ctx, a.x, a.y, s, a.rotation, col);
+                if (a.ripple < 1.6f) {
+                    float r = s * (1.2f + a.ripple * 2.5f);
+                    int ra = (int) ((1f - a.ripple / 1.6f) * alpha * 0.45f);
+                    drawCircle(ctx, a.x, a.y, r, (ra << 24) | (color & 0x00FFFFFF));
+                }
             }
         }
     }
 
-    private static void renderTrail(DrawContext ctx, ModConfig cfg) {
+    private static void renderTrail(DrawContext ctx, ModConfig cfg, float time) {
         int len = (int) (TRAIL_LEN * cfg.trailLength);
+        int[] grad = cfg.masterTheme != null ? cfg.masterTheme.gradient : new int[]{cfg.accentColor};
         for (int i = 1; i < len; i++) {
             int idx = (trailIndex - i + TRAIL_LEN) % TRAIL_LEN;
-            int prev = (trailIndex - i + 1 + TRAIL_LEN) % TRAIL_LEN;
             float t = 1f - (float) i / len;
-            int alpha = (int) (t * t * 70);
-            int col = (alpha << 24) | (cfg.accentColor & 0x00FFFFFF);
-            double x1 = trailX[prev], y1 = trailY[prev];
-            double x2 = trailX[idx], y2 = trailY[idx];
-            // Simple thick line via rects
-            ctx.fill((int) x2, (int) y2, (int) x2 + 2, (int) y2 + 2, col);
+            int base = AnimationEngine.gradientWave(t, time, grad);
+            int alpha = (int) (t * t * 80);
+            int col = (alpha << 24) | (base & 0x00FFFFFF);
+            ctx.fill((int) trailX[idx], (int) trailY[idx], (int) trailX[idx] + 2, (int) trailY[idx] + 2, col);
         }
     }
 
     private static void drawArrow(DrawContext ctx, double x, double y, float size, float rotDeg, int color) {
-        // Lightweight: rotated diamond + tip
         double rad = Math.toRadians(rotDeg);
-        double cos = Math.cos(rad);
-        double sin = Math.sin(rad);
-
-        // Four points of diamond
+        double cos = Math.cos(rad), sin = Math.sin(rad);
         double[] dx = {0, size, 0, -size * 0.5};
         double[] dy = {-size * 1.2, 0, size * 0.5, 0};
-
         for (int i = 0; i < 4; i++) {
             double px = dx[i] * cos - dy[i] * sin;
             double py = dx[i] * sin + dy[i] * cos;
             fillCentered(ctx, x + px, y + py, size * 0.35f, color);
         }
-        // Center core
         fillCentered(ctx, x, y, size * 0.45f, color);
     }
 
-    private static void drawCircleApprox(DrawContext ctx, double cx, double cy, float r, int color) {
-        // 8-point approximation, cheap
-        for (int i = 0; i < 8; i++) {
-            double a = i * Math.PI / 4;
-            double px = cx + Math.cos(a) * r;
-            double py = cy + Math.sin(a) * r;
-            fillCentered(ctx, px, py, 1.6f, color);
+    private static void drawCircle(DrawContext ctx, double cx, double cy, float r, int color) {
+        for (int i = 0; i < 10; i++) {
+            double a = i * Math.PI / 5;
+            fillCentered(ctx, cx + Math.cos(a) * r, cy + Math.sin(a) * r, 1.5f, color);
         }
     }
 
     private static void fillCentered(DrawContext ctx, double x, double y, float size, int color) {
         int s = Math.max(1, (int) size);
         ctx.fill((int) x - s / 2, (int) y - s / 2, (int) x + s / 2 + 1, (int) y + s / 2 + 1, color);
-    }
-
-    private static int hsbToRgb(float hue, float sat, float bri) {
-        float c = bri * sat;
-        float x = c * (1 - Math.abs((hue / 60) % 2 - 1));
-        float m = bri - c;
-        float r = 0, g = 0, b = 0;
-        if (hue < 60) { r = c; g = x; }
-        else if (hue < 120) { r = x; g = c; }
-        else if (hue < 180) { g = c; b = x; }
-        else if (hue < 240) { g = x; b = c; }
-        else if (hue < 300) { r = x; b = c; }
-        else { r = c; b = x; }
-        int ri = (int) ((r + m) * 255);
-        int gi = (int) ((g + m) * 255);
-        int bi = (int) ((b + m) * 255);
-        return (ri << 16) | (gi << 8) | bi;
     }
 
     private static Arrow obtain() {
@@ -265,9 +302,10 @@ public final class CursorRenderer {
 
     private static final class Arrow {
         double x, y;
-        int baseColor;
+        int baseColor, seed;
         float life, maxLife, size, rotation, rotSpeed, ripple, glowPhase;
         boolean isLeft;
+        ClickAnimationStyle style;
     }
 
     private static final class Ghost {

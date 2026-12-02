@@ -2,6 +2,7 @@ package com.arrowclickfx.swarm;
 
 import com.arrowclickfx.client.ArrowClickFXClient;
 import com.arrowclickfx.config.ModConfig;
+import com.arrowclickfx.anim.RibbonTrailRenderer;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
@@ -21,6 +22,7 @@ public final class SwarmRenderer {
         WorldRenderEvents.AFTER_ENTITIES.register(SwarmRenderer::render);
     }
 
+    
     private static void render(WorldRenderContext context) {
         ModConfig cfg = ArrowClickFXClient.CONFIG;
         if (!cfg.swarmEnabled || cfg.cinematicMode) return;
@@ -33,6 +35,11 @@ public final class SwarmRenderer {
         if (matrices == null || consumers == null) return;
 
         Vec3d cam = context.camera().getPos();
+        float time = (System.currentTimeMillis() % 100000) / 1000f;
+
+        RibbonTrailRenderer.capture();
+        RibbonTrailRenderer.render(matrices, consumers, cam, time);
+
         VertexConsumer buffer = consumers.getBuffer(RenderLayer.getLines());
 
         for (int i = 0; i < count; i++) {
@@ -51,13 +58,15 @@ public final class SwarmRenderer {
             float a = ((col >> 24) & 0xFF) / 255f;
             if (a < 0.05f) a = 0.8f;
 
+            // Velocity stretch / banking approximation via phase
+            float pulse = 1f + 0.15f * (float) Math.sin(CursorSwarmManager.getPhase(i) * 2);
+            float stretch = cfg.swarmBanking ? 1f + 0.25f * pulse : 1f;
+
             matrices.push();
             matrices.translate(ax, ay, az);
-            float pulse = 1f + 0.15f * (float) Math.sin(CursorSwarmManager.getPhase(i) * 2);
-            matrices.scale(s * pulse, s * pulse, s * pulse);
+            matrices.scale(s * pulse * stretch, s * pulse, s * pulse);
             Matrix4f mat = matrices.peek().getPositionMatrix();
 
-            // Tiny wire cube
             line(buffer, mat, -1, -1, -1, 1, -1, -1, r, g, b, a);
             line(buffer, mat, 1, -1, -1, 1, -1, 1, r, g, b, a);
             line(buffer, mat, 1, -1, 1, -1, -1, 1, r, g, b, a);
@@ -74,7 +83,6 @@ public final class SwarmRenderer {
             matrices.pop();
         }
 
-        // Memorial halo on death
         if (KillDeathFxRenderer.isMemorialActive() && KillDeathFxRenderer.getDeathPos() != null) {
             Vec3d dp = KillDeathFxRenderer.getDeathPos();
             double hx = dp.x - cam.x;
@@ -83,7 +91,6 @@ public final class SwarmRenderer {
             matrices.push();
             matrices.translate(hx, hy, hz);
             Matrix4f mat = matrices.peek().getPositionMatrix();
-            float time = (System.currentTimeMillis() % 10000) / 1000f;
             int segments = 24;
             float radius = 1.8f;
             for (int i = 0; i < segments; i++) {

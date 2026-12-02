@@ -5,6 +5,10 @@ import com.arrowclickfx.swarm.SwarmAggressionLevel;
 import com.arrowclickfx.swarm.SwarmBehaviorType;
 import com.arrowclickfx.swarm.SwarmDifficultyMode;
 import com.arrowclickfx.combat.HostileMobScanner;
+import com.arrowclickfx.anim.ClickAnimationStyle;
+import com.arrowclickfx.anim.UiAnimationPreset;
+import com.arrowclickfx.anim.MasterThemePreset;
+import com.arrowclickfx.particle.CustomParticleEngine;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import net.fabricmc.loader.api.FabricLoader;
@@ -136,6 +140,26 @@ public class ModConfig {
     public boolean combatWeaponMorph = false;
     public boolean combatStreakAura = true;
 
+    
+    // ===== VISUAL ENGINE =====
+    public UiAnimationPreset uiAnimPreset = UiAnimationPreset.APPLE_SPRING;
+    public ClickAnimationStyle clickAnimStyle = ClickAnimationStyle.SHOCKWAVE;
+    public MasterThemePreset masterTheme = MasterThemePreset.NEON_CYBER;
+    public boolean swarmRibbonTrails = true;
+    public boolean additiveGlow = true;
+    public boolean swarmBanking = true;
+
+    
+    // ===== PARTICLES =====
+    public boolean particlesEnabled = true;
+    public CustomParticleEngine.Shape particleShape = CustomParticleEngine.Shape.NEON_SPARKS;
+    public CustomParticleEngine.Physics particlePhysics = CustomParticleEngine.Physics.BURST;
+    public CustomParticleEngine.Amount particleAmount = CustomParticleEngine.Amount.MED;
+    public CustomParticleEngine.ColorMode particleColorMode = CustomParticleEngine.ColorMode.PRESET;
+    public boolean particleOnClick = true;
+    public boolean particleAura = true;
+    public boolean particleOnKill = true;
+
     public String getPresetDisplayName() {
         return switch (preset) {
             case "CLEAN" -> "Clean";
@@ -145,6 +169,18 @@ public class ModConfig {
             case "CYBER" -> "Cyber";
             default -> "Chaotic";
         };
+    }
+
+    public void applyMasterTheme() {
+        if (masterTheme == null) return;
+        accentColor = masterTheme.accent;
+        switch (masterTheme) {
+            case CELESTIAL -> { clickAnimStyle = ClickAnimationStyle.SACRED; uiAnimPreset = UiAnimationPreset.ZEN_SILK; }
+            case NEON_CYBER -> { clickAnimStyle = ClickAnimationStyle.CYBER_LOCK; uiAnimPreset = UiAnimationPreset.CYBER_GLITCH; }
+            case ABYSSAL -> { clickAnimStyle = ClickAnimationStyle.VORTEX; uiAnimPreset = UiAnimationPreset.ORIGAMI_FOLD; }
+            case SAKURA -> { clickAnimStyle = ClickAnimationStyle.SAKURA; uiAnimPreset = UiAnimationPreset.LIQUID_MORPH; }
+            case RETRO -> { clickAnimStyle = ClickAnimationStyle.STARBURST; uiAnimPreset = UiAnimationPreset.APPLE_SPRING; }
+        }
     }
 
     public void nextPreset() {
@@ -180,6 +216,13 @@ public class ModConfig {
                     if (cfg.swarmDifficulty == null) cfg.swarmDifficulty = SwarmDifficultyMode.STAMINA;
                     if (cfg.swarmRemoteTask == null) cfg.swarmRemoteTask = RemoteWorkerController.TaskFilter.MOBS;
                     if (cfg.combatPriority == null) cfg.combatPriority = HostileMobScanner.PriorityMode.NEAREST;
+                    if (cfg.uiAnimPreset == null) cfg.uiAnimPreset = UiAnimationPreset.APPLE_SPRING;
+                    if (cfg.clickAnimStyle == null) cfg.clickAnimStyle = ClickAnimationStyle.SHOCKWAVE;
+                    if (cfg.masterTheme == null) cfg.masterTheme = MasterThemePreset.NEON_CYBER;
+                    if (cfg.particleShape == null) cfg.particleShape = CustomParticleEngine.Shape.NEON_SPARKS;
+                    if (cfg.particlePhysics == null) cfg.particlePhysics = CustomParticleEngine.Physics.BURST;
+                    if (cfg.particleAmount == null) cfg.particleAmount = CustomParticleEngine.Amount.MED;
+                    if (cfg.particleColorMode == null) cfg.particleColorMode = CustomParticleEngine.ColorMode.PRESET;
                     cfg.syncAliases();
                     return cfg;
                 }

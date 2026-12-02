@@ -4,6 +4,10 @@ import com.arrowclickfx.action.ActionManager;
 import com.arrowclickfx.config.ModConfig;
 import com.arrowclickfx.fx.ComboSystem;
 import com.arrowclickfx.gui.CustomClickGuiScreen;
+import com.arrowclickfx.particle.CustomParticleRenderer;
+import com.arrowclickfx.particle.CustomParticleEngine;
+import com.arrowclickfx.input.KeybindManager;
+import com.arrowclickfx.gui.ButtonOnlyClickGuiScreen;
 import com.arrowclickfx.render.CursorRenderer;
 import com.arrowclickfx.render.WorldMarkers;
 import com.arrowclickfx.swarm.CursorSwarmManager;
@@ -48,9 +52,11 @@ public class ArrowClickFXClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         CONFIG = ModConfig.load();
+        KeybindManager.load();
         WorldMarkers.register();
         SwarmRenderer.register();
         WorldComboRenderer.register();
+        CustomParticleRenderer.register();
 
         menuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.arrowclickfx.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, "category.arrowclickfx"));
@@ -128,6 +134,9 @@ public class ArrowClickFXClient implements ClientModInitializer {
                 if (left && !wasLeftPressed) {
                     CursorRenderer.addClick(mx, my, ComboSystem.modulateColor(CONFIG.leftClickColor), true);
                     ComboSystem.onClick();
+                    if (CONFIG.particlesEnabled && CONFIG.particleOnClick && client.player != null) {
+                        CustomParticleEngine.spawnBurst(client.player.getX(), client.player.getY() + 1.2, client.player.getZ(), 8, CONFIG.leftClickColor);
+                    }
                 }
                 if (right && !wasRightPressed) {
                     CursorRenderer.addClick(mx, my, ComboSystem.modulateColor(CONFIG.rightClickColor), false);
@@ -141,6 +150,8 @@ public class ArrowClickFXClient implements ClientModInitializer {
 
             ComboSystem.tick();
             KillDeathFxRenderer.tick();
+            KeybindManager.tick(client);
+            if (CONFIG.particlesEnabled) CustomParticleEngine.tick(client);
 
             // Action Points
             if (CONFIG.enabled && CONFIG.enableAutomation) {
