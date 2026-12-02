@@ -70,8 +70,7 @@ public final class SwarmLiftAssist {
 
         PlayerEntity player = client.player;
         if (player.getAbilities().creativeMode || player.getAbilities().flying
-                || player.isTouchingWater() || player.isClimbing() || player.hasVehicle()
-                || player.isOnGround()) {
+                || player.isTouchingWater() || player.isClimbing() || player.hasVehicle()) {
             finish(cfg);
             return;
         }
@@ -84,6 +83,10 @@ public final class SwarmLiftAssist {
             return;
         }
 
+        if (player.isOnGround()) {
+            finish(cfg);
+            return;
+        }
         double targetFall = -cfg.swarmGlideFallSpeed;
         double easedY = velocity.y + (targetFall - velocity.y) * 0.12;
         player.setVelocity(velocity.x, Math.max(-0.12, easedY), velocity.z);
