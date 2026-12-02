@@ -106,9 +106,9 @@ public class ArrowClickFXClient implements ClientModInitializer {
         abilityWheelKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.arrowclickfx.ability_wheel", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_V, KEY_CATEGORY));
         abilityUseKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.arrowclickfx.ability_use", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_R, KEY_CATEGORY));
+                "key.arrowclickfx.ability_activate", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_R, KEY_CATEGORY));
         shieldKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.arrowclickfx.shield", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_B, KEY_CATEGORY));
+                "key.arrowclickfx.shield_b", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_B, KEY_CATEGORY));
         attackAllKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.arrowclickfx.attack_all", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_X, KEY_CATEGORY));
         scaffoldKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
