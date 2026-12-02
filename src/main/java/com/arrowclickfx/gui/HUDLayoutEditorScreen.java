@@ -44,8 +44,8 @@ public final class HUDLayoutEditorScreen extends Screen {
 
     private void clampPosition() {
         ModConfig c = config();
-        c.hudX = MathHelper.clamp(c.hudX, 0, Math.max(0, width - previewWidth()));
-        c.hudY = MathHelper.clamp(c.hudY, 0, Math.max(0, height - previewHeight()));
+        c.hudX = MathHelper.clamp(c.hudX, 0, Math.max(0, (int) (width / c.hudScale) - previewWidth()));
+        c.hudY = MathHelper.clamp(c.hudY, 0, Math.max(0, (int) (height / c.hudScale) - previewHeight()));
     }
 
     @Override
@@ -58,7 +58,7 @@ public final class HUDLayoutEditorScreen extends Screen {
         ctx.fill(0, 0, width, height, 0xB9000000);
         ctx.fill(20, 20, width - 20, 66, 0xEE101722);
         ctx.drawText(textRenderer, "Редактор HUD", 34, 31, 0xFFFFFFFF, true);
-        ctx.drawText(textRenderer, "Перетащи карточку в нужное место · Enter — сохранить · R — центр", 34, 48, 0xFF9EADBF, false);
+        ctx.drawText(textRenderer, "Перетаскивай · +/- или колесо — размер · R — центр · Enter — сохранить", 34, 48, 0xFF9EADBF, false);
 
         ModConfig c = config();
         clampPosition();
@@ -66,6 +66,8 @@ public final class HUDLayoutEditorScreen extends Screen {
         int y = c.hudY;
         int w = previewWidth();
         int h = previewHeight();
+        ctx.getMatrices().pushMatrix();
+        ctx.getMatrices().scale(c.hudScale, c.hudScale);
         ctx.fill(x - 5, y - 5, x + w + 5, y + h + 5, 0x553AA9FF);
         ctx.fill(x - 2, y - 2, x + w + 2, y + h + 2, 0xDD0D1724);
         ctx.fill(x - 2, y - 2, x + w + 2, y, c.accentColor);
@@ -97,7 +99,8 @@ public final class HUDLayoutEditorScreen extends Screen {
         if (c.hudWidgetRadar && c.threatWarningsEnabled) {
             ctx.drawText(textRenderer, "РАДАР: готов к сканированию", x + 7, lineY, 0xFFFF879A, true);
         }
-        String footer = "X: " + c.hudX + "   Y: " + c.hudY + "   •   " +
+        ctx.getMatrices().popMatrix();
+        String footer = "X: " + c.hudX + "   Y: " + c.hudY + "   •   Масштаб: " + Math.round(c.hudScale * 100) + "%   •   " +
                 (dragging ? "Перемещение..." : "Зажми ЛКМ на карточке и перетащи");
         int fw = textRenderer.getWidth(footer);
         ctx.drawText(textRenderer, footer, Math.max(20, (width - fw) / 2), height - 34, 0xFFD4DCE8, false);
@@ -109,11 +112,14 @@ public final class HUDLayoutEditorScreen extends Screen {
         if (click.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
             int x = config().hudX;
             int y = config().hudY;
-            if (click.x() >= x - 6 && click.x() <= x + previewWidth() + 6
-                    && click.y() >= y - 6 && click.y() <= y + previewHeight() + 6) {
+            double scale = config().hudScale;
+            double logicalX = click.x() / scale;
+            double logicalY = click.y() / scale;
+            if (logicalX >= x - 6 && logicalX <= x + previewWidth() + 6
+                    && logicalY >= y - 6 && logicalY <= y + previewHeight() + 6) {
                 dragging = true;
-                dragX = click.x() - x;
-                dragY = click.y() - y;
+                dragX = logicalX - x;
+                dragY = logicalY - y;
                 return true;
             }
         }
@@ -123,8 +129,8 @@ public final class HUDLayoutEditorScreen extends Screen {
     @Override
     public boolean mouseDragged(Click click, double deltaX, double deltaY) {
         if (dragging && click.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
-            config().hudX = (int) (click.x() - dragX);
-            config().hudY = (int) (click.y() - dragY);
+            config().hudX = (int) (click.x() / config().hudScale - dragX);
+            config().hudY = (int) (click.y() / config().hudScale - dragY);
             clampPosition();
             return true;
         }
@@ -142,8 +148,34 @@ public final class HUDLayoutEditorScreen extends Screen {
     }
 
     @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        if (mouseX >= config().hudX * config().hudScale - 12
+                && mouseX <= (config().hudX + previewWidth()) * config().hudScale + 12
+                && mouseY >= config().hudY * config().hudScale - 12
+                && mouseY <= (config().hudY + previewHeight()) * config().hudScale + 12) {
+            config().hudScale = Math.max(0.65f, Math.min(1.60f, config().hudScale + (verticalAmount > 0 ? 0.05f : -0.05f)));
+            clampPosition();
+            config().save();
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
+    }
+
+    @Override
     public boolean keyPressed(net.minecraft.client.input.KeyInput input) {
         int key = input.key();
+        if (key == GLFW.GLFW_KEY_MINUS || key == GLFW.GLFW_KEY_KP_SUBTRACT) {
+            config().hudScale = Math.max(0.65f, config().hudScale - 0.05f);
+            clampPosition();
+            config().save();
+            return true;
+        }
+        if (key == GLFW.GLFW_KEY_EQUAL || key == GLFW.GLFW_KEY_KP_ADD) {
+            config().hudScale = Math.min(1.60f, config().hudScale + 0.05f);
+            clampPosition();
+            config().save();
+            return true;
+        }
         if (key == GLFW.GLFW_KEY_R) {
             config().hudX = Math.max(8, (width - previewWidth()) / 2);
             config().hudY = Math.max(8, (height - previewHeight()) / 2);
