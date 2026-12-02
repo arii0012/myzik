@@ -178,7 +178,7 @@ public final class CursorSwarmManager {
         // Mining is independent from target acquisition: nearby mobs no longer
         // permanently suspend the mining worker. Keep the break-progress call
         // on consecutive ticks, as required by vanilla block breaking.
-        if (canInteract && mineCooldown <= 0) {
+        if (canInteract && mineCooldown <= 0 && !client.options.attackKey.isPressed()) {
             tryMine(client, player, world, cfg);
             mineCooldown = 0;
         } else if (mineCooldown > 0) {
