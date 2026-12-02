@@ -51,7 +51,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
     }
 
     private static String onOff(boolean v) {
-        return v ? "§a● ON" : "§c○ OFF";
+        return v ? "§a● ВКЛ" : "§c○ ВЫКЛ";
     }
 
     private static String safe(String s) {
@@ -287,7 +287,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
         ctx.drawText(textRenderer, ver, vx + 5, y + 13, 0xFF7A8494, false);
 
         // tabs as premium pills
-        String[] pages = {"Главная", "Рой", "Защита", "Эффекты", "Вид", "Справка"};
+        String[] pages = {"Старт", "Рой", "Защита", "FX", "Вид", "Помощь"};
         int tx = x + 14;
         int pillY = y + 44;
         for (int i = 0; i < pages.length; i++) {
@@ -324,6 +324,32 @@ public class ButtonOnlyClickGuiScreen extends Screen {
             boolean hovered = b.contains(mouseX, mouseY);
             b.update(dt, hovered);
             b.render(ctx, textRenderer, accent, mouseX, mouseY, time);
+        }
+
+        if (selectedInfoId != null) {
+            String info = RussianLocalization.info(selectedInfoId);
+            int anchorY = y + 78;
+            for (SmartButton button : buttons) {
+                if (button.id.equals(selectedInfoId)) { anchorY = button.y; break; }
+            }
+            int boxW = 224;
+            int boxX = x + panelW + 8;
+            if (boxX + boxW > width - 4) boxX = x - boxW - 8;
+            boxX = Math.max(4, boxX);
+            int boxY = Math.max(4, Math.min(height - 58, anchorY));
+            ctx.fill(boxX, boxY, boxX + boxW, boxY + 54, 0xF0182232);
+            ctx.fill(boxX, boxY, boxX + boxW, boxY + 1, 0xFF78B8FF);
+            ctx.drawText(textRenderer, "§bⓘ  ЧТО ЭТО ДЕЛАЕТ?", boxX + 8, boxY + 6, 0xFFB9D7FF, false);
+            int split = Math.min(34, info.length());
+            int splitAt = info.lastIndexOf(" ", split);
+            if (splitAt < 12) splitAt = split;
+            ctx.drawText(textRenderer, info.substring(0, splitAt), boxX + 8, boxY + 20, 0xFFE0E7F0, false);
+            if (splitAt < info.length()) {
+                int secondEnd = Math.min(info.length(), splitAt + 35);
+                int secondSplit = info.lastIndexOf(" ", secondEnd);
+                if (secondSplit <= splitAt) secondSplit = secondEnd;
+                ctx.drawText(textRenderer, info.substring(splitAt + 1, secondSplit), boxX + 8, boxY + 33, 0xFFE0E7F0, false);
+            }
         }
 
         if (page == 5) {
