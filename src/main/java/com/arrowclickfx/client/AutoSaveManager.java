@@ -1,0 +1,54 @@
+package com.arrowclickfx.client;
+
+import com.arrowclickfx.action.ActionManager;
+import com.arrowclickfx.config.ModConfig;
+import net.minecraft.client.MinecraftClient;
+
+/**
+ * Periodic client-side persistence for mod settings and saved action points.
+ * Runs on the client thread and never writes files every tick.
+ */
+public final class AutoSaveManager {
+    private static final int TICKS_PER_SECOND = 20;
+    private static int ticksSinceSave;
+    private static boolean wasInWorld;
+    private static boolean pointsLoaded;
+
+    private AutoSaveManager() {}
+
+    public static void tick(MinecraftClient client) {
+        boolean inWorld = client.player != null && client.world != null;
+
+        if (wasInWorld && !inWorld) {
+            saveNow();
+            pointsLoaded = false;
+            ticksSinceSave = 0;
+        }
+        wasInWorld = inWorld;
+
+        if (!inWorld) return;
+
+        if (!pointsLoaded) {
+            ActionManager.loadPoints();
+            pointsLoaded = true;
+        }
+
+        ModConfig config = ArrowClickFXClient.CONFIG;
+        if (config == null || !Boolean.TRUE.equals(config.autoSaveEnabled)) return;
+
+        int seconds = Math.max(10, Math.min(300, config.autoSaveIntervalSeconds));
+        int intervalTicks = seconds * TICKS_PER_SECOND;
+        if (++ticksSinceSave >= intervalTicks) {
+            saveNow();
+            ticksSinceSave = 0;
+        }
+    }
+
+    public static void saveNow() {
+        ModConfig config = ArrowClickFXClient.CONFIG;
+        if (config == null) return;
+
+        config.save();
+        ActionManager.savePoints();
+    }
+}
