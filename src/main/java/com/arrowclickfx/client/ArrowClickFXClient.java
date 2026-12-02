@@ -88,6 +88,7 @@ public class ArrowClickFXClient implements ClientModInitializer {
     public void onInitializeClient() {
         AbilityBranch.validateRegistry();
         CONFIG = ModConfig.load();
+        com.arrowclickfx.gui.RadialAbilityWheelScreen.restoreSelection(CONFIG.selectedSwarmAbility);
         KeybindRegistry.load();
         EffectTimeline.load();
         WorldMarkers.register();
