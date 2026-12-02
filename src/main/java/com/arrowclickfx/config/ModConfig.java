@@ -31,6 +31,11 @@ public class ModConfig {
     public boolean persistPoints = true;
     public Boolean autoSaveEnabled = Boolean.TRUE;
     public int autoSaveIntervalSeconds = 30;
+    public boolean autoSaveSettings = true;
+    public boolean autoSaveActionPoints = true;
+    public boolean autoSaveOnWorldExit = true;
+    public int menuX = -1;
+    public int menuY = -1;
     public boolean threatWarningsEnabled = true;
     public float threatWarningRadius = 18.0f;
 
@@ -112,6 +117,18 @@ public class ModConfig {
     // ===== SWARM AI =====
     public boolean swarmEnabled = true;
     public int swarmCount = 16;
+    public boolean swarmMiningEnabled = true;
+    public int swarmMiningRadius = 8;
+    public int swarmMiningVerticalRange = 3;
+    public float swarmMiningPlayerClearance = 2.5f;
+    public float swarmMiningMaxHardness = 8.0f;
+    public boolean swarmMiningAvoidPlayer = true;
+    public boolean swarmMineOres = true;
+    public boolean swarmMineLogs = true;
+    public boolean swarmMineStone = false;
+    public boolean swarmMineTerrain = false;
+    public boolean swarmMineCrops = false;
+    public boolean swarmMineAllBlocks = false;
     public float swarmSpeed = 1.4f;
     public SwarmBehaviorType swarmBehavior = SwarmBehaviorType.LOYAL;
     public SwarmAggressionLevel swarmAggression = SwarmAggressionLevel.DEFENSIVE;
@@ -230,7 +247,11 @@ public class ModConfig {
                 if (cfg != null) {
                     // Defaults for new fields if loading old config
                     if (cfg.autoSaveEnabled == null) cfg.autoSaveEnabled = Boolean.TRUE;
-                    if (cfg.autoSaveIntervalSeconds < 10 || cfg.autoSaveIntervalSeconds > 300) cfg.autoSaveIntervalSeconds = 30;
+                    if (cfg.autoSaveIntervalSeconds < 5 || cfg.autoSaveIntervalSeconds > 600) cfg.autoSaveIntervalSeconds = 30;
+                    cfg.swarmMiningRadius = Math.max(2, Math.min(24, cfg.swarmMiningRadius));
+                    cfg.swarmMiningVerticalRange = Math.max(1, Math.min(12, cfg.swarmMiningVerticalRange));
+                    cfg.swarmMiningPlayerClearance = Math.max(1.0f, Math.min(8.0f, cfg.swarmMiningPlayerClearance));
+                    cfg.swarmMiningMaxHardness = Math.max(0.5f, Math.min(50.0f, cfg.swarmMiningMaxHardness));
                     if (cfg.threatWarningRadius < 6.0f || cfg.threatWarningRadius > 48.0f) cfg.threatWarningRadius = 18.0f;
                     if (cfg.swarmBehavior == null) cfg.swarmBehavior = SwarmBehaviorType.LOYAL;
                     if (cfg.swarmAggression == null) cfg.swarmAggression = SwarmAggressionLevel.DEFENSIVE;
