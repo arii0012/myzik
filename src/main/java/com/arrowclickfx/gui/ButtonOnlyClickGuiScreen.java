@@ -96,16 +96,26 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                 addCycle("theme", () -> "Тема  §b" + safe(c.masterTheme != null ? c.masterTheme.label : "?"),
                         () -> { if (c.masterTheme != null) { c.masterTheme = c.masterTheme.next(); c.applyMasterTheme(); } },
                         "next_theme");
+                addCycle("clickfx", () -> "Эффект клика  §d" + safe(c.clickAnimStyle != null ? c.clickAnimStyle.label : "?"),
+                        () -> { if (c.clickAnimStyle != null) c.clickAnimStyle = c.clickAnimStyle.next(); }, "next_click_style");
+                addCycle("uianim", () -> "Анимация меню  §e" + safe(c.uiAnimPreset != null ? c.uiAnimPreset.label : "?"),
+                        () -> { if (c.uiAnimPreset != null) c.uiAnimPreset = c.uiAnimPreset.next(); }, null);
+                addToggle("font", () -> "Жирные подписи  " + onOff(c.uiBoldLabels),
+                        () -> c.uiBoldLabels = !c.uiBoldLabels, null);
                 addToggle("savesettings", () -> "Сохранять настройки  " + onOff(c.autoSaveSettings),
                         () -> c.autoSaveSettings = !c.autoSaveSettings, null);
                 addToggle("savepoints", () -> "Сохранять точки  " + onOff(c.autoSaveActionPoints),
                         () -> c.autoSaveActionPoints = !c.autoSaveActionPoints, null);
+                addToggle("saveexit", () -> "Сохранять при выходе  " + onOff(c.autoSaveOnWorldExit),
+                        () -> c.autoSaveOnWorldExit = !c.autoSaveOnWorldExit, null);
             }
             case 1 -> {
                 addCycle("behavior", () -> "Поведение  §b" + c.swarmBehavior.displayName,
                         () -> c.swarmBehavior = c.swarmBehavior.next(), null);
                 addCycle("aggr", () -> "Стиль роя  §c" + c.swarmAggression.displayName,
                         () -> c.swarmAggression = c.swarmAggression.next(), null);
+                addCycle("diff", () -> "Сложность  §e" + c.swarmDifficulty.displayName,
+                        () -> c.swarmDifficulty = c.swarmDifficulty.next(), null);
                 addWheel("count", () -> "Количество курсоров  §a" + c.swarmCount,
                         () -> c.swarmCount = Math.min(48, c.swarmCount + 1),
                         () -> c.swarmCount = Math.max(1, c.swarmCount - 1),
@@ -129,6 +139,8 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                         () -> c.swarmRibbonTrails = !c.swarmRibbonTrails, null);
                 addToggle("banking", () -> "Наклон при поворотах  " + onOff(c.swarmBanking),
                         () -> c.swarmBanking = !c.swarmBanking, null);
+                addToggle("laser", () -> "Соединения между курсорами  " + onOff(c.laserWebEnabled),
+                        () -> c.laserWebEnabled = !c.laserWebEnabled, null);
             }
             case 2 -> {
                 addToggle("combat", () -> "Автодействия по мобам  " + onOff(c.combatEnabled),
@@ -151,10 +163,42 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                         () -> c.swarmMiningAvoidPlayer = !c.swarmMiningAvoidPlayer, null);
                 addToggle("mineores", () -> "Выбирать руды  " + onOff(c.swarmMineOres),
                         () -> c.swarmMineOres = !c.swarmMineOres, null);
+                addToggle("minelogs", () -> "Выбирать дерево  " + onOff(c.swarmMineLogs),
+                        () -> c.swarmMineLogs = !c.swarmMineLogs, null);
+                addToggle("minestone", () -> "Выбирать камень  " + onOff(c.swarmMineStone),
+                        () -> c.swarmMineStone = !c.swarmMineStone, null);
+                addToggle("mineterrain", () -> "Выбирать землю и песок  " + onOff(c.swarmMineTerrain),
+                        () -> c.swarmMineTerrain = !c.swarmMineTerrain, null);
+                addToggle("minecrops", () -> "Выбирать растения  " + onOff(c.swarmMineCrops),
+                        () -> c.swarmMineCrops = !c.swarmMineCrops, null);
+                addToggle("mineall", () -> "Любые блоки  " + onOff(c.swarmMineAllBlocks),
+                        () -> c.swarmMineAllBlocks = !c.swarmMineAllBlocks, null);
+                addWheel("mineheight", () -> "Высота поиска  §e" + c.swarmMiningVerticalRange,
+                        () -> c.swarmMiningVerticalRange = Math.min(6, c.swarmMiningVerticalRange + 1),
+                        () -> c.swarmMiningVerticalRange = Math.max(1, c.swarmMiningVerticalRange - 1),
+                        d -> c.swarmMiningVerticalRange = Math.max(1, Math.min(6, c.swarmMiningVerticalRange + (d > 0 ? 1 : -1))), null);
+                addWheel("mineclearanceradius", () -> "Безопасный отступ  §e" + String.format(java.util.Locale.ROOT, "%.1f", c.swarmMiningPlayerClearance),
+                        () -> c.swarmMiningPlayerClearance = Math.min(8f, c.swarmMiningPlayerClearance + 0.5f),
+                        () -> c.swarmMiningPlayerClearance = Math.max(1f, c.swarmMiningPlayerClearance - 0.5f),
+                        d -> c.swarmMiningPlayerClearance = Math.max(1f, Math.min(8f, c.swarmMiningPlayerClearance + (d > 0 ? 0.5f : -0.5f))), null);
                 addToggle("forwardbridge", () -> "Строить дорожку впереди  " + onOff(c.blueprintForwardBridge),
                         () -> c.blueprintForwardBridge = !c.blueprintForwardBridge, null);
+                addWheel("bridgedistance", () -> "Длина дорожки  §e" + c.blueprintBridgeDistance,
+                        () -> c.blueprintBridgeDistance = Math.min(5, c.blueprintBridgeDistance + 1),
+                        () -> c.blueprintBridgeDistance = Math.max(1, c.blueprintBridgeDistance - 1),
+                        d -> c.blueprintBridgeDistance = Math.max(1, Math.min(5, c.blueprintBridgeDistance + (d > 0 ? 1 : -1))), null);
+                addWheel("bridgeinterval", () -> "Интервал строительства  §e" + c.blueprintBridgeIntervalTicks + " т.",
+                        () -> c.blueprintBridgeIntervalTicks = Math.min(10, c.blueprintBridgeIntervalTicks + 1),
+                        () -> c.blueprintBridgeIntervalTicks = Math.max(0, c.blueprintBridgeIntervalTicks - 1),
+                        d -> c.blueprintBridgeIntervalTicks = Math.max(0, Math.min(10, c.blueprintBridgeIntervalTicks + (d > 0 ? 1 : -1))), null);
                 addToggle("parkourjump", () -> "Автопрыжок через препятствия  " + onOff(c.parkourAutoJump),
                         () -> c.parkourAutoJump = !c.parkourAutoJump, null);
+                addToggle("parkoursprint", () -> "Автопрыжок только в спринте  " + onOff(c.parkourSprintOnly),
+                        () -> c.parkourSprintOnly = !c.parkourSprintOnly, null);
+                addWheel("parkourcooldown", () -> "Задержка автопрыжка  §e" + c.parkourJumpCooldownTicks + " т.",
+                        () -> c.parkourJumpCooldownTicks = Math.min(20, c.parkourJumpCooldownTicks + 1),
+                        () -> c.parkourJumpCooldownTicks = Math.max(3, c.parkourJumpCooldownTicks - 1),
+                        d -> c.parkourJumpCooldownTicks = Math.max(3, Math.min(20, c.parkourJumpCooldownTicks + (d > 0 ? 1 : -1))), null);
             }
             case 3 -> {
                 addToggle("bridge", () -> "Помощник строительства  " + onOff(c.blueprintAssistEnabled),
@@ -221,8 +265,34 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                         () -> c.particlesEnabled = !c.particlesEnabled, "toggle_particles");
                 addCycle("shape", () -> "Форма частиц  §b" + safe(c.particleShape != null ? c.particleShape.label : "?"),
                         () -> { if (c.particleShape != null) c.particleShape = c.particleShape.next(); }, null);
+                addCycle("phys", () -> "Физика частиц  §e" + safe(c.particlePhysics != null ? c.particlePhysics.label : "?"),
+                        () -> { if (c.particlePhysics != null) c.particlePhysics = c.particlePhysics.next(); }, null);
                 addCycle("amount", () -> "Количество частиц  §a" + safe(c.particleAmount != null ? c.particleAmount.label : "?"),
                         () -> { if (c.particleAmount != null) c.particleAmount = c.particleAmount.next(); }, null);
+                addCycle("pcolor", () -> "Цвет частиц  §d" + safe(c.particleColorMode != null ? c.particleColorMode.label : "?"),
+                        () -> { if (c.particleColorMode != null) c.particleColorMode = c.particleColorMode.next(); }, null);
+                addToggle("pclick", () -> "Частицы при клике  " + onOff(c.particleOnClick),
+                        () -> c.particleOnClick = !c.particleOnClick, null);
+                addToggle("paura", () -> "Частицы движения  " + onOff(c.particleAura),
+                        () -> c.particleAura = !c.particleAura, null);
+                addToggle("pkill", () -> "Частицы игровых событий  " + onOff(c.particleOnKill),
+                        () -> c.particleOnKill = !c.particleOnKill, null);
+                addToggle("lowfps", () -> "Снижать эффекты при низком FPS  " + onOff(c.reduceParticlesWhenLowFps),
+                        () -> c.reduceParticlesWhenLowFps = !c.reduceParticlesWhenLowFps, null);
+                addToggle("audio", () -> "Реакция на звук  " + onOff(c.audioReactive),
+                        () -> c.audioReactive = !c.audioReactive, null);
+                addToggle("ripple", () -> "Волны клика  " + onOff(c.enableRipple),
+                        () -> c.enableRipple = !c.enableRipple, null);
+                addToggle("ghost", () -> "Призрачное эхо  " + onOff(c.enableGhostEcho),
+                        () -> c.enableGhostEcho = !c.enableGhostEcho, null);
+                addToggle("combo", () -> "Комбо-эффекты  " + onOff(c.enableCombo),
+                        () -> c.enableCombo = !c.enableCombo, null);
+                addToggle("hud", () -> "Показывать HUD  " + onOff(c.showHud),
+                        () -> c.showHud = !c.showHud, null);
+                addWheel("maxarr", () -> "Лимит визуальных эффектов  §a" + c.maxArrows,
+                        () -> c.maxArrows = Math.min(200, c.maxArrows + 10),
+                        () -> c.maxArrows = Math.max(20, c.maxArrows - 10),
+                        d -> c.maxArrows = Math.max(20, Math.min(200, c.maxArrows + (d > 0 ? 10 : -10))), null);
                 addToggle("glow", () -> "Свечение  " + onOff(c.enableGlow), () -> c.enableGlow = !c.enableGlow, null);
                 addToggle("trail", () -> "Шлейфы  " + onOff(c.enableTrail), () -> c.enableTrail = !c.enableTrail, null);
                 addToggle("singularityfx", () -> "Гравитационная аномалия  " + onOff(c.singularityVisualEnabled),
