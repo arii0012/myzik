@@ -37,7 +37,7 @@ public final class CursorAbilityManager {
         }
         SwarmEnergyManager.tick();
         if (cooldown > 0) cooldown--;
-        boolean down = ArrowClickFXClient.abilityUseKey != null && ArrowClickFXClient.abilityUseKey.isPressed();
+        boolean down = client.currentScreen == null && ArrowClickFXClient.abilityUseKey != null && ArrowClickFXClient.abilityUseKey.isPressed();
         if (down && !useWasDown && cooldown == 0) begin(client);
         if (down && channeling) updateChannel(client);
         if (!down && useWasDown && channeling) end(client);
