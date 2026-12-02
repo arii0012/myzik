@@ -138,6 +138,7 @@ public class ModConfig {
     public boolean swarmManualOrdersOnly = true;
     public boolean swarmAutoAttack = false;
     public boolean swarmAutoMine = false;
+    public boolean swarmDefendPlayer = true;
     public boolean swarmFollowBehind = false;
     public boolean swarmCompactMode = true;
     public SwarmFormation swarmFormation = SwarmFormation.ORBIT;
