@@ -53,6 +53,7 @@ public final class CursorSwarmManager {
     private static long focusUntil = 0;
     private static int attackCooldown = 0;
     private static int mineCooldown = 0;
+    private static int mineSearchCooldown = 0;
     private static int placeCooldown = 0;
     private static BlockPos miningPos = null;
 
@@ -74,6 +75,7 @@ public final class CursorSwarmManager {
         initialized = false;
         focusTarget = null;
         miningPos = null;
+        mineSearchCooldown = 0;
         remoteActive = false;
         stamina = 1f;
     }
@@ -286,13 +288,29 @@ public final class CursorSwarmManager {
         if (!cfg.canBreakBlocks && !cfg.autoBreak) return;
 
         BlockPos origin = player.getBlockPos();
-        int radius = Math.max(2, Math.min(24, cfg.swarmMiningRadius));
-        int vertical = Math.max(1, Math.min(12, cfg.swarmMiningVerticalRange));
-        BlockPos best = null;
-        double bestScore = -Double.MAX_VALUE;
+        int radius = Math.max(2, Math.min(12, cfg.swarmMiningRadius));
+        int vertical = Math.max(1, Math.min(6, cfg.swarmMiningVerticalRange));
+        if (miningPos != null) {
+            BlockState current = world.getBlockState(miningPos);
+            if (current.isAir() || current.getHardness(world, miningPos) < 0
+                    || !matchesMiningFilter(current, cfg)
+                    || current.getHardness(world, miningPos) > cfg.swarmMiningMaxHardness
+                    || miningPos.getSquaredDistance(origin) > (double) radius * radius) {
+                miningPos = null;
+            }
+        }
 
-        // Workers search a configurable work area instead of selecting the block under the player.
-        for (int dy = -vertical; dy <= vertical; dy++) {
+        // Search only when a worker needs a new assignment; keep progress updates cheap.
+        if (miningPos == null) {
+            if (mineSearchCooldown > 0) {
+                mineSearchCooldown--;
+                return;
+            }
+            BlockPos best = null;
+            double bestScore = -Double.MAX_VALUE;
+
+            // Workers search a configurable work area instead of selecting the block under the player.
+            for (int dy = -vertical; dy <= vertical; dy++) {
             for (int dx = -radius; dx <= radius; dx++) {
                 for (int dz = -radius; dz <= radius; dz++) {
                     double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
@@ -321,14 +339,17 @@ public final class CursorSwarmManager {
                     }
                 }
             }
+            }
+
+            if (best == null) {
+                mineSearchCooldown = 8;
+                return;
+            }
+            miningPos = best;
+            mineSearchCooldown = 8;
         }
 
-        if (best == null) {
-            miningPos = null;
-            return;
-        }
-        miningPos = best;
-
+        BlockPos best = miningPos;
         try {
             ClientPlayerInteractionManager interaction = client.interactionManager;
             // The swarm visually travels to the target; do not animate the player's hand.
