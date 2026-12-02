@@ -76,7 +76,7 @@ public final class CombatAbilityEngine {
                 pulse(client, origin, 0xFFFFD66E, 30);
             }
             case CRIMSON_WALTZ -> {
-                chainTargets.addAll(findTargets(client, entityPos(client.player), 16.0, 8));
+                chainTargets.addAll(findTargets(client, entityPos(client.player), 16.0, 8).stream().map(Entity::getUuid).toList());
                 pulse(client, entityPos(client.player), 0xFFB91D48, 36);
             }
             case HYPER_RAILGUN_LANCE -> pulse(client, origin.add(direction.multiply(4)), 0xFF8FEAFF, 24);
@@ -96,7 +96,7 @@ public final class CombatAbilityEngine {
                 pulse(client, origin.add(0, 3.0, 0), 0xFFFFA23B, 42);
             }
             case ARC_CHAIN_LIGHTNING -> {
-                chainTargets.addAll(findTargets(client, entityPos(client.player), 10.0, 12));
+                chainTargets.addAll(findTargets(client, entityPos(client.player), 10.0, 12).stream().map(Entity::getUuid).toList());
                 pulse(client, origin, 0xFF9BEFFF, 24);
             }
             case ORBITING_PHANTOM_BLADES -> {
