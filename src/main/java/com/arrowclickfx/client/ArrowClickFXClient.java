@@ -93,6 +93,7 @@ public class ArrowClickFXClient implements ClientModInitializer {
             AutoSaveManager.tick(client);
             if (client.player == null || client.world == null) return;
             try {
+            ThreatAwareness.tick(client, CONFIG);
 
             // GUI
             while (menuKey.wasPressed()) {
@@ -279,8 +280,19 @@ public class ArrowClickFXClient implements ClientModInitializer {
             }
 
             if (CursorSwarmManager.isRemoteActive()) {
-                ctx.drawText(client.textRenderer, "§e§lREMOTE WORK", x, y, 0xFFFFFF55, true);
+                ctx.drawText(client.textRenderer, "§e§lУДАЛЁННАЯ РАБОТА", x, y, 0xFFFFFF55, true);
             }
+        }
+
+        if (CONFIG.threatWarningsEnabled && ThreatAwareness.hasThreat()) {
+            double metres = Math.round(ThreatAwareness.threatDistance() * 10.0) / 10.0;
+            String warning = "§c⚠ УГРОЗА ВПЕРЕДИ: §f" + ThreatAwareness.threatName()
+                    + " §7(" + metres + " м)";
+            int warningY = client.getWindow().getScaledHeight() - 34;
+            int warningW = client.textRenderer.getWidth(warning);
+            ctx.fill(8, warningY - 4, 18 + warningW, warningY + 12, 0xB8201018);
+            ctx.fill(8, warningY - 4, 10, warningY + 12, 0xFFFF5555);
+            ctx.drawText(client.textRenderer, warning, 14, warningY, 0xFFFFFFFF, true);
         }
     }
 }
