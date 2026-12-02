@@ -82,6 +82,7 @@ public class ArrowClickFXClient implements ClientModInitializer {
     private static boolean wasLeftPressed = false;
     private static boolean wasRightPressed = false;
     private static boolean wasDead = false;
+    private static boolean wheelWasHeld = false;
 
     @Override
     public void onInitializeClient() {
@@ -133,9 +134,15 @@ public class ArrowClickFXClient implements ClientModInitializer {
             ThreatAwareness.tick(client, CONFIG);
             // Ignore gameplay commands while a menu or inventory screen has focus.
             boolean gameplayInput = client.currentScreen == null;
-            // R activates the selected ability; B holds the temporary defensive dome.
-            DeflectorDome.setShieldHeld(gameplayInput && shieldKey.isPressed() && CONFIG.deflectorEnabled);
-            BlueprintAssist.setScaffoldHeld(gameplayInput && scaffoldKey.isPressed());
+            long inputWindow = client.getWindow().getHandle();
+            // Poll the physical keys directly: opening a Screen can clear KeyBinding's
+            // pressed state, which previously made the V wheel close on the next tick.
+            boolean shieldHeld = gameplayInput
+                    && GLFW.glfwGetKey(inputWindow, GLFW.GLFW_KEY_B) == GLFW.GLFW_PRESS
+                    && CONFIG.deflectorEnabled;
+            DeflectorDome.setShieldHeld(shieldHeld);
+            BlueprintAssist.setScaffoldHeld(gameplayInput
+                    && GLFW.glfwGetKey(inputWindow, GLFW.GLFW_KEY_Z) == GLFW.GLFW_PRESS);
             while (attackAllKey.wasPressed()) {
                 if (gameplayInput && CONFIG.swarmEnabled && CONFIG.combatEnabled) {
                     HostileMobScanner.triggerPulse();
@@ -145,13 +152,14 @@ public class ArrowClickFXClient implements ClientModInitializer {
 
             // V is the only radial-wheel control. The mouse wheel/middle button
             // must never open or cycle abilities: it remains available to Minecraft.
-            boolean wheelHeld = abilityWheelKey != null && abilityWheelKey.isPressed();
-            if (wheelHeld && client.currentScreen == null) {
+            boolean wheelHeld = GLFW.glfwGetKey(inputWindow, GLFW.GLFW_KEY_V) == GLFW.GLFW_PRESS;
+            if (wheelHeld && !wheelWasHeld && client.currentScreen == null) {
                 client.setScreen(new RadialAbilityWheelScreen());
             } else if (!wheelHeld && client.currentScreen instanceof RadialAbilityWheelScreen wheel) {
                 wheel.commitSelection();
                 client.setScreen(null);
             }
+            wheelWasHeld = wheelHeld;
 
             // GUI
             while (menuKey.wasPressed()) {
