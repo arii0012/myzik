@@ -247,6 +247,8 @@ public class ArrowClickFXClient implements ClientModInitializer {
     }
 
     private void renderHud(DrawContext ctx, MinecraftClient client) {
+        ctx.getMatrices().pushMatrix();
+        ctx.getMatrices().scale(CONFIG.hudScale, CONFIG.hudScale);
         int x = CONFIG.hudX;
         int y = CONFIG.hudY;
         int accent = CONFIG.accentColor;
@@ -317,5 +319,6 @@ public class ArrowClickFXClient implements ClientModInitializer {
             ctx.fill(8, warningY - 4, 10, warningY + 12, 0xFFFF5555);
             ctx.drawText(client.textRenderer, warning, 14, warningY, 0xFFFFFFFF, true);
         }
+        ctx.getMatrices().popMatrix();
     }
 }
