@@ -119,6 +119,47 @@ public final class EffectTimeline {
     public static int cueCount() { return cues.size(); }
     public static boolean isPlaying() { return playbackIndex >= 0; }
 
+    public static int cueDelayAt(int index) {
+        return index >= 0 && index < cues.size() ? cues.get(index).delayTicks : 0;
+    }
+
+    public static int cueAmountAt(int index) {
+        return index >= 0 && index < cues.size() ? cues.get(index).amount : 0;
+    }
+
+    public static int cueColorAt(int index) {
+        return index >= 0 && index < cues.size() ? cues.get(index).color : 0xFFFFFFFF;
+    }
+
+    public static void moveCue(int from, int to) {
+        if (from < 0 || from >= cues.size() || to < 0 || to >= cues.size() || from == to) return;
+        Cue cue = cues.remove(from);
+        cues.add(to, cue);
+        if (playbackIndex >= 0) playbackIndex = -1;
+        save();
+    }
+
+    public static void removeCue(int index) {
+        if (index < 0 || index >= cues.size()) return;
+        cues.remove(index);
+        playbackIndex = -1;
+        save();
+    }
+
+    public static void adjustCueDelay(int index, int delta) {
+        if (index < 0 || index >= cues.size()) return;
+        Cue cue = cues.get(index);
+        cue.delayTicks = Math.max(0, Math.min(200, cue.delayTicks + delta));
+        save();
+    }
+
+    public static void adjustCueAmount(int index, int delta) {
+        if (index < 0 || index >= cues.size()) return;
+        Cue cue = cues.get(index);
+        cue.amount = Math.max(1, Math.min(40, cue.amount + delta));
+        save();
+    }
+
     public static int lastDelayTicks() {
         return cues.isEmpty() ? 6 : cues.get(cues.size() - 1).delayTicks;
     }
