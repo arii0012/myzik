@@ -149,11 +149,6 @@ public final class WorldComboRenderer {
                         matrices.peek().getPositionMatrix(),
                         consumers, TextRenderer.TextLayerType.NORMAL, 0x44000000, 0x00F000F0);
 
-                // Hunt mark for primary
-                if (e == HostileMobScanner.getPrimaryTarget() || e == SmartKillEngine.getExecuteTarget()) {
-                    drawHuntMark(matrices, consumers, st.count);
-                }
-
                 matrices.pop();
             }
         }
@@ -180,75 +175,10 @@ public final class WorldComboRenderer {
             }
         }
 
-        // Radar pulse rings under scanned mobs
-        if (HostileMobScanner.isPulseActive() || cfg.combatShowMarkers) {
-            VertexConsumer lines = consumers.getBuffer(RenderLayers.lines());
-            for (LivingEntity e : HostileMobScanner.getLastResults()) {
-                double x = e.getX() - cam.x;
-                double y = e.getY() - cam.y + 0.05;
-                double z = e.getZ() - cam.z;
-                float danger = Math.min(1f, e.getMaxHealth() / 40f);
-                float r = 0.3f + danger * 0.7f;
-                float g = 1f - danger * 0.7f;
-                float b = 0.15f;
-                drawGroundRing(matrices, lines, x, y, z, 0.55f, r, g, b, 0.75f);
-            }
-
-            // Expanding pulse
-            if (HostileMobScanner.isPulseActive()) {
-                double px = client.player.getX() - cam.x;
-                double py = client.player.getY() - cam.y;
-                double pz = client.player.getZ() - cam.z;
-                float pr = HostileMobScanner.getPulseRadius();
-                float alpha = 1f - (pr / cfg.combatScanRadius);
-                drawGroundRing(matrices, lines, px, py, pz, pr, 0.2f, 0.9f, 1f, alpha * 0.6f);
-            }
-        }
-    }
-
-    private static void drawHuntMark(MatrixStack matrices, VertexConsumerProvider consumers, int combo) {
-        // Small rotating diamond above combo text
-        matrices.push();
-        matrices.translate(0, -12, 0);
-        VertexConsumer buf = consumers.getBuffer(RenderLayers.lines());
-        Matrix4f mat = matrices.peek().getPositionMatrix();
-        float s = 6f;
-        float t = (System.currentTimeMillis() % 2000) / 2000f * 6.28f;
-        float cs = (float) Math.cos(t);
-        float sn = (float) Math.sin(t);
-        // diamond
-        line(buf, mat, 0, -s, 0, s * cs, 0, s * sn, 1f, 0.3f, 0.3f, 0.9f);
-        line(buf, mat, s * cs, 0, s * sn, 0, s, 0, 1f, 0.3f, 0.3f, 0.9f);
-        line(buf, mat, 0, s, 0, -s * cs, 0, -s * sn, 1f, 0.3f, 0.3f, 0.9f);
-        line(buf, mat, -s * cs, 0, -s * sn, 0, -s, 0, 1f, 0.3f, 0.3f, 0.9f);
-        matrices.pop();
-    }
-
-    private static void drawGroundRing(MatrixStack matrices, VertexConsumer buf,
-                                       double x, double y, double z, float radius,
-                                       float r, float g, float b, float a) {
-        matrices.push();
-        matrices.translate(x, y, z);
-        Matrix4f mat = matrices.peek().getPositionMatrix();
-        int seg = 20;
-        for (int i = 0; i < seg; i++) {
-            float a0 = (float) (i * Math.PI * 2 / seg);
-            float a1 = (float) ((i + 1) * Math.PI * 2 / seg);
-            float x0 = (float) Math.cos(a0) * radius;
-            float z0 = (float) Math.sin(a0) * radius;
-            float x1 = (float) Math.cos(a1) * radius;
-            float z1 = (float) Math.sin(a1) * radius;
-            line(buf, mat, x0, 0, z0, x1, 0, z1, r, g, b, a);
-        }
-        matrices.pop();
-    }
-
-    private static void line(VertexConsumer buf, Matrix4f mat,
-                             float x1, float y1, float z1,
-                             float x2, float y2, float z2,
-                             float r, float g, float b, float a) {
-        buf.vertex(mat, x1, y1, z1).color(r, g, b, a).normal(0, 1, 0).lineWidth(2.0f);
-        buf.vertex(mat, x2, y2, z2).color(r, g, b, a).normal(0, 1, 0).lineWidth(2.0f);
+        // Marker rings were removed: the 1.21.11 line vertex format requires a
+        // dedicated LineWidth element which the active Fabric/Sodium pipeline does
+        // not consistently provide. Keeping this renderer free of line buffers
+        // prevents a render-thread crash; combo and damage billboards remain.
     }
 
     private static int comboColor(int count) {
