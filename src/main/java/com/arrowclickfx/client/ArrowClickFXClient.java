@@ -111,10 +111,15 @@ public class ArrowClickFXClient implements ClientModInitializer {
             try {
             ThreatAwareness.tick(client, CONFIG);
 
-            // Hold V to open the radial wheel; releasing V commits the highlighted sector.
-            if (abilityWheelKey.isPressed() && client.currentScreen == null) {
+            // Hold V OR the middle mouse button to open the radial wheel.
+            // Polling the mouse directly keeps it usable while the swarm is mining/attacking,
+            // without stealing left/right mouse input from normal gameplay.
+            long inputWindow = client.getWindow().getHandle();
+            boolean wheelHeld = abilityWheelKey.isPressed()
+                    || GLFW.glfwGetMouseButton(inputWindow, GLFW.GLFW_MOUSE_BUTTON_MIDDLE) == GLFW.GLFW_PRESS;
+            if (wheelHeld && client.currentScreen == null) {
                 client.setScreen(new RadialAbilityWheelScreen());
-            } else if (!abilityWheelKey.isPressed() && client.currentScreen instanceof RadialAbilityWheelScreen wheel) {
+            } else if (!wheelHeld && client.currentScreen instanceof RadialAbilityWheelScreen wheel) {
                 wheel.commitSelection();
                 client.setScreen(null);
             }
