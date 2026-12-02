@@ -11,5 +11,6 @@
   "key.arrowclickfx.swarm_remote": "Swarm Remote Work",
   "key.arrowclickfx.combat_pulse": "Radar Pulse",
   "key.arrowclickfx.ability_wheel": "Hold to Open Ability Wheel",
-  "key.arrowclickfx.ability_use": "Use Selected Swarm Ability"
+  "key.arrowclickfx.ability_use": "Use Selected Swarm Ability",
+  "key.arrowclickfx.shield": "Hold to Raise Cursor Shield"
 }
