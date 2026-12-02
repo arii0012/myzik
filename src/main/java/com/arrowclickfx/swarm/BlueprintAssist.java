@@ -56,7 +56,7 @@ public final class BlueprintAssist {
 
         if (cfg.blueprintForwardBridge && tryForwardBridge(client, cfg)) return;
 
-        if (player.getVelocity().y > -0.35 || player.isOnGround() || player.getAbilities().flying) return;
+        if (player.getVelocity().y > -0.08 || player.isOnGround() || player.getAbilities().flying) return;
         BlockPos target = BlockPos.ofFloored(player.getX(), player.getY() - 1.0, player.getZ());
         if (!client.world.getBlockState(target).isAir()) return;
 
@@ -73,13 +73,13 @@ public final class BlueprintAssist {
                 break;
             }
         }
-        if (anchor != null && placeFromHotbar(client, slot, anchor, face)) cooldown = 5;
+        if (anchor != null && placeFromHotbar(client, slot, anchor, face)) cooldown = 1;
     }
 
     private static boolean tryClutch(MinecraftClient client, ModConfig cfg) {
         var player = client.player;
         Vec3d start = player.getEyePos();
-        Vec3d end = start.add(0, -4.0, 0);
+        Vec3d end = start.add(0, -4.5, 0);
         BlockHitResult hit = client.world.raycast(new RaycastContext(start, end,
                 RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, player));
         if (hit.getType() != HitResult.Type.BLOCK) return false;
