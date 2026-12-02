@@ -31,7 +31,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
     private float openAnim;
     private int panelX, panelY;
     private final int panelW = 360;
-    private final int panelH = 400;
+    private final int panelH = 480;
     private final int btnH = 26;
     private final int btnGap = 5;
     private long lastNs;
@@ -336,8 +336,8 @@ public class ButtonOnlyClickGuiScreen extends Screen {
             int boxX = x + panelW + 8;
             if (boxX + boxW > width - 4) boxX = x - boxW - 8;
             boxX = Math.max(4, boxX);
-            int boxY = Math.max(4, Math.min(height - 58, anchorY));
-            ctx.fill(boxX, boxY, boxX + boxW, boxY + 54, 0xF0182232);
+            int boxY = Math.max(4, Math.min(height - 70, anchorY));
+            ctx.fill(boxX, boxY, boxX + boxW, boxY + 66, 0xF0182232);
             ctx.fill(boxX, boxY, boxX + boxW, boxY + 1, 0xFF78B8FF);
             ctx.drawText(textRenderer, "§bⓘ  ЧТО ЭТО ДЕЛАЕТ?", boxX + 8, boxY + 6, 0xFFB9D7FF, false);
             int split = Math.min(34, info.length());
@@ -349,6 +349,10 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                 int secondSplit = info.lastIndexOf(" ", secondEnd);
                 if (secondSplit <= splitAt) secondSplit = secondEnd;
                 ctx.drawText(textRenderer, info.substring(splitAt + 1, secondSplit), boxX + 8, boxY + 33, 0xFFE0E7F0, false);
+                if (secondSplit < info.length()) {
+                    int thirdEnd = Math.min(info.length(), secondSplit + 35);
+                    ctx.drawText(textRenderer, info.substring(secondSplit + 1, thirdEnd), boxX + 8, boxY + 46, 0xFFE0E7F0, false);
+                }
             }
         }
 
