@@ -99,7 +99,13 @@ public final class EffectTimeline {
     }
 
     public static void tick(MinecraftClient client) {
-        if (playbackIndex < 0 || client.player == null || client.world == null) return;
+        if (playbackIndex < 0) return;
+        if (ArrowClickFXClient.CONFIG == null || !ArrowClickFXClient.CONFIG.enabled
+                || !ArrowClickFXClient.CONFIG.particlesEnabled) {
+            playbackIndex = -1;
+            return;
+        }
+        if (client.player == null || client.world == null) return;
         if (ticksUntilCue > 0) {
             ticksUntilCue--;
             return;
