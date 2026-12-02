@@ -1,6 +1,7 @@
 package com.arrowclickfx.client;
 
 import com.arrowclickfx.action.ActionManager;
+import com.arrowclickfx.client.AutoSaveManager;
 import com.arrowclickfx.config.ModConfig;
 import com.arrowclickfx.fx.ComboSystem;
 import com.arrowclickfx.gui.CustomClickGuiScreen;
@@ -90,6 +91,7 @@ public class ArrowClickFXClient implements ClientModInitializer {
                 "key.arrowclickfx.combat_pulse", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F7, KEY_CATEGORY));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            AutoSaveManager.tick(client);
             if (client.player == null || client.world == null) return;
             try {
 
