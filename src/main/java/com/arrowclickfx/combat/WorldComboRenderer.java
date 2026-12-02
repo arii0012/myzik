@@ -2,12 +2,13 @@ package com.arrowclickfx.combat;
 
 import com.arrowclickfx.client.ArrowClickFXClient;
 import com.arrowclickfx.config.ModConfig;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
@@ -114,11 +115,11 @@ public final class WorldComboRenderer {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.player == null) return;
 
-        MatrixStack matrices = context.matrixStack();
+        MatrixStack matrices = context.matrices();
         VertexConsumerProvider consumers = context.consumers();
         if (matrices == null || consumers == null) return;
 
-        Vec3d cam = context.camera().getPos();
+        Vec3d cam = MinecraftClient.getInstance().gameRenderer.getCamera().getCameraPos();
         TextRenderer tr = client.textRenderer;
         float tickDelta = client.getRenderTickCounter().getTickProgress(false);
 
@@ -127,14 +128,14 @@ public final class WorldComboRenderer {
             for (ComboState st : combos.values()) {
                 if (st.target == null || !st.target.isAlive()) continue;
                 LivingEntity e = st.target;
-                double x = MathHelper.lerp(tickDelta, e.prevX, e.getX()) - cam.x;
-                double y = MathHelper.lerp(tickDelta, e.prevY, e.getY()) - cam.y + e.getHeight() + 0.45;
-                double z = MathHelper.lerp(tickDelta, e.prevZ, e.getZ()) - cam.z;
+                double x = MathHelper.lerp(tickDelta, e.lastX, e.getX()) - cam.x;
+                double y = MathHelper.lerp(tickDelta, e.lastY, e.getY()) - cam.y + e.getHeight() + 0.45;
+                double z = MathHelper.lerp(tickDelta, e.lastZ, e.getZ()) - cam.z;
 
                 matrices.push();
                 matrices.translate(x, y, z);
                 // Billboard
-                matrices.multiply(context.camera().getRotation());
+                matrices.multiply(MinecraftClient.getInstance().gameRenderer.getCamera().getRotation());
                 float scale = 0.025f * cfg.combatComboScale * (1f + st.pop * 0.45f);
                 matrices.scale(-scale, -scale, scale);
 
@@ -162,7 +163,7 @@ public final class WorldComboRenderer {
                 double z = n.z - cam.z;
                 matrices.push();
                 matrices.translate(x, y, z);
-                matrices.multiply(context.camera().getRotation());
+                matrices.multiply(MinecraftClient.getInstance().gameRenderer.getCamera().getRotation());
                 float sc = 0.022f * (n.crit ? 1.35f : 1f);
                 matrices.scale(-sc, -sc, sc);
                 int alpha = (int) (Math.min(1f, n.life) * 255);
@@ -178,7 +179,7 @@ public final class WorldComboRenderer {
 
         // Radar pulse rings under scanned mobs
         if (HostileMobScanner.isPulseActive() || cfg.combatShowMarkers) {
-            VertexConsumer lines = consumers.getBuffer(RenderLayer.getLines());
+            VertexConsumer lines = consumers.getBuffer(RenderLayers.lines());
             for (LivingEntity e : HostileMobScanner.getLastResults()) {
                 double x = e.getX() - cam.x;
                 double y = e.getY() - cam.y + 0.05;
@@ -206,7 +207,7 @@ public final class WorldComboRenderer {
         // Small rotating diamond above combo text
         matrices.push();
         matrices.translate(0, -12, 0);
-        VertexConsumer buf = consumers.getBuffer(RenderLayer.getLines());
+        VertexConsumer buf = consumers.getBuffer(RenderLayers.lines());
         Matrix4f mat = matrices.peek().getPositionMatrix();
         float s = 6f;
         float t = (System.currentTimeMillis() % 2000) / 2000f * 6.28f;

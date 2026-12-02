@@ -66,7 +66,7 @@ public class ActionManager {
                     p.ownerId = d.ownerId;
                     if (d.blockX != Integer.MIN_VALUE) {
                         p.blockPos = new BlockPos(d.blockX, d.blockY, d.blockZ);
-                        p.side = Direction.byId(d.sideId);
+                        p.side = Direction.values()[Math.floorMod(d.sideId, Direction.values().length)];
                     }
                     points.add(p);
                 }
@@ -94,7 +94,7 @@ public class ActionManager {
                     d.blockX = p.blockPos.getX();
                     d.blockY = p.blockPos.getY();
                     d.blockZ = p.blockPos.getZ();
-                    d.sideId = p.side != null ? p.side.getId() : 1;
+                    d.sideId = p.side != null ? p.side.ordinal() : 1;
                 } else {
                     d.blockX = Integer.MIN_VALUE;
                 }
@@ -124,7 +124,7 @@ public class ActionManager {
         if (hit.getType() == HitResult.Type.ENTITY) {
             EntityHitResult ehr = (EntityHitResult) hit;
             point.targetEntity = ehr.getEntity();
-            point.pos = ehr.getEntity().getPos().add(0, ehr.getEntity().getHeight() * 0.5, 0);
+            point.pos = new net.minecraft.util.math.Vec3d(ehr.getEntity().getX(), ehr.getEntity().getY(), ehr.getEntity().getZ()).add(0, ehr.getEntity().getHeight() * 0.5, 0);
             point.type = ActionType.ATTACK;
             point.color = cfg.attackColor;
         } else if (hit.getType() == HitResult.Type.BLOCK) {
@@ -193,7 +193,7 @@ public class ActionManager {
         points.sort(Comparator.comparingDouble(p -> client.player.squaredDistanceTo(p.pos)));
 
         for (ActionPoint p : points) {
-            double dist = client.player.getPos().distanceTo(p.pos);
+            double dist = new net.minecraft.util.math.Vec3d(client.player.getX(), client.player.getY(), client.player.getZ()).distanceTo(p.pos);
             if (dist > cfg.actionRange + 1.8) continue;
 
             boolean acted = false;

@@ -1,10 +1,12 @@
 package com.arrowclickfx.particle;
 
+import net.minecraft.client.MinecraftClient;
 import com.arrowclickfx.client.ArrowClickFXClient;
 import com.arrowclickfx.config.ModConfig;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
@@ -25,12 +27,12 @@ public final class CustomParticleRenderer {
         ModConfig cfg = ArrowClickFXClient.CONFIG;
         if (!cfg.particlesEnabled || cfg.cinematicMode) return;
 
-        MatrixStack matrices = context.matrixStack();
+        MatrixStack matrices = context.matrices();
         VertexConsumerProvider consumers = context.consumers();
         if (matrices == null || consumers == null) return;
 
-        Vec3d cam = context.camera().getPos();
-        VertexConsumer buf = consumers.getBuffer(RenderLayer.getLines());
+        Vec3d cam = MinecraftClient.getInstance().gameRenderer.getCamera().getCameraPos();
+        VertexConsumer buf = consumers.getBuffer(RenderLayers.lines());
 
         CustomParticleEngine.Shape shape = cfg.particleShape != null
                 ? cfg.particleShape : CustomParticleEngine.Shape.NEON_SPARKS;

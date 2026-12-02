@@ -28,7 +28,7 @@ public final class KillDeathFxRenderer {
         ModConfig cfg = ArrowClickFXClient.CONFIG;
         if (!cfg.swarmEnabled || !cfg.swarmKillFx) return;
 
-        killPos = dead.getPos();
+        killPos = new net.minecraft.util.math.Vec3d(dead.getX(), dead.getY(), dead.getZ());
         killFxUntil = System.currentTimeMillis() + 1600;
         killStage = 0;
 
@@ -53,7 +53,7 @@ public final class KillDeathFxRenderer {
         if (!cfg.swarmEnabled || !cfg.swarmDeathFx) return;
 
         if (client.player != null) {
-            deathPos = client.player.getPos();
+            deathPos = new net.minecraft.util.math.Vec3d(client.player.getX(), client.player.getY(), client.player.getZ());
         }
         deathFxUntil = System.currentTimeMillis() + 12000; // memorial lasts
         memorial = true;

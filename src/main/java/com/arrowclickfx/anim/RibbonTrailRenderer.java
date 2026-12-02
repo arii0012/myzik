@@ -4,6 +4,7 @@ import com.arrowclickfx.client.ArrowClickFXClient;
 import com.arrowclickfx.config.ModConfig;
 import com.arrowclickfx.swarm.CursorSwarmManager;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
@@ -43,7 +44,7 @@ public final class RibbonTrailRenderer {
         ModConfig cfg = ArrowClickFXClient.CONFIG;
         if (!cfg.swarmEnabled || !cfg.swarmRibbonTrails) return;
 
-        VertexConsumer buf = consumers.getBuffer(RenderLayer.getLines());
+        VertexConsumer buf = consumers.getBuffer(RenderLayers.lines());
         int n = CursorSwarmManager.getAgentCount();
         int[] gradient = cfg.masterTheme != null ? cfg.masterTheme.gradient : new int[]{cfg.accentColor};
 

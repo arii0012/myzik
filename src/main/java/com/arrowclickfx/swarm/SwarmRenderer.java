@@ -3,10 +3,11 @@ package com.arrowclickfx.swarm;
 import com.arrowclickfx.client.ArrowClickFXClient;
 import com.arrowclickfx.config.ModConfig;
 import com.arrowclickfx.anim.RibbonTrailRenderer;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.util.math.MatrixStack;
@@ -30,17 +31,17 @@ public final class SwarmRenderer {
         int count = CursorSwarmManager.getAgentCount();
         if (count == 0) return;
 
-        MatrixStack matrices = context.matrixStack();
+        MatrixStack matrices = context.matrices();
         VertexConsumerProvider consumers = context.consumers();
         if (matrices == null || consumers == null) return;
 
-        Vec3d cam = context.camera().getPos();
+        Vec3d cam = MinecraftClient.getInstance().gameRenderer.getCamera().getCameraPos();
         float time = (System.currentTimeMillis() % 100000) / 1000f;
 
         RibbonTrailRenderer.capture();
         RibbonTrailRenderer.render(matrices, consumers, cam, time);
 
-        VertexConsumer buffer = consumers.getBuffer(RenderLayer.getLines());
+        VertexConsumer buffer = consumers.getBuffer(RenderLayers.lines());
 
         for (int i = 0; i < count; i++) {
             double ax = CursorSwarmManager.getX(i) - cam.x;

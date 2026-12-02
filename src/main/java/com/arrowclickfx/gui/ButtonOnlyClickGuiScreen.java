@@ -13,7 +13,9 @@ import com.arrowclickfx.swarm.CursorSwarmManager;
 import com.arrowclickfx.swarm.SwarmAggressionLevel;
 import com.arrowclickfx.swarm.SwarmBehaviorType;
 import com.arrowclickfx.swarm.SwarmDifficultyMode;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
@@ -331,7 +333,11 @@ public class ButtonOnlyClickGuiScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(Click click, boolean doubled) {
+        double mouseX = click.x();
+        double mouseY = click.y();
+        int button = click.button();
+
         // Page tabs
         int x = panelX;
         int y = panelY;
@@ -346,7 +352,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
             tx += tw + 14;
         }
 
-        boolean shift = hasShiftDown();
+        boolean shift = Screen.hasShiftDown();
 
         for (Btn b : buttons) {
             if (mouseX >= b.x && mouseX <= b.x + b.w && mouseY >= b.y && mouseY <= b.y + b.h) {
@@ -372,7 +378,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                 }
             }
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return false;
     }
 
     @Override
@@ -391,7 +397,9 @@ public class ButtonOnlyClickGuiScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    public boolean keyPressed(KeyInput input) {
+        int keyCode = input.key();
+
         if (KeybindManager.onKeyPressed(keyCode)) {
             return true;
         }
@@ -400,7 +408,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
             close();
             return true;
         }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(input);
     }
 
     @Override

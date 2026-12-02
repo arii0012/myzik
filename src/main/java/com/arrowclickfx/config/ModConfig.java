@@ -62,6 +62,9 @@ public class ModConfig {
     public boolean canPlaceBlocks = false;
     public boolean autoPlace = false;
     public boolean canAttack = true;
+    public boolean attackPlayers = false;
+    public int attackColor = 0xFFFF5C5C;
+    public int breakColor = 0xFF5CFF8A;
     public boolean autoAttack = true;
     public boolean smartTargeting = true;
     public int maxActionPoints = 12;

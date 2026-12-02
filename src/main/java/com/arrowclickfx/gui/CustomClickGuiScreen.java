@@ -11,6 +11,7 @@ import com.arrowclickfx.fx.ComboSystem;
 import com.arrowclickfx.render.CursorRenderer;
 import com.arrowclickfx.swarm.CursorSwarmManager;
 import com.arrowclickfx.swarm.SwarmDifficultyMode;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -296,12 +297,16 @@ public class CustomClickGuiScreen extends Screen {
         for (int c = 0; c < colors.length; c++) {
             int cx = x + 12 + c * 28;
             ctx.fill(cx, ly, cx + 22, ly + 12, colors[c]);
-            if (cfg.accentColor == colors[c]) ctx.drawBorder(cx - 1, ly - 1, 24, 14, 0xFFFFFFFF);
+            if (cfg.accentColor == colors[c]) ctx.fill(cx - 1, ly - 1, cx + 23, ly, 0xFFFFFFFF); ctx.fill(cx - 1, ly + 12, cx + 23, ly + 13, 0xFFFFFFFF);
         }
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(Click click, boolean doubled) {
+        double mouseX = click.x();
+        double mouseY = click.y();
+        int button = click.button();
+
         ModConfig cfg = ArrowClickFXClient.CONFIG;
         int x = panelX;
         int y = panelY;
@@ -386,7 +391,7 @@ public class CustomClickGuiScreen extends Screen {
                 }
             }
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return false;
     }
 
     private boolean hit(double mx, double my, int x, int y) {

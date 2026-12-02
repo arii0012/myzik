@@ -26,6 +26,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.option.KeyBinding;
+import net.minecraft.util.Identifier;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
@@ -33,6 +34,7 @@ import org.lwjgl.glfw.GLFW;
 public class ArrowClickFXClient implements ClientModInitializer {
 
     public static final String MOD_ID = "arrowclickfx";
+    public static final KeyBinding.Category KEY_CATEGORY = KeyBinding.Category.register(Identifier.of("arrowclickfx", "main"));
     public static ModConfig CONFIG;
 
     public static KeyBinding menuKey;
@@ -59,23 +61,23 @@ public class ArrowClickFXClient implements ClientModInitializer {
         CustomParticleRenderer.register();
 
         menuKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.arrowclickfx.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, "category.arrowclickfx"));
+                "key.arrowclickfx.menu", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_SHIFT, KEY_CATEGORY));
         clearKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.arrowclickfx.clear", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_CONTROL, "category.arrowclickfx"));
+                "key.arrowclickfx.clear", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_CONTROL, KEY_CATEGORY));
         nextPresetKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.arrowclickfx.next_preset", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_ALT, "category.arrowclickfx"));
+                "key.arrowclickfx.next_preset", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_ALT, KEY_CATEGORY));
         addPointKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.arrowclickfx.add_point", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_INSERT, "category.arrowclickfx"));
+                "key.arrowclickfx.add_point", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_INSERT, KEY_CATEGORY));
         toggleAutoKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.arrowclickfx.toggle_auto", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_DELETE, "category.arrowclickfx"));
+                "key.arrowclickfx.toggle_auto", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_DELETE, KEY_CATEGORY));
         cinematicKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.arrowclickfx.cinematic", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F8, "category.arrowclickfx"));
+                "key.arrowclickfx.cinematic", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F8, KEY_CATEGORY));
         swarmToggleKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.arrowclickfx.swarm_toggle", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F9, "category.arrowclickfx"));
+                "key.arrowclickfx.swarm_toggle", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F9, KEY_CATEGORY));
         swarmRemoteKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.arrowclickfx.swarm_remote", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F10, "category.arrowclickfx"));
+                "key.arrowclickfx.swarm_remote", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F10, KEY_CATEGORY));
         combatPulseKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
-                "key.arrowclickfx.combat_pulse", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F7, "category.arrowclickfx"));
+                "key.arrowclickfx.combat_pulse", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F7, KEY_CATEGORY));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.player == null) return;

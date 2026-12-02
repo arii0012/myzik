@@ -146,7 +146,7 @@ public final class HostileMobScanner {
         if (hr instanceof EntityHitResult ehr && ehr.getEntity() == e) return -1.0;
         // angle-based fallback
         Vec3d look = client.player.getRotationVec(1f);
-        Vec3d to = e.getPos().add(0, e.getHeight() * 0.5, 0).subtract(client.player.getEyePos()).normalize();
+        Vec3d to = new net.minecraft.util.math.Vec3d(e.getX(), e.getY(), e.getZ()).add(0, e.getHeight() * 0.5, 0).subtract(client.player.getEyePos()).normalize();
         return -look.dotProduct(to); // higher dot = better = lower sort key
     }
 

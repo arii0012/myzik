@@ -127,7 +127,7 @@ public final class CursorSwarmManager {
         remoteActive = true;
         remoteStartedAt = System.currentTimeMillis();
         Vec3d look = client.player.getRotationVec(1f);
-        remoteAnchor = client.player.getPos().add(look.multiply(cfg.swarmRemoteRadius * 0.6));
+        remoteAnchor = new net.minecraft.util.math.Vec3d(client.player.getX(), client.player.getY(), client.player.getZ()).add(look.multiply(cfg.swarmRemoteRadius * 0.6));
     }
 
     public static void recall(MinecraftClient client) {
@@ -274,7 +274,7 @@ public final class CursorSwarmManager {
         if (remoteActive && remoteAnchor != null) {
             return remoteAnchor;
         }
-        Vec3d base = player.getPos().add(0, player.getStandingEyeHeight() * 0.6, 0);
+        Vec3d base = new net.minecraft.util.math.Vec3d(player.getX(), player.getY(), player.getZ()).add(0, player.getStandingEyeHeight() * 0.6, 0);
         if (playerSneaking) {
             // Collapse behind player
             Vec3d back = player.getRotationVec(1f).multiply(-0.8);
@@ -301,7 +301,7 @@ public final class CursorSwarmManager {
                 oz = Math.sin(angle) * (1.1 + (i % 5) * 0.15);
                 // Bias toward focus if any
                 if (focusTarget != null) {
-                    return focusTarget.getPos().add(ox * 0.3, 0.5 + oy, oz * 0.3);
+                    return new net.minecraft.util.math.Vec3d(focusTarget.getX(), focusTarget.getY(), focusTarget.getZ()).add(ox * 0.3, 0.5 + oy, oz * 0.3);
                 }
             }
             case LOYAL -> {
@@ -313,7 +313,7 @@ public final class CursorSwarmManager {
                 oy = 0.2 + Math.cos(angle) * 0.3;
                 oz = right.z * Math.sin(angle) * 1.3 + look.z * 0.9;
                 if (focusTarget != null && cfg.swarmAggression.factor >= 0.5f) {
-                    return focusTarget.getPos().add(0, 0.5, 0);
+                    return new net.minecraft.util.math.Vec3d(focusTarget.getX(), focusTarget.getY(), focusTarget.getZ()).add(0, 0.5, 0);
                 }
             }
             case LAZY -> {
@@ -328,7 +328,7 @@ public final class CursorSwarmManager {
                 oy = Math.sin(t * 3 + i) * 0.9;
                 oz = Math.sin(angle * 1.3) * (1.5 + RND.nextFloat());
                 if (focusTarget != null) {
-                    return focusTarget.getPos().add(ox * 0.2, 0.3, oz * 0.2);
+                    return new net.minecraft.util.math.Vec3d(focusTarget.getX(), focusTarget.getY(), focusTarget.getZ()).add(ox * 0.2, 0.3, oz * 0.2);
                 }
             }
             case TACTICAL -> {
@@ -343,7 +343,7 @@ public final class CursorSwarmManager {
                 oz = right.z * (col - cols / 2.0) * 0.45 + look.z * (1.2 + row * 0.5);
                 // Sequential attack: only some agents dive
                 if (focusTarget != null && (i % 4) == ((int) (System.currentTimeMillis() / 400) % 4)) {
-                    return focusTarget.getPos().add(0, 0.4, 0);
+                    return new net.minecraft.util.math.Vec3d(focusTarget.getX(), focusTarget.getY(), focusTarget.getZ()).add(0, 0.4, 0);
                 }
             }
             default -> {
