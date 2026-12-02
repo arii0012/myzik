@@ -125,9 +125,9 @@ public final class CustomParticleRenderer {
                             float alpha = 0.35f * CustomParticleEngine.getLifeRatio(ia);
                             Matrix4f mat = matrices.peek().getPositionMatrix();
                             buf.vertex(mat, (float) (ax - cam.x), (float) (ay - cam.y), (float) (az - cam.z))
-                                    .color(r, g, bl, alpha).normal(0, 1, 0);
+                                    .color(r, g, bl, alpha).normal(0, 1, 0).lineWidth(2.0f);
                             buf.vertex(mat, (float) (bx - cam.x), (float) (by - cam.y), (float) (bz - cam.z))
-                                    .color(r, g, bl, alpha * 0.5f).normal(0, 1, 0);
+                                    .color(r, g, bl, alpha * 0.5f).normal(0, 1, 0).lineWidth(2.0f);
                         }
                     }
                 }
@@ -140,7 +140,7 @@ public final class CustomParticleRenderer {
                              float x1, float y1, float z1,
                              float x2, float y2, float z2,
                              float r, float g, float b, float a) {
-        buf.vertex(mat, x1, y1, z1).color(r, g, b, a).normal(0, 1, 0);
-        buf.vertex(mat, x2, y2, z2).color(r, g, b, a).normal(0, 1, 0);
+        buf.vertex(mat, x1, y1, z1).color(r, g, b, a).normal(0, 1, 0).lineWidth(2.0f);
+        buf.vertex(mat, x2, y2, z2).color(r, g, b, a).normal(0, 1, 0).lineWidth(2.0f);
     }
 }

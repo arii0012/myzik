@@ -73,8 +73,8 @@ public final class RibbonTrailRenderer {
                 float x2 = (float) (cx - cam.x);
                 float y2 = (float) (cy - cam.y);
                 float z2 = (float) (cz - cam.z);
-                buf.vertex(mat, x1, y1, z1).color(r, g, b, af).normal(0, 1, 0);
-                buf.vertex(mat, x2, y2, z2).color(r, g, b, af * 0.65f).normal(0, 1, 0);
+                buf.vertex(mat, x1, y1, z1).color(r, g, b, af).normal(0, 1, 0).lineWidth(2.0f);
+                buf.vertex(mat, x2, y2, z2).color(r, g, b, af * 0.65f).normal(0, 1, 0).lineWidth(2.0f);
 
                 px = cx; py = cy; pz = cz;
             }

@@ -88,7 +88,7 @@ public final class WorldMarkers {
                              float x1, float y1, float z1,
                              float x2, float y2, float z2,
                              float r, float g, float b, float a) {
-        buf.vertex(mat, x1, y1, z1).color(r, g, b, a).normal(0, 1, 0);
-        buf.vertex(mat, x2, y2, z2).color(r, g, b, a).normal(0, 1, 0);
+        buf.vertex(mat, x1, y1, z1).color(r, g, b, a).normal(0, 1, 0).lineWidth(2.0f);
+        buf.vertex(mat, x2, y2, z2).color(r, g, b, a).normal(0, 1, 0).lineWidth(2.0f);
     }
 }

@@ -77,9 +77,9 @@ public final class EchoGhostReplay {
             if (i > playIndex) break;
             float alpha = 0.25f + 0.5f * t;
             buf.vertex(mat, (float) (rx[a] + offsetX - cam.x), (float) (ry[a] - cam.y), (float) (rz[a] + offsetZ - cam.z))
-                    .color(0.6f, 0.9f, 1f, alpha).normal(0, 1, 0);
+                    .color(0.6f, 0.9f, 1f, alpha).normal(0, 1, 0).lineWidth(2.0f);
             buf.vertex(mat, (float) (rx[b] + offsetX - cam.x), (float) (ry[b] - cam.y), (float) (rz[b] + offsetZ - cam.z))
-                    .color(0.6f, 0.9f, 1f, alpha * 0.8f).normal(0, 1, 0);
+                    .color(0.6f, 0.9f, 1f, alpha * 0.8f).normal(0, 1, 0).lineWidth(2.0f);
         }
     }
 }

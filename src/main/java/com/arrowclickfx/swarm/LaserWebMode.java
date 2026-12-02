@@ -75,9 +75,9 @@ public final class LaserWebMode {
                 double[] b = pts[ed[1]];
                 float r = 1f, g = 0.2f + pulse * 0.3f, bl = 0.3f;
                 buf.vertex(mat, (float) (a[0] - cam.x), (float) (a[1] - cam.y), (float) (a[2] - cam.z))
-                        .color(r, g, bl, 0.7f).normal(0, 1, 0);
+                        .color(r, g, bl, 0.7f).normal(0, 1, 0).lineWidth(2.0f);
                 buf.vertex(mat, (float) (b[0] - cam.x), (float) (b[1] - cam.y), (float) (b[2] - cam.z))
-                        .color(r, g, bl, 0.45f).normal(0, 1, 0);
+                        .color(r, g, bl, 0.45f).normal(0, 1, 0).lineWidth(2.0f);
             }
             // tethers from nearby agents
             int n = CursorSwarmManager.getAgentCount();
@@ -86,9 +86,9 @@ public final class LaserWebMode {
                 float ay = (float) CursorSwarmManager.getY(i);
                 float az = (float) CursorSwarmManager.getZ(i);
                 buf.vertex(mat, (float) (ax - cam.x), (float) (ay - cam.y), (float) (az - cam.z))
-                        .color(0.2f, 0.9f, 1f, 0.35f).normal(0, 1, 0);
+                        .color(0.2f, 0.9f, 1f, 0.35f).normal(0, 1, 0).lineWidth(2.0f);
                 buf.vertex(mat, (float) (ex - cam.x), (float) (ey - cam.y), (float) (ez - cam.z))
-                        .color(1f, 0.3f, 0.4f, 0.25f).normal(0, 1, 0);
+                        .color(1f, 0.3f, 0.4f, 0.25f).normal(0, 1, 0).lineWidth(2.0f);
             }
         }
     }
