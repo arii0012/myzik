@@ -342,7 +342,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
         ctx.drawText(textRenderer, ver, vx + 5, y + 13, 0xFF7A8494, false);
 
         // tabs as premium pills
-        String[] pages = {"Старт", "Рой", "Модуль", "Эффекты", "Вид", "Помощь"};
+        String[] pages = {"Главн.", "Рой", "Бой", "FX", "Вид", "Пом."};
         int tx = x + 14;
         int pillY = y + 44;
         for (int i = 0; i < pages.length; i++) {
