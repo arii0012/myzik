@@ -106,6 +106,14 @@ public final class CursorSwarmManager {
     public static boolean isManualMiningTarget() { return manualMiningTarget; }
     public static boolean isManualFocusTarget() { return manualFocusTarget; }
 
+    public static void assignTarget(Entity e) {
+        if (e == null || e.isRemoved()) return;
+        focusTarget = e;
+        manualFocusTarget = true;
+        defenseFocus = false;
+        focusUntil = Long.MAX_VALUE;
+    }
+
     public static void setFocusTarget(Entity e, long durationMs) {
         focusTarget = e;
         manualFocusTarget = false;

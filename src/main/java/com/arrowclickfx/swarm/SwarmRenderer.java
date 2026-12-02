@@ -3,6 +3,7 @@ package com.arrowclickfx.swarm;
 import com.arrowclickfx.anim.RibbonTrailRenderer;
 import com.arrowclickfx.audio.AudioReactiveEngine;
 import com.arrowclickfx.client.ArrowClickFXClient;
+import com.arrowclickfx.ability.CursorAbilityManager;
 import com.arrowclickfx.config.ModConfig;
 import com.arrowclickfx.util.RenderSafety;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
@@ -131,6 +132,7 @@ public final class SwarmRenderer {
             if (visualForm == SwarmVisualForm.GHOUL_KAGUNE) {
                 SwarmKagunePhysics.render(matrices, consumers, cam, time);
             }
+            renderAbilityConstructs(matrices, consumers, cam, time);
 
             if ((cfg.swarmAscensionTier >= 4 || SwarmLiftAssist.isActive()) && MinecraftClient.getInstance().player != null) {
                 renderAscension(matrices, consumers, cam, time, Math.max(4, cfg.swarmAscensionTier));
@@ -215,6 +217,59 @@ public final class SwarmRenderer {
                 matrices.pop();
             }
         } catch (Throwable ignored) {
+        }
+    }
+
+    private static void renderAbilityConstructs(MatrixStack matrices, VertexConsumerProvider consumers,
+                                                Vec3d camera, float time) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.player == null) return;
+        VertexConsumer buffer = consumers.getBuffer(RenderLayers.lines());
+        Matrix4f mat = matrices.peek().getPositionMatrix();
+        Entity held = CursorAbilityManager.getTelekineticTarget();
+        if (held != null && !held.isRemoved()) {
+            Vec3d look = mc.player.getRotationVec(1.0f);
+            double sx = mc.player.getX() + look.x * 0.42 - camera.x;
+            double sy = mc.player.getY() + mc.player.getHeight() * 0.72 - camera.y;
+            double sz = mc.player.getZ() + look.z * 0.42 - camera.z;
+            double tx = held.getX() - camera.x;
+            double ty = held.getY() + held.getHeight() * 0.55 - camera.y;
+            double tz = held.getZ() - camera.z;
+            float pulse = 0.72f + 0.22f * (float) Math.sin(time * 5.0f);
+            bufLine(buffer, mat, (float)sx,(float)sy,(float)sz,(float)tx,(float)ty,(float)tz,
+                    1.0f,0.72f,0.28f,pulse);
+            for (int finger = -1; finger <= 1; finger++) {
+                float fx = (float)tx + finger * 0.34f;
+                float fz = (float)tz + 0.18f;
+                bufLine(buffer, mat, fx, (float)ty - 0.38f, fz,
+                        (float)tx, (float)ty + 0.08f, (float)tz, 1.0f,0.82f,0.42f,pulse * 0.88f);
+            }
+        }
+        if (CursorAbilityManager.isHandFlightVisualActive()) {
+            double px = mc.player.getX() - camera.x;
+            double py = mc.player.getY() - camera.y - 0.12;
+            double pz = mc.player.getZ() - camera.z;
+            float[][] palm = {{-0.72f,0f,-0.48f},{0.72f,0f,-0.48f},{0.78f,0f,0.34f},
+                    {-0.78f,0f,0.34f},{-0.72f,0f,-0.48f}};
+            for (int i=0;i<palm.length-1;i++) bufLine(buffer,mat,
+                    (float)px+palm[i][0],(float)py,(float)pz+palm[i][2],
+                    (float)px+palm[i+1][0],(float)py,(float)pz+palm[i+1][2],
+                    0.48f,0.82f,1.0f,0.82f);
+            for (int i=0;i<5;i++) {
+                float x = -0.62f + i * 0.31f;
+                float z = -0.48f - (float)Math.sin(i * Math.PI / 4.0) * 0.32f;
+                bufLine(buffer,mat,(float)px+x,(float)py,(float)pz+z,
+                        (float)px+x*1.12f,(float)py+0.12f,(float)pz+z-0.42f,
+                        0.60f,0.88f,1.0f,0.76f);
+            }
+            float glow = 0.24f + 0.10f * (float)Math.sin(time * 3.2f);
+            for (int i=0;i<20;i++) {
+                float a0=(float)(i*Math.PI*2/20+time*0.4f);
+                float a1=(float)((i+1)*Math.PI*2/20+time*0.4f);
+                bufLine(buffer,mat,(float)px+(float)Math.cos(a0)*0.92f,(float)py-0.04f,(float)pz+(float)Math.sin(a0)*0.92f,
+                        (float)px+(float)Math.cos(a1)*0.92f,(float)py-0.04f,(float)pz+(float)Math.sin(a1)*0.92f,
+                        0.38f,0.78f,1.0f,glow);
+            }
         }
     }
 

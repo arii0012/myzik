@@ -6,7 +6,7 @@ import java.util.List;
 public enum AbilityCategory {
     ARTIFICIAL("Искусственные", "✧", List.of(CursorAbility.DOMINION, CursorAbility.SKY_BRIDGE)),
     NATURE("Природные", "❋", List.of(CursorAbility.METEOR, CursorAbility.TORNADO)),
-    TELEKINESIS("Телекинез", "✥", List.of(CursorAbility.GOD_HAND)),
+    TELEKINESIS("Телекинез", "✥", List.of(CursorAbility.GOD_HAND, CursorAbility.LONG_REACH, CursorAbility.HAND_FLIGHT)),
     COMBAT("Бой", "⚔", List.of(CursorAbility.SPATIAL_DASH, CursorAbility.NOVA)),
     SAFE("Сейф", "◈", List.of(CursorAbility.DOME, CursorAbility.GUARDIAN));
 

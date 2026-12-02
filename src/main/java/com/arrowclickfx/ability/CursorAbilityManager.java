@@ -6,7 +6,10 @@ import com.arrowclickfx.swarm.CursorSwarmManager;
 import com.arrowclickfx.swarm.DeflectorDome;
 import com.arrowclickfx.swarm.SwarmLiftAssist;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.Box;
@@ -28,6 +31,8 @@ public final class CursorAbilityManager {
     private static Vec3d target = Vec3d.ZERO;
     private static int flightTicks;
     private static int cooldown;
+    private static Entity telekineticTarget;
+    private static int handFlightVisualTicks;
 
     private CursorAbilityManager() {}
 
@@ -37,6 +42,8 @@ public final class CursorAbilityManager {
         }
         SwarmEnergyManager.tick(client);
         if (cooldown > 0) cooldown--;
+        if (handFlightVisualTicks > 0 && !SwarmLiftAssist.isActive()) handFlightVisualTicks = 0;
+        else if (handFlightVisualTicks > 0) handFlightVisualTicks--;
         boolean down = client.currentScreen == null && ArrowClickFXClient.abilityUseKey != null && ArrowClickFXClient.abilityUseKey.isPressed();
         if (down && !useWasDown && cooldown == 0) begin(client);
         if (down && channeling) updateChannel(client);
@@ -94,9 +101,35 @@ public final class CursorAbilityManager {
             CustomParticleEngine.spawnBurst(player.getX(), player.getY() + 1.0, player.getZ(), 42, 0xFF65DFFF);
             cooldown = 24;
         } else if (active == CursorAbility.GOD_HAND) {
-            CursorSwarmManager.commandAttackVisibleTargets(client);
-            CustomParticleEngine.spawnBurst(player.getX(), player.getY() + 1.0, player.getZ(), 54, 0xFFFFC56B);
-            cooldown = 30;
+            telekineticTarget = client.crosshairTarget instanceof EntityHitResult hit
+                    && hit.getEntity() instanceof LivingEntity living && living.isAlive()
+                    ? living : findReachTarget(client, 8.0);
+            if (telekineticTarget != null) {
+                CursorSwarmManager.assignTarget(telekineticTarget);
+                channeling = true;
+                CustomParticleEngine.spawnBurst(telekineticTarget.getX(),
+                        telekineticTarget.getY() + telekineticTarget.getHeight() * 0.5,
+                        telekineticTarget.getZ(), 28, 0xFFFFC56B);
+            } else {
+                CustomParticleEngine.spawnBurst(player.getX(), player.getY() + 1.0, player.getZ(),
+                        18, 0xFFFFC56B);
+                cooldown = 12;
+            }
+        } else if (active == CursorAbility.LONG_REACH) {
+            LivingEntity found = findReachTarget(client, 8.0);
+            if (found != null) {
+                CursorSwarmManager.assignTarget(found);
+                CustomParticleEngine.spawnBurst(found.getX(), found.getY() + found.getHeight() * 0.5,
+                        found.getZ(), 22, 0xFF75DFFF);
+            } else {
+                CustomParticleEngine.spawnBurst(player.getX(), player.getY() + 1.0, player.getZ(),
+                        12, 0xFF75DFFF);
+            }
+            cooldown = 18;
+        } else if (active == CursorAbility.HAND_FLIGHT) {
+            SwarmLiftAssist.activate(client);
+            handFlightVisualTicks = SwarmLiftAssist.isActive() ? 260 : 0;
+            cooldown = 40;
         } else if (active == CursorAbility.NOVA) {
             target = new Vec3d(player.getX(), player.getY() + 0.9, player.getZ());
             flightTicks = 36;
@@ -141,11 +174,37 @@ public final class CursorAbilityManager {
             player.setVelocity(v.x * 0.88, Math.max(0.48, v.y), v.z * 0.88);
             if (client.world.getTime() % 5 == 0)
                 CustomParticleEngine.spawnBurst(player.getX(), player.getY() - 0.2, player.getZ(), 3, 0xFF72DFFF);
+        } else if (active == CursorAbility.GOD_HAND) {
+            if (telekineticTarget == null || telekineticTarget.isRemoved()
+                    || (telekineticTarget instanceof LivingEntity living && !living.isAlive())
+                    || !SwarmEnergyManager.spend(0.035f)) {
+                channeling = false;
+                return;
+            }
+            Vec3d center = new Vec3d(telekineticTarget.getX(),
+                    telekineticTarget.getY() + telekineticTarget.getHeight() * 0.55,
+                    telekineticTarget.getZ());
+            double time = client.world.getTime() * 0.12;
+            for (int i = 0; i < count; i++) {
+                double angle = time + i * Math.PI * 2.0 / Math.max(1, count);
+                double radius = 0.75 + (i % 4) * 0.10;
+                CursorSwarmManager.setAgentPosition(i, center.add(Math.cos(angle) * radius,
+                        Math.sin(angle * 2.0) * 0.42, Math.sin(angle) * radius));
+            }
+            if (client.world.getTime() % 6 == 0)
+                CustomParticleEngine.spawnBurst(center.x, center.y, center.z, 3, 0xFFFFC56B);
         }
     }
 
     private static void end(MinecraftClient client) {
         channeling = false;
+        if (active == CursorAbility.GOD_HAND) {
+            if (telekineticTarget != null && !telekineticTarget.isRemoved())
+                CustomParticleEngine.spawnBurst(telekineticTarget.getX(),
+                        telekineticTarget.getY() + telekineticTarget.getHeight() * 0.5,
+                        telekineticTarget.getZ(), 18, 0xFFFFD27A);
+            telekineticTarget = null;
+        }
         if (active == CursorAbility.DOMINION) {
             PlayerEntity player = client.player;
             Vec3d direction = player.getRotationVec(1.0f).normalize().multiply(0.85);
@@ -296,8 +355,39 @@ public final class CursorAbilityManager {
         }
     }
 
+    private static LivingEntity findReachTarget(MinecraftClient client, double reach) {
+        if (client.player == null || client.world == null) return null;
+        PlayerEntity player = client.player;
+        Vec3d look = player.getRotationVec(1.0f).normalize();
+        Vec3d eye = player.getEyePos();
+        Box search = player.getBoundingBox().stretch(look.multiply(reach)).expand(1.0);
+        LivingEntity best = null;
+        double bestDistance = reach * reach;
+        for (Entity entity : client.world.getOtherEntities(player, search,
+                e -> e instanceof LivingEntity living && living.isAlive())) {
+            if (!(entity instanceof LivingEntity living) || !player.canSee(living)) continue;
+            Vec3d delta = living.getBoundingBox().getCenter().subtract(eye);
+            double distance = delta.lengthSquared();
+            if (distance > bestDistance || distance < 1.0e-5) continue;
+            if (delta.normalize().dotProduct(look) < 0.94) continue;
+            best = living;
+            bestDistance = distance;
+        }
+        return best;
+    }
+
+    public static Entity getTelekineticTarget() {
+        return channeling && active == CursorAbility.GOD_HAND ? telekineticTarget : null;
+    }
+
+    public static boolean isHandFlightVisualActive() {
+        return active == CursorAbility.HAND_FLIGHT && handFlightVisualTicks > 0 && SwarmLiftAssist.isActive();
+    }
+
     public static void reset() {
         channeling = false; useWasDown = false; flightTicks = 0; cooldown = 0;
+        telekineticTarget = null;
+        handFlightVisualTicks = 0;
         SwarmEnergyManager.reset();
     }
 

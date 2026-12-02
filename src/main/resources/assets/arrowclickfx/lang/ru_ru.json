@@ -16,5 +16,5 @@
   "key.arrowclickfx.attack_all": "Атаковать всех видимых врагов",
   "key.arrowclickfx.scaffold": "Удерживать Z: ставить блоки под ногами",
   "key.arrowclickfx.ability_activate": "Активировать выбранную способность (R)",
-  "key.arrowclickfx.shield_b": "Удерживать B: защитный купол"
+  "key.arrowclickfx.shield_b": "Удерживать B: защитный купол",\n  "ability.arrowclickfx.long_reach": "Дальняя наводка",\n  "ability.arrowclickfx.hand_flight": "Полёт на ладони курсоров"
 }
