@@ -84,7 +84,7 @@ public final class CursorAbilityManager {
             for (int i = 0; i < count; i++) {
                 double a = t + i * Math.PI * 2.0 / Math.max(1, count);
                 double radius = 2.15 + 0.12 * Math.sin(a * 3.0);
-                Vec3d p = player.getPos().add(0, 1.05, 0)
+                Vec3d p = new Vec3d(player.getX(), player.getY(), player.getZ()).add(0, 1.05, 0)
                         .add(right.multiply(Math.cos(a) * radius))
                         .add(0, Math.sin(a) * radius, 0);
                 CursorSwarmManager.setAgentPosition(i, p);
@@ -96,7 +96,7 @@ public final class CursorAbilityManager {
             for (int i = 0; i < count; i++) {
                 double a = time + i * Math.PI * 2.0 / Math.max(1, count);
                 double radius = 0.8 + (i % 5) * 0.07;
-                Vec3d p = player.getPos().add(0, -0.65 + (i % 7) * 0.13, 0)
+                Vec3d p = new Vec3d(player.getX(), player.getY(), player.getZ()).add(0, -0.65 + (i % 7) * 0.13, 0)
                         .add(Math.cos(a) * radius, 0, Math.sin(a) * radius)
                         .add(look.multiply((i % 9) * 0.05));
                 CursorSwarmManager.setAgentPosition(i, p);
@@ -167,7 +167,7 @@ public final class CursorAbilityManager {
             for (int i = 0; i < count; i++) {
                 double a = client.world.getTime() * 0.35 + i * Math.PI * 2.0 / Math.max(1, count);
                 double back = (i % 12) * 0.22 + 0.8;
-                Vec3d p = player.getPos().add(0, 0.8 + Math.sin(a) * 0.4, 0)
+                Vec3d p = new Vec3d(player.getX(), player.getY(), player.getZ()).add(0, 0.8 + Math.sin(a) * 0.4, 0)
                         .subtract(look.multiply(back)).add(right.multiply(Math.cos(a) * 0.8));
                 CursorSwarmManager.setAgentPosition(i, p);
             }
