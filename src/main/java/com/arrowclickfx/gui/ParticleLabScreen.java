@@ -54,58 +54,13 @@ public final class ParticleLabScreen extends Screen {
                 width / 2, top + 286, 0xFF9FB2C8);
     }
 
-    private void cycle(int direction) {
+    private static <T extends Enum<T>> T step(T value, int direction) {\n        T[] all = value.getDeclaringClass().getEnumConstants();\n        return all[(value.ordinal() + (direction > 0 ? 1 : all.length - 1)) % all.length];\n    }\n\n    private void cycle(int direction) {
         ModConfig c = cfg();
-        switch (selected) {
-            case 0 -> c.particleShape = (c.particleShape == null ? CustomParticleEngine.Shape.NEON_SPARKS : c.particleShape).cycle(direction);
-            case 1 -> c.particlePhysics = (c.particlePhysics == null ? CustomParticleEngine.Physics.BURST : c.particlePhysics).cycle(direction);
-            case 2 -> c.particleAmount = (c.particleAmount == null ? CustomParticleEngine.Amount.MED : c.particleAmount).cycle(direction);
-            case 3 -> c.particleColorMode = (c.particleColorMode == null ? CustomParticleEngine.ColorMode.PRESET : c.particleColorMode).cycle(direction);
-        }
+        c.particleShape = step(c.particleShape == null ? CustomParticleEngine.Shape.NEON_SPARKS : c.particleShape, direction);
+        if (selected == 1) c.particlePhysics = step(c.particlePhysics == null ? CustomParticleEngine.Physics.BURST : c.particlePhysics, direction);
+        if (selected == 2) c.particleAmount = step(c.particleAmount == null ? CustomParticleEngine.Amount.MED : c.particleAmount, direction);
+        if (selected == 3) c.particleColorMode = step(c.particleColorMode == null ? CustomParticleEngine.ColorMode.PRESET : c.particleColorMode, direction);
+        if (selected == 0) c.particlePhysics = c.particlePhysics;
         c.save();
     }
 
-    @Override
-    public boolean mouseClicked(Click click, boolean doubled) {
-        int panelW = Math.min(430, width - 28);
-        int left = (width - panelW) / 2;
-        int top = Math.max(24, (height - 300) / 2);
-        int row = (int) ((click.y() - (top + 66)) / 43);
-        if (click.button() == 0 && row >= 0 && row < 4 && click.x() >= left + 14 && click.x() <= left + panelW - 14) {
-            selected = row;
-            cycle(click.x() < width / 2.0 ? -1 : 1);
-            return true;
-        }
-        if (click.button() == 0 && click.y() >= top + 246 && click.y() <= top + 276) {
-            cfg().particlesEnabled = !cfg().particlesEnabled;
-            cfg().save();
-            return true;
-        }
-        return super.mouseClicked(click, doubled);
-    }
-
-    @Override
-    public boolean keyPressed(net.minecraft.client.input.KeyInput input) {
-        int key = input.key();
-        if (key == GLFW.GLFW_KEY_UP) { selected = (selected + 3) % 4; return true; }
-        if (key == GLFW.GLFW_KEY_DOWN) { selected = (selected + 1) % 4; return true; }
-        if (key == GLFW.GLFW_KEY_LEFT) { cycle(-1); return true; }
-        if (key == GLFW.GLFW_KEY_RIGHT) { cycle(1); return true; }
-        if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) {
-            var client = net.minecraft.client.MinecraftClient.getInstance();
-            if (client.player != null && client.world != null && cfg().particlesEnabled) {
-                CustomParticleEngine.spawnBurst(client.player.getX(), client.player.getY() + 1.0,
-                        client.player.getZ(), 28, cfg().accentColor);
-            }
-            return true;
-        }
-        if (key == GLFW.GLFW_KEY_ESCAPE) {
-            cfg().save();
-            net.minecraft.client.MinecraftClient.getInstance().setScreen(parent);
-            return true;
-        }
-        return super.keyPressed(input);
-    }
-
-    @Override public boolean shouldPause() { return false; }
-}
