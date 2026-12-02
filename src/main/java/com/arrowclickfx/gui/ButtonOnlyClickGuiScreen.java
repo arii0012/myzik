@@ -394,8 +394,8 @@ public class ButtonOnlyClickGuiScreen extends Screen {
     @Override
     protected void init() {
         ModConfig config = cfg();
-        panelW = Math.max(420, Math.min(560, width - 24));
-        panelH = Math.max(340, Math.min(440, height - 24));
+        panelW = Math.max(320, Math.min(560, width - 24));
+        panelH = Math.max(300, Math.min(440, height - 24));
         panelX = config.menuX < 0 ? (width - panelW) / 2 : config.menuX;
         panelY = config.menuY < 0 ? (height - panelH) / 2 : config.menuY;
         panelX = Math.max(0, Math.min(width - panelW, panelX));
@@ -447,6 +447,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
         // Quiet vertical navigation. Each page has one clear purpose.
         ctx.fill(x + 10, y + 54, x + 130, y + panelH - 34, 0x5518202D);
         String[] pages = {"Главная", "Рой", "Бой", "Защита", "Предметы", "Полёт", "Эффекты", "Курсоры", "Обзор", "Клавиши"};
+        String[] pageNumbers = {"01", "02", "03", "04", "05", "06", "07", "08", "09", "10"};
         String[] subtitles = {
                 "Основные переключатели и сохранение",
                 "Построение, размер и дистанция",
@@ -466,9 +467,11 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                 ctx.fill(x + 14, itemY - 4, x + 124, itemY + 22, 0x552D9FC2);
                 ctx.fill(x + 14, itemY - 4, x + 17, itemY + 22, 0xFF000000 | accent);
             }
-            ctx.drawText(textRenderer, uiText(pages[i]), x + 27, itemY + 1,
+            ctx.drawText(textRenderer, uiText(pageNumbers[i]), x + 20, itemY + 1,
+                    selected ? (0xFF000000 | accent) : 0xFF65758A, selected);
+            ctx.drawText(textRenderer, uiText(pages[i]), x + 45, itemY + 1,
                     selected ? 0xFFF0F7FF : 0xFF9AA5B4, selected);
-            if (selected) ctx.fill(x + 27, itemY + 18, x + 112, itemY + 19, 0x663FAFD0);
+            if (selected) ctx.fill(x + 45, itemY + 18, x + 118, itemY + 19, 0x663FAFD0);
         }
 
         ctx.fill(x + 138, y + 54, x + 139, y + panelH - 34, 0x22FFFFFF);
@@ -714,7 +717,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
 
         int x = panelX;
         int y = panelY;
-        if (button == 0 && mouseY >= y + 4 && mouseY <= y + 36
+        if (button == 0 && mouseY >= y + 4 && mouseY <= y + 48
                 && mouseX >= x && mouseX <= x + panelW) {
             dragging = true;
             dragOffsetX = mouseX - panelX;
@@ -779,7 +782,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
             int viewport = panelH - 132;
             int maxScroll = Math.max(0, buttons.size() * (btnH + 5) - viewport);
             targetScroll = Math.max(0f, Math.min((float) maxScroll,
-                    targetScroll - (float) (verticalAmount * (btnH + btnGap) * 2.4)));
+                    targetScroll - (float) (verticalAmount * (btnH + btnGap) * 2.2)));
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
