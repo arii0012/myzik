@@ -124,6 +124,12 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                         () -> c.swarmMiningEnabled = !c.swarmMiningEnabled, null);
                 addToggle("mineores", () -> "В первую очередь руды  " + onOff(c.swarmMineOres),
                         () -> c.swarmMineOres = !c.swarmMineOres, null);
+                addToggle("manualOrders", () -> "Только по моим командам  " + onOff(c.swarmManualOrdersOnly),
+                        () -> c.swarmManualOrdersOnly = !c.swarmManualOrdersOnly, null);
+                addToggle("autoAttack", () -> "Автоматически выбирать мобов  " + onOff(c.swarmAutoAttack),
+                        () -> c.swarmAutoAttack = !c.swarmAutoAttack, null);
+                addToggle("autoMine", () -> "Самостоятельно искать блоки  " + onOff(c.swarmAutoMine),
+                        () -> c.swarmAutoMine = !c.swarmAutoMine, null);
                 addAction("assignTarget", () -> "§b⌖ Назначить цель под прицелом",
                         () -> {
                             boolean assigned = CursorSwarmManager.assignCrosshairTarget(MinecraftClient.getInstance());
@@ -141,6 +147,10 @@ public class ButtonOnlyClickGuiScreen extends Screen {
             case 3 -> {
                 addToggle("bridge", () -> "Помощник строительства  " + onOff(c.blueprintAssistEnabled),
                         () -> c.blueprintAssistEnabled = !c.blueprintAssistEnabled, null);
+                addToggle("placeOnOrder", () -> "Ставить блоки только по команде  " + onOff(!c.autoPlace),
+                        () -> c.autoPlace = !c.autoPlace, null);
+                addToggle("manualPlace", () -> "Разрешить помощь со строительством  " + onOff(c.canPlaceBlocks),
+                        () -> c.canPlaceBlocks = !c.canPlaceBlocks, null);
                 addToggle("clutchwater", () -> "Спасение водой  " + onOff(c.clutchWaterBucket),
                         () -> c.clutchWaterBucket = !c.clutchWaterBucket, null);
                 addToggle("clutchweb", () -> "Спасение паутиной  " + onOff(c.clutchCobweb),
