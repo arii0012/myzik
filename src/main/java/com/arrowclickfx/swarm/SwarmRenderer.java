@@ -46,7 +46,7 @@ public final class SwarmRenderer {
                     * ascension * cinematicBoost;
 
             if (count > 0) {
-                if (cfg.swarmRibbonTrails && count <= 96) {
+                if (cfg.swarmRibbonTrails && count <= 72) {
                     RibbonTrailRenderer.capture();
                     RibbonTrailRenderer.render(matrices, consumers, cam, time * visualTempo);
                 }
@@ -80,6 +80,9 @@ public final class SwarmRenderer {
 
                     if (worker) {
                         drawMiningWorker(buffer, mat, r, g, b, a);
+                    } else if (count > 120) {
+                        // Dense swarms use the lightweight glyph path to keep frame time stable.
+                        drawMinimal(buffer, mat, r, g, b, a);
                     } else {
                         switch (style) {
                             case ANIME -> drawAnime(buffer, mat, r, g, b, a);
@@ -92,7 +95,7 @@ public final class SwarmRenderer {
                             default -> drawCrystal(buffer, mat, r, g, b, a);
                         }
                     }
-                    if (cfg.additiveGlow && (count <= 24 || i % 3 == 0)) {
+                    if (cfg.additiveGlow && (count <= 24 || (count <= 120 && i % 3 == 0))) {
                         drawHalo(buffer, mat, time * visualTempo, CursorSwarmManager.getPhase(i), r, g, b, a);
                     }
                     matrices.pop();
