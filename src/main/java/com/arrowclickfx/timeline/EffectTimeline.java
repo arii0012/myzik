@@ -119,6 +119,28 @@ public final class EffectTimeline {
     public static int cueCount() { return cues.size(); }
     public static boolean isPlaying() { return playbackIndex >= 0; }
 
+    public static int lastDelayTicks() {
+        return cues.isEmpty() ? 6 : cues.get(cues.size() - 1).delayTicks;
+    }
+
+    public static int lastAmount() {
+        return cues.isEmpty() ? 8 : cues.get(cues.size() - 1).amount;
+    }
+
+    public static void adjustLastDelay(int delta) {
+        if (cues.isEmpty()) return;
+        Cue cue = cues.get(cues.size() - 1);
+        cue.delayTicks = Math.max(0, Math.min(200, cue.delayTicks + delta));
+        save();
+    }
+
+    public static void adjustLastAmount(int delta) {
+        if (cues.isEmpty()) return;
+        Cue cue = cues.get(cues.size() - 1);
+        cue.amount = Math.max(1, Math.min(40, cue.amount + delta));
+        save();
+    }
+
     private static void save() {
         Path temp = FILE.resolveSibling(FILE.getFileName() + ".tmp");
         try {
