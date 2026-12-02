@@ -34,6 +34,7 @@ public final class ToastManager {
     private ToastManager() {}
 
     public static void push(String title, String value) {
+        if (ArrowClickFXClient.CONFIG != null && !ArrowClickFXClient.CONFIG.toastNotificationsEnabled) return;
         Toast t = pool.isEmpty() ? new Toast() : pool.remove(pool.size() - 1);
         t.title = title;
         t.value = value;
