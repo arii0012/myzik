@@ -94,6 +94,9 @@ public final class CustomParticleEngine {
     private static final Random RND = new Random();
     private static long lastNs = 0;
     private static int aliveCount = 0;
+    private static int adaptiveCap = MAX;
+    private static float budgetScale = 1.0f;
+    private static long lastBudgetCheckNs = 0L;
 
     private CustomParticleEngine() {}
 
@@ -107,7 +110,8 @@ public final class CustomParticleEngine {
     public static void spawnBurst(double cx, double cy, double cz, int n, int baseColor) {
         ModConfig cfg = ArrowClickFXClient.CONFIG;
         if (!cfg.particlesEnabled) return;
-        int cap = cfg.particleAmount != null ? cfg.particleAmount.max : Amount.MED.max;
+        int configuredCap = cfg.particleAmount != null ? cfg.particleAmount.max : Amount.MED.max;
+        int cap = Math.min(configuredCap, adaptiveCap);
         int spawned = 0;
         for (int i = 0; i < MAX && spawned < n; i++) {
             if (alive[i] != 0) continue;
@@ -156,6 +160,30 @@ public final class CustomParticleEngine {
         lastNs = now;
         dt = AnimationEngine.clampDt(dt);
         dt = Math.min(dt * 3f, 0.08f);
+
+        int configuredCap = cfg.particleAmount != null ? cfg.particleAmount.max : Amount.MED.max;
+        if (!cfg.reduceParticlesWhenLowFps) {
+            budgetScale = 1.0f;
+            adaptiveCap = configuredCap;
+        } else if (now - lastBudgetCheckNs >= 500_000_000L) {
+            int fps = client.getCurrentFps();
+            float targetScale = budgetScale;
+            int threshold = Math.max(20, Math.min(120, cfg.lowFpsThreshold));
+            if (fps < threshold) targetScale = fps < threshold * 0.72f ? 0.35f : 0.65f;
+            else if (fps > threshold + 15) targetScale = 1.0f;
+            budgetScale += (targetScale - budgetScale) * 0.35f;
+            adaptiveCap = Math.max(64, Math.min(configuredCap, (int) (configuredCap * budgetScale)));
+            lastBudgetCheckNs = now;
+        }
+        if (aliveCount > adaptiveCap) {
+            int excess = aliveCount - adaptiveCap;
+            for (int i = MAX - 1; i >= 0 && excess > 0; i--) {
+                if (alive[i] != 0) {
+                    alive[i] = 0;
+                    excess--;
+                }
+            }
+        }
 
         Physics phys = cfg.particlePhysics != null ? cfg.particlePhysics : Physics.BURST;
         double px = client.player.getX();
