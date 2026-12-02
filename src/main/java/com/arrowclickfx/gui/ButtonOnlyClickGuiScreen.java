@@ -310,6 +310,18 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                         () -> c.maxArrows = Math.min(200, c.maxArrows + 10),
                         () -> c.maxArrows = Math.max(20, c.maxArrows - 10),
                         d -> c.maxArrows = Math.max(20, Math.min(200, c.maxArrows + (d > 0 ? 10 : -10))), null);
+                addWheel("glowstrength", () -> "Сила свечения  §b" + String.format(java.util.Locale.ROOT, "%.1f", c.glowStrength),
+                        () -> c.glowStrength = Math.min(2.5f, c.glowStrength + 0.1f),
+                        () -> c.glowStrength = Math.max(0.1f, c.glowStrength - 0.1f),
+                        d -> c.glowStrength = Math.max(0.1f, Math.min(2.5f, c.glowStrength + (d > 0 ? 0.1f : -0.1f))), null);
+                addWheel("trailength", () -> "Длина шлейфа  §d" + String.format(java.util.Locale.ROOT, "%.1f", c.trailLength),
+                        () -> c.trailLength = Math.min(2.0f, c.trailLength + 0.1f),
+                        () -> c.trailLength = Math.max(0.1f, c.trailLength - 0.1f),
+                        d -> c.trailLength = Math.max(0.1f, Math.min(2.0f, c.trailLength + (d > 0 ? 0.1f : -0.1f))), null);
+                addWheel("arrowsize", () -> "Размер эффектов  §e" + String.format(java.util.Locale.ROOT, "%.1f", c.arrowSize),
+                        () -> c.arrowSize = Math.min(2.5f, c.arrowSize + 0.1f),
+                        () -> c.arrowSize = Math.max(0.3f, c.arrowSize - 0.1f),
+                        d -> c.arrowSize = Math.max(0.3f, Math.min(2.5f, c.arrowSize + (d > 0 ? 0.1f : -0.1f))), null);
                 addToggle("glow", () -> "Свечение  " + onOff(c.enableGlow), () -> c.enableGlow = !c.enableGlow, null);
                 addToggle("trail", () -> "Шлейфы  " + onOff(c.enableTrail), () -> c.enableTrail = !c.enableTrail, null);
                 addToggle("singularityfx", () -> "Гравитационная аномалия  " + onOff(c.singularityVisualEnabled),
