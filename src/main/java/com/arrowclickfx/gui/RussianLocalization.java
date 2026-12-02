@@ -54,7 +54,10 @@ public final class RussianLocalization {
         Map.entry("Crystal", "Кристалл"), Map.entry("3D Crystal", "3D-кристалл"),
         Map.entry("Anime Cel", "Аниме"), Map.entry("Cyber Wire", "Кибер-сетка"),
         Map.entry("Retro 8-Bit", "Ретро 8-бит"), Map.entry("Spirit Blades", "Клинки духа"),
-        Map.entry("Spirit", "Дух")
+        Map.entry("Spirit", "Дух"),
+        Map.entry("Gravity FX", "Гравитационная аномалия"),
+        Map.entry("Tier", "Стадия"),
+        Map.entry("Environmental Resonance", "Реакция на окружение")
     );
 
     public static String translate(String source) {
@@ -92,6 +95,12 @@ public final class RussianLocalization {
             case "echo" -> "Записывает визуальный след движения для последующего повтора.";
             case "echoplay" -> "Воспроизводит сохранённый визуальный след.";
             case "parts" -> "Включает систему частиц.";
+            case "singularityfx" -> "Декоративная фиолетовая аномалия перед игроком. Не притягивает сущности и предметы, не наносит урон.";
+            case "environmentfx" -> "Добавляет небольшие цветные частицы рядом с водой, листвой и во время дождя.";
+            case "stepaura" -> "Оставляет короткие неоновые следы у ног во время движения.";
+            case "riftfx" -> "Добавляет короткий светящийся след при быстром беге. Только визуальный эффект.";
+            case "ascension" -> "Выбирает одну из пяти визуальных стадий роя: повышает яркость и выразительность свечения.";
+            case "letterbox" -> "Показывает кинематографические полосы сверху и снизу экрана при включённом F8.";
             case "shape" -> "Выбирает геометрию частиц.";
             case "phys" -> "Выбирает поведение частиц в полёте.";
             case "amount" -> "Меняет количество создаваемых частиц.";
