@@ -105,8 +105,13 @@ public class ButtonOnlyClickGuiScreen extends Screen {
             }
             case 1 -> {
                 addCycle("formation", () -> "Режим роя  §b" + (c.swarmFormation != null ? c.swarmFormation.label : "Рядом со мной"),
-                        () -> c.swarmFormation = (c.swarmFormation == null
-                                ? com.arrowclickfx.swarm.SwarmFormation.ORBIT : c.swarmFormation.next()), null);
+                        () -> {
+                            // Explicit formation selection takes precedence over the
+                            // legacy follow-behind toggle, which otherwise masks every mode.
+                            c.swarmFollowBehind = false;
+                            c.swarmFormation = (c.swarmFormation == null
+                                    ? com.arrowclickfx.swarm.SwarmFormation.ORBIT : c.swarmFormation.next());
+                        }, null);
                 addWheel("count", () -> "Количество курсоров  §a" + c.swarmCount,
                         () -> c.swarmCount = Math.min(250, c.swarmCount + 1),
                         () -> c.swarmCount = Math.max(1, c.swarmCount - 1),
