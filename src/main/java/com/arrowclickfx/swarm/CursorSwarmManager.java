@@ -52,6 +52,7 @@ public final class CursorSwarmManager {
     private static final Random RND = new Random();
     private static final List<LivingEntity> attackQueue = new ArrayList<>();
     private static int attackQueueCooldown;
+    private static boolean defenseFocus;
     private static boolean initialized = false;
 
     private static Entity focusTarget = null;
@@ -82,6 +83,7 @@ public final class CursorSwarmManager {
         alive = 0;
         initialized = false;
         focusTarget = null;
+        defenseFocus = false;
         manualFocusTarget = false;
         manualMiningTarget = false;
         attackCooldown = 0;
@@ -107,6 +109,7 @@ public final class CursorSwarmManager {
     public static void setFocusTarget(Entity e, long durationMs) {
         focusTarget = e;
         manualFocusTarget = false;
+        defenseFocus = false;
         focusUntil = System.currentTimeMillis() + durationMs;
     }
 
@@ -116,6 +119,7 @@ public final class CursorSwarmManager {
         if (client.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult hit
                 && hit.getEntity() instanceof LivingEntity living && living.isAlive()) {
             focusTarget = living;
+            defenseFocus = false;
             manualFocusTarget = true;
             focusUntil = Long.MAX_VALUE;
             return true;
@@ -137,8 +141,9 @@ public final class CursorSwarmManager {
     }
 
     public static void clearAssignedTarget() {
-        if (manualFocusTarget) focusTarget = null;
+        if (manualFocusTarget || defenseFocus) focusTarget = null;
         if (manualMiningTarget) miningPos = null;
+        defenseFocus = false;
         manualFocusTarget = false;
         manualMiningTarget = false;
     }
@@ -228,6 +233,16 @@ public final class CursorSwarmManager {
             manualFocusTarget = false;
         }
 
+        // Defensive response: prioritize a hostile that is actively targeting the player.
+        if (!manualFocusTarget && cfg.swarmDefendPlayer) {
+            LivingEntity aggressor = findHostileTargetingPlayer(world, player, cfg.combatScanRadius);
+            if (aggressor != null) {
+                focusTarget = aggressor;
+                defenseFocus = true;
+                focusUntil = System.currentTimeMillis() + 1800;
+            }
+        }
+
         // Auto-acquire target: nearest hostile in range
         if (focusTarget == null && cfg.combatEnabled && !cfg.swarmManualOrdersOnly && cfg.swarmAutoAttack) {
             focusTarget = findNearestHostile(world, player, cfg.combatScanRadius);
@@ -237,13 +252,13 @@ public final class CursorSwarmManager {
         // Cursor attacks rotate across nearby visible hostiles.
         // Vanilla reach and the integrated server still validate every hit.
         if (attackCooldown > 0) attackCooldown--;
-        if (canInteract && cfg.combatEnabled && (manualFocusTarget || !cfg.swarmManualOrdersOnly && cfg.swarmAutoAttack) && attackCooldown <= 0
+        if (canInteract && cfg.combatEnabled && (manualFocusTarget || defenseFocus || !cfg.swarmManualOrdersOnly && cfg.swarmAutoAttack) && attackCooldown <= 0
                 && player.getAttackCooldownProgress(0.5f) >= 0.90f
                 && (!Boolean.TRUE.equals(cfg.combatCriticalAssist) || player.isOnGround()
                     || SmartKillEngine.canCrit(player))) {
             LivingEntity nextTarget;
-            if (manualFocusTarget) {
-                // Keep the player's explicitly selected mob as the only target.
+            if (manualFocusTarget || defenseFocus) {
+                // Keep the selected or player-threatening mob as the only target.
                 // The swarm waits until vanilla attack reach/line-of-sight is valid;
                 // it must not silently switch to a different nearby hostile.
                 nextTarget = focusTarget instanceof LivingEntity assigned && assigned.isAlive()
@@ -407,6 +422,17 @@ public final class CursorSwarmManager {
         g = Math.min(255, Math.max(40, g + (i * 13) % 50 - 25));
         b = Math.min(255, Math.max(40, b + (i * 11) % 50 - 25));
         return 0xFF000000 | (r << 16) | (g << 8) | b;
+    }
+
+    private static LivingEntity findHostileTargetingPlayer(World world, PlayerEntity player, double radius) {
+        Box area = player.getBoundingBox().expand(Math.max(3.0, Math.min(32.0, radius)));
+        List<HostileEntity> hostiles = world.getEntitiesByClass(HostileEntity.class, area,
+                entity -> entity.isAlive() && !entity.isRemoved()
+                        && entity.getTarget() == player
+                        && entity.squaredDistanceTo(player) <= radius * radius);
+        if (hostiles.isEmpty()) return null;
+        hostiles.sort((a, b) -> Double.compare(a.squaredDistanceTo(player), b.squaredDistanceTo(player)));
+        return hostiles.get(0);
     }
 
     private static Entity findNearestHostile(World world, PlayerEntity player, double radius) {
