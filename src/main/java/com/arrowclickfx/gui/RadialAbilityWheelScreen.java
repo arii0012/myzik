@@ -45,6 +45,7 @@ public final class RadialAbilityWheelScreen extends Screen {
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
+        updatePointer(mouseX, mouseY);
         openVelocity += (1.0f - open) * 0.22f;
         openVelocity *= 0.72f;
         open += openVelocity;
