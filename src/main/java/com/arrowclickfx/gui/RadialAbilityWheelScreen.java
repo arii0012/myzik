@@ -4,7 +4,6 @@ import com.arrowclickfx.ability.CursorAbility;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
-import org.lwjgl.glfw.GLFW;
 
 /** Lightweight non-pausing radial selector. The selected ability is committed on release. */
 public final class RadialAbilityWheelScreen extends Screen {
@@ -25,13 +24,6 @@ public final class RadialAbilityWheelScreen extends Screen {
     @Override
     public boolean shouldPause() { return false; }
 
-    @Override
-    public void tick() {
-        super.tick();
-        if (client == null || !GLFW.glfwGetKey(client.getWindow().getHandle(), GLFW.GLFW_KEY_V).equals(GLFW.GLFW_PRESS)) {
-            // The client tick handler closes and commits the wheel when V is released.
-        }
-    }
 
     public void updatePointer(double mouseX, double mouseY) {
         float dx = (float) mouseX - width * 0.5f;
