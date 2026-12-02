@@ -32,7 +32,7 @@ public final class SwarmAmbientEffects {
 
         if (!cfg.particlesEnabled || !cfg.swarmEnabled) return;
         var player = client.player;
-        Vec3d pos = player.getPos();
+        Vec3d pos = new Vec3d(player.getX(), player.getY(), player.getZ());
         Vec3d look = player.getRotationVec(1f);
 
         // A decorative gravity-well illusion. It does not affect entities or items.
@@ -44,7 +44,8 @@ public final class SwarmAmbientEffects {
         }
 
         // Soft neon footprints while running across the ground.
-        double horizontalSpeed = player.getVelocity().horizontalLength();
+        Vec3d velocity = player.getVelocity();
+        double horizontalSpeed = Math.sqrt(velocity.x * velocity.x + velocity.z * velocity.z);
         if (cfg.stepAuraEnabled && player.isOnGround() && horizontalSpeed > 0.075
                 && stepCooldown == 0) {
             Vec3d back = new Vec3d(-look.x, 0, -look.z).normalize().multiply(0.34);
