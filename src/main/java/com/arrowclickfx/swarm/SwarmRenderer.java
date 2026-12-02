@@ -9,6 +9,8 @@ import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.Entity;
+import net.minecraft.entity.LivingEntity;
+import com.arrowclickfx.combat.HostileMobScanner;
 import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
@@ -125,6 +127,25 @@ public final class SwarmRenderer {
                 if (orderedBlock != null) {
                     net.minecraft.util.math.Box box = new net.minecraft.util.math.Box(orderedBlock).expand(0.035);
                     drawOrderBox(orderBuffer, orderMat, box, cam, 1.0f, 0.72f, 0.25f, 0.95f);
+                }
+
+                // One clean tether per visible character in radar range; never one line per cursor.
+                MinecraftClient mc = MinecraftClient.getInstance();
+                if (mc.player != null && cfg.combatShowMarkers) {
+                    double px = mc.player.getX() - cam.x;
+                    double py = mc.player.getY() + mc.player.getHeight() * 0.55 - cam.y;
+                    double pz = mc.player.getZ() - cam.z;
+                    double maxSq = cfg.combatScanRadius * cfg.combatScanRadius;
+                    for (LivingEntity target : HostileMobScanner.getLastResults()) {
+                        if (target == null || !target.isAlive() || !mc.player.canSee(target)
+                                || target.squaredDistanceTo(mc.player) > maxSq) continue;
+                        float tx = (float) (target.getX() - cam.x);
+                        float ty = (float) (target.getY() + target.getHeight() * 0.5 - cam.y);
+                        float tz = (float) (target.getZ() - cam.z);
+                        bufLine(buffer, matrices.peek().getPositionMatrix(),
+                                (float) px, (float) py, (float) pz, tx, ty, tz,
+                                1.0f, 0.30f, 0.38f, 0.48f);
+                    }
                 }
             }
 
