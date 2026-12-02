@@ -237,30 +237,30 @@ public class ArrowClickFXClient implements ClientModInitializer {
         int accent = CONFIG.accentColor;
 
         if (CONFIG.showPreset) {
-            ctx.drawText(client.textRenderer, "§7Preset: §f" + CONFIG.getPresetDisplayName(), x, y, 0xFFFFFFFF, true);
+            ctx.drawText(client.textRenderer, "§7Тема: §f" + com.arrowclickfx.gui.RussianLocalization.translate(CONFIG.getPresetDisplayName()), x, y, 0xFFFFFFFF, true);
             y += 11;
         }
         if (CONFIG.showCps) {
-            String cps = String.format("CPS: %.1f", ComboSystem.getCps());
-            if (ComboSystem.isOverdrive()) cps = "§c§l" + cps + " OD";
+            String cps = String.format("КЛИК/С: %.1f", ComboSystem.getCps());
+            if (ComboSystem.isOverdrive()) cps = "§c§l" + cps + " УСИЛЕНИЕ";
             ctx.drawText(client.textRenderer, cps, x, y, accent, true);
             y += 11;
         }
         if (CONFIG.showPointsCount) {
-            String auto = CONFIG.enableAutomation ? "§aON" : "§cOFF";
-            ctx.drawText(client.textRenderer, "Points: §f" + ActionManager.getPoints().size() + " §7| Auto: " + auto, x, y, 0xFFAAAAAA, true);
+            String auto = CONFIG.enableAutomation ? "§aВКЛ" : "§cВЫКЛ";
+            ctx.drawText(client.textRenderer, "Точки: §f" + ActionManager.getPoints().size() + " §7| Авто: " + auto, x, y, 0xFFAAAAAA, true);
             y += 11;
         }
         if (ComboSystem.getCombo() > 1) {
-            ctx.drawText(client.textRenderer, "§6Combo x" + ComboSystem.getCombo(), x, y, 0xFFFFAA00, true);
+            ctx.drawText(client.textRenderer, "§6Комбо x" + ComboSystem.getCombo(), x, y, 0xFFFFAA00, true);
             y += 11;
         }
 
         // Swarm HUD
         if (CONFIG.swarmEnabled) {
             y += 4;
-            ctx.drawText(client.textRenderer, "§bSwarm §f" + CursorSwarmManager.getAlive() +
-                    " §7| " + CONFIG.swarmBehavior.displayName, x, y, 0xFFFFFFFF, true);
+            ctx.drawText(client.textRenderer, "§bРой §f" + CursorSwarmManager.getAlive() +
+                    " §7| " + com.arrowclickfx.gui.RussianLocalization.translate(CONFIG.swarmBehavior.displayName), x, y, 0xFFFFFFFF, true);
             y += 11;
 
             // Stamina bar
@@ -268,14 +268,14 @@ public class ArrowClickFXClient implements ClientModInitializer {
             ctx.fill(x, y, x + barW, y + 5, 0xFF222222);
             int st = (int) (CursorSwarmManager.getStamina() * barW);
             ctx.fill(x, y, x + st, y + 5, 0xFF44FF88);
-            ctx.drawText(client.textRenderer, "STA", x + barW + 4, y - 1, 0xFF88FFAA, false);
+            ctx.drawText(client.textRenderer, "СТА", x + barW + 4, y - 1, 0xFF88FFAA, false);
             y += 9;
 
             if (CONFIG.swarmDifficulty == com.arrowclickfx.swarm.SwarmDifficultyMode.HARDCORE) {
                 ctx.fill(x, y, x + barW, y + 5, 0xFF222222);
                 int hu = (int) (CursorSwarmManager.getHunger() * barW);
                 ctx.fill(x, y, x + hu, y + 5, 0xFFFFAA44);
-                ctx.drawText(client.textRenderer, "HUN", x + barW + 4, y - 1, 0xFFFFCC88, false);
+                ctx.drawText(client.textRenderer, "ГОЛ", x + barW + 4, y - 1, 0xFFFFCC88, false);
                 y += 9;
             }
 
