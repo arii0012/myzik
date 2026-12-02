@@ -415,21 +415,19 @@ public class ButtonOnlyClickGuiScreen extends Screen {
             dragOffsetY = mouseY - panelY;
             return true;
         }
-        int tx = x + 14;
-        String[] pages = {"Старт", "Рой", "Модуль", "Эффекты", "Вид", "Помощь"};
-        for (int i = 0; i < pages.length; i++) {
-            int pw = textRenderer.getWidth(pages[i]) + 18;
-            if (mouseX >= tx && mouseX <= tx + pw && mouseY >= y + 42 && mouseY <= y + 60) {
-                buildPage(i);
+        if (mouseX >= x + 10 && mouseX <= x + 112
+                && mouseY >= y + 52 && mouseY <= y + 52 + 8 * 36) {
+            int selectedPage = (int) ((mouseY - (y + 53)) / 36);
+            if (selectedPage >= 0 && selectedPage < 8) {
+                buildPage(selectedPage);
                 selectedInfoId = null;
                 return true;
             }
-            tx += pw + 7;
         }
 
         boolean shift = isShiftHeld();
         for (SmartButton b : buttons) {
-            if (b.y < y + 70 || b.y + b.h > y + panelH - 30 || !b.contains(mouseX, mouseY)) continue;
+            if (b.y < y + 84 || b.y + b.h > y + panelH - 30 || !b.contains(mouseX, mouseY)) continue;
             if (button == 0 && mouseX >= b.x + b.w - 21) {
                 selectedInfoId = b.id;
                 return true;
@@ -448,7 +446,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
         for (SmartButton b : buttons) {
-            if (b.onWheel != null && b.y >= panelY + 70 && b.y + b.h <= panelY + panelH - 30
+            if (b.onWheel != null && b.y >= panelY + 84 && b.y + b.h <= panelY + panelH - 30
                     && b.contains(mouseX, mouseY)) {
                 b.scroll(verticalAmount);
                 cfg().save();
@@ -456,8 +454,8 @@ public class ButtonOnlyClickGuiScreen extends Screen {
             }
         }
         if (mouseX >= panelX && mouseX <= panelX + panelW
-                && mouseY >= panelY + 70 && mouseY <= panelY + panelH - 30) {
-            int viewport = panelH - 108;
+                && mouseY >= panelY + 84 && mouseY <= panelY + panelH - 30) {
+            int viewport = panelH - 120;
             int maxScroll = Math.max(0, buttons.size() * (btnH + btnGap) - viewport);
             contentScroll = Math.max(0, Math.min(maxScroll,
                     contentScroll - (int) (verticalAmount * (btnH + btnGap) * 3)));
