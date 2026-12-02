@@ -26,8 +26,11 @@ public final class BlueprintAssist {
     private static int pendingRestoreTicks;
     private static int pendingRestoreSlot = -1;
     private static int pendingSelectedSlot = -1;
+    private static boolean scaffoldHeld;
 
     private BlueprintAssist() {}
+
+    public static void setScaffoldHeld(boolean held) { scaffoldHeld = held; }
 
     public static void tick(MinecraftClient client) {
         ModConfig cfg = ArrowClickFXClient.CONFIG;
@@ -56,7 +59,8 @@ public final class BlueprintAssist {
 
         // Water is already a safe landing surface: do not waste blocks on scaffolding.
         if (player.isTouchingWater()) return;
-        if (cooldown > 0 || !cfg.blueprintAssistEnabled) return;
+        // Ordinary underfoot placement is strictly opt-in: hold Z while moving.
+        if (!scaffoldHeld || cooldown > 0 || !cfg.blueprintAssistEnabled) return;
         if (cfg.blueprintForwardBridge && tryForwardBridge(client, cfg)) return;
 
         if (player.getVelocity().y > -0.08 || player.isOnGround() || player.getAbilities().flying) return;
@@ -207,5 +211,6 @@ public final class BlueprintAssist {
         pendingRestoreTicks = 0;
         pendingRestoreSlot = -1;
         pendingSelectedSlot = -1;
+        scaffoldHeld = false;
     }
 }
