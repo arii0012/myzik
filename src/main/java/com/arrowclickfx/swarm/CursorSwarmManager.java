@@ -52,6 +52,8 @@ public final class CursorSwarmManager {
     private static boolean initialized = false;
 
     private static Entity focusTarget = null;
+    private static boolean manualFocusTarget = false;
+    private static boolean manualMiningTarget = false;
     private static long focusUntil = 0;
     private static int attackCooldown = 0;
     private static int lastAttackEntityId = -1;
@@ -77,6 +79,8 @@ public final class CursorSwarmManager {
         alive = 0;
         initialized = false;
         focusTarget = null;
+        manualFocusTarget = false;
+        manualMiningTarget = false;
         attackCooldown = 0;
         lastAttackEntityId = -1;
         miningPos = null;
@@ -94,7 +98,41 @@ public final class CursorSwarmManager {
 
     public static void setFocusTarget(Entity e, long durationMs) {
         focusTarget = e;
+        manualFocusTarget = false;
         focusUntil = System.currentTimeMillis() + durationMs;
+    }
+
+    /** Assign the block or living entity under the crosshair as a persistent swarm task. */
+    public static boolean assignCrosshairTarget(MinecraftClient client) {
+        if (client == null || client.player == null || client.world == null) return false;
+        if (client.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult hit
+                && hit.getEntity() instanceof LivingEntity living && living.isAlive()) {
+            focusTarget = living;
+            manualFocusTarget = true;
+            focusUntil = Long.MAX_VALUE;
+            return true;
+        }
+        if (client.crosshairTarget instanceof BlockHitResult hit
+                && hit.getType() != net.minecraft.util.hit.HitResult.Type.MISS) {
+            BlockPos pos = hit.getBlockPos().toImmutable();
+            BlockState block = client.world.getBlockState(pos);
+            if (!block.isAir() && block.getHardness(client.world, pos) >= 0
+                    && client.world.getBlockEntity(pos) == null
+                    && client.player.squaredDistanceTo(Vec3d.ofCenter(pos)) <= 4.25 * 4.25) {
+                miningPos = pos;
+                manualMiningTarget = true;
+                mineSearchCooldown = 0;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static void clearAssignedTarget() {
+        if (manualFocusTarget) focusTarget = null;
+        if (manualMiningTarget) miningPos = null;
+        manualFocusTarget = false;
+        manualMiningTarget = false;
     }
 
     public static void onPlayerAttackedEntity(Entity target) {
@@ -147,9 +185,10 @@ public final class CursorSwarmManager {
         boolean canInteract = client.isInSingleplayer();
 
         if (focusTarget != null && (focusTarget.isRemoved() || !focusTarget.isAlive()
-                || System.currentTimeMillis() > focusUntil
+                || (!manualFocusTarget && System.currentTimeMillis() > focusUntil)
                 || focusTarget.squaredDistanceTo(player) > 24 * 24)) {
             focusTarget = null;
+            manualFocusTarget = false;
         }
 
         // Auto-acquire target: nearest hostile in range
@@ -165,7 +204,9 @@ public final class CursorSwarmManager {
                 && player.getAttackCooldownProgress(0.5f) >= 0.90f
                 && (!Boolean.TRUE.equals(cfg.combatCriticalAssist) || player.isOnGround()
                     || SmartKillEngine.canCrit(player))) {
-            LivingEntity nextTarget = findNextAttackableHostile(world, player);
+            LivingEntity nextTarget = focusTarget instanceof LivingEntity assigned && assigned.isAlive()
+                    && assigned.squaredDistanceTo(player) <= 3.0 * 3.0 && player.canSee(assigned)
+                    ? assigned : findNextAttackableHostile(world, player);
             if (nextTarget != null) {
                 focusTarget = nextTarget;
                 focusUntil = System.currentTimeMillis() + 1200;
@@ -382,15 +423,16 @@ public final class CursorSwarmManager {
         if (miningPos != null) {
             BlockState current = world.getBlockState(miningPos);
             if (current.isAir() || current.getHardness(world, miningPos) < 0
-                    || !matchesMiningFilter(current, cfg)
+                    || (!manualMiningTarget && !matchesMiningFilter(current, cfg))
                     || current.getHardness(world, miningPos) > cfg.swarmMiningMaxHardness
                     || miningPos.getSquaredDistance(origin) > (double) radius * radius) {
                 miningPos = null;
+                manualMiningTarget = false;
             }
         }
 
         // Search only when a worker needs a new assignment; keep progress updates cheap.
-        if (miningPos == null) {
+        if (miningPos == null && !manualMiningTarget) {
             if (mineSearchCooldown > 0) {
                 mineSearchCooldown--;
                 return;
@@ -451,6 +493,7 @@ public final class CursorSwarmManager {
                     RaycastContext.FluidHandling.NONE, player));
             if (!visibleHit.getBlockPos().equals(best)) {
                 miningPos = null;
+                manualMiningTarget = false;
                 mineSearchCooldown = 2;
                 return;
             }
@@ -458,6 +501,7 @@ public final class CursorSwarmManager {
             interaction.updateBlockBreakingProgress(best, visibleHit.getSide());
             if (world.getBlockState(best).isAir()) {
                 miningPos = null;
+                manualMiningTarget = false;
                 CustomParticleEngine.spawnBurst(best.getX() + 0.5, best.getY() + 0.5,
                         best.getZ() + 0.5, 8, 0xFFFFCC44);
             }
