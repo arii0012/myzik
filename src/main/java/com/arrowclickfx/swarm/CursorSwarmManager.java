@@ -192,7 +192,7 @@ public final class CursorSwarmManager {
         }
 
         // Auto-acquire target: nearest hostile in range
-        if (focusTarget == null && cfg.combatEnabled) {
+        if (focusTarget == null && cfg.combatEnabled && !cfg.swarmManualOrdersOnly && cfg.swarmAutoAttack) {
             focusTarget = findNearestHostile(world, player, cfg.combatScanRadius);
             if (focusTarget != null) focusUntil = System.currentTimeMillis() + 2500;
         }
@@ -200,7 +200,7 @@ public final class CursorSwarmManager {
         // Cursor attacks rotate across nearby visible hostiles.
         // Vanilla reach and the integrated server still validate every hit.
         if (attackCooldown > 0) attackCooldown--;
-        if (canInteract && cfg.combatEnabled && attackCooldown <= 0
+        if (canInteract && cfg.combatEnabled && (manualFocusTarget || !cfg.swarmManualOrdersOnly && cfg.swarmAutoAttack) && attackCooldown <= 0
                 && player.getAttackCooldownProgress(0.5f) >= 0.90f
                 && (!Boolean.TRUE.equals(cfg.combatCriticalAssist) || player.isOnGround()
                     || SmartKillEngine.canCrit(player))) {
@@ -219,7 +219,8 @@ public final class CursorSwarmManager {
         // Mining is independent from target acquisition: nearby mobs no longer
         // permanently suspend the mining worker. Keep the break-progress call
         // on consecutive ticks, as required by vanilla block breaking.
-        if (canInteract && mineCooldown <= 0 && !client.options.attackKey.isPressed()) {
+        if (canInteract && cfg.swarmMiningEnabled && (manualMiningTarget || !cfg.swarmManualOrdersOnly && cfg.swarmAutoMine)
+                && mineCooldown <= 0 && !client.options.attackKey.isPressed()) {
             tryMine(client, player, world, cfg);
             mineCooldown = 0;
         } else if (mineCooldown > 0) {
