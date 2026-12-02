@@ -47,6 +47,16 @@ public final class AutoSaveManager {
         }
     }
 
+    /** Manual save: persist all user data regardless of periodic auto-save toggles. */
+    public static void saveEverythingNow() {
+        ModConfig config = ArrowClickFXClient.CONFIG;
+        if (config == null) return;
+        config.save();
+        WorldProfileManager.saveCurrent(config);
+        if (config.persistPoints) ActionManager.savePoints();
+        ticksSinceSave = 0;
+    }
+
     public static void saveNow() {
         ModConfig config = ArrowClickFXClient.CONFIG;
         if (config == null) return;
