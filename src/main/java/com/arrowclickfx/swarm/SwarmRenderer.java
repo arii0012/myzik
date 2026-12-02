@@ -154,6 +154,19 @@ public final class SwarmRenderer {
                 0.08f, -0.64f, d + 0.01f, 1f, 1f, 1f, a * 0.7f);
         bufLine(buf, mat, 0f, 1.4f, d, 0.12f, 1.04f, d * 1.35f,
                 1f, 1f, 1f, a * 0.5f);
+        // Inner faceted core and a short luminous spine make the pointer readable at a glance.
+        bufLine(buf, mat, -0.28f, 0.12f, d + 0.015f,
+                0.02f, 0.42f, d + 0.015f, 1f, 1f, 1f, a * 0.42f);
+        bufLine(buf, mat, 0.02f, 0.42f, d + 0.015f,
+                0.30f, 0.16f, d + 0.015f, 1f, 1f, 1f, a * 0.42f);
+        bufLine(buf, mat, 0.30f, 0.16f, d + 0.015f,
+                0.08f, -0.64f, d + 0.015f, 1f, 1f, 1f, a * 0.34f);
+        bufLine(buf, mat, 0.02f, 0.42f, d + 0.02f,
+                0.02f, -0.72f, d + 0.02f, r, g, b, a * 0.48f);
+        bufLine(buf, mat, -0.34f, 0.18f, d + 0.015f,
+                0.0f, 0.52f, d + 0.015f, r, g, b, a * 0.52f);
+        bufLine(buf, mat, 0.0f, 0.52f, d + 0.015f,
+                0.34f, 0.18f, d + 0.015f, r, g, b, a * 0.52f);
     }
 
     /** Two lightweight orbit rings give each helper a readable 3D silhouette. */
