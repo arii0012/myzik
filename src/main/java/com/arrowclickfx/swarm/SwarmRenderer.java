@@ -128,8 +128,6 @@ public final class SwarmRenderer {
                     net.minecraft.util.math.Box box = new net.minecraft.util.math.Box(orderedBlock).expand(0.035);
                     drawOrderBox(orderBuffer, orderMat, box, cam, 1.0f, 0.72f, 0.25f, 0.95f);
                 }
-
-                }
             }
 
             // One clean tether per visible character in radar range; never one line per cursor.
