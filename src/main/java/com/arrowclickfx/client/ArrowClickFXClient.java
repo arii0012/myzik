@@ -110,6 +110,8 @@ public class ArrowClickFXClient implements ClientModInitializer {
             if (client.player == null || client.world == null) return;
             try {
             ThreatAwareness.tick(client, CONFIG);
+            // Hold the configured R ability key to raise the temporary cursor shield.
+            DeflectorDome.setShieldHeld(abilityUseKey.isPressed() && CONFIG.deflectorEnabled);
 
             // Hold V OR the middle mouse button to open the radial wheel.
             // Polling the mouse directly keeps it usable while the swarm is mining/attacking,
