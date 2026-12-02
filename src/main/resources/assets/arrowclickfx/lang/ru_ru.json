@@ -12,5 +12,7 @@
   "key.arrowclickfx.combat_pulse": "Радар-импульс",
   "key.arrowclickfx.ability_wheel": "Удерживать: колесо способностей",
   "key.arrowclickfx.ability_use": "Использовать способность роя",
-  "key.arrowclickfx.shield": "Удерживать: защитный купол"
+  "key.arrowclickfx.shield": "Удерживать B: защитный купол",
+  "key.arrowclickfx.attack_all": "Атаковать всех видимых врагов",
+  "key.arrowclickfx.scaffold": "Удерживать Z: ставить блоки под ногами"
 }
