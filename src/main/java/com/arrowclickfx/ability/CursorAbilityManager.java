@@ -7,7 +7,6 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.Vec3d;
-import org.lwjgl.glfw.GLFW;
 
 /** Drives the first four cursor-based abilities using the existing swarm renderer. */
 public final class CursorAbilityManager {
@@ -63,13 +62,12 @@ public final class CursorAbilityManager {
             for (int i = 0; i < CAPACITY; i++) progress[i] = 0.0f;
         } else if (active == CursorAbility.SPATIAL_DASH) {
             player.setVelocity(look.multiply(1.45).add(0.0, 0.18, 0.0));
-            player.velocityModified = true;
             flightTicks = 18;
             for (int i = 0; i < CAPACITY; i++) progress[i] = 0.0f;
             CustomParticleEngine.spawnBurst(player.getX(), player.getY() + 0.9, player.getZ(), 28, 0xFFBDEEFF);
         } else {
             // Abilities 5–7 are wired in the follow-up phase.
-            SwarmEnergyManager.spend(-active.cost);
+            cooldown = 8;
         }
     }
 
@@ -103,7 +101,6 @@ public final class CursorAbilityManager {
             }
             Vec3d v = player.getVelocity();
             player.setVelocity(v.x * 0.88, Math.max(0.48, v.y), v.z * 0.88);
-            player.velocityModified = true;
             if (client.world.getTime() % 5 == 0) {
                 CustomParticleEngine.spawnBurst(player.getX(), player.getY() - 0.2, player.getZ(), 3, 0xFF72DFFF);
             }
