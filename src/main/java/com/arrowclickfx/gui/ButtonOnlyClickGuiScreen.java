@@ -78,7 +78,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
     }
 
     private void buildPage(int p) {
-        page = Math.max(0, Math.min(8, p));
+        page = Math.max(0, Math.min(9, p));
         pageSlide = 0f;
         contentScroll = 0f;
         targetScroll = 0f;
@@ -388,7 +388,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
 
         // Quiet vertical navigation. Each page has one clear purpose.
         ctx.fill(x + 10, y + 48, x + 112, y + panelH - 34, 0x4418202D);
-        String[] pages = {"Главная", "Рой", "Действия", "Защита", "Магнит", "Полёт", "Визуал", "Галерея", "Помощь"};
+        String[] pages = {"Главная", "Рой", "Действия", "Защита", "Магнит", "Полёт", "Визуал", "Галерея", "Идеи", "Помощь"};
         String[] subtitles = {
                 "Общие настройки и сохранение",
                 "Поведение и построение курсоров",
@@ -398,10 +398,11 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                 "Временный подъём и снижение",
                 "Частицы, шлейфы и кинорежим",
                 "Превью стилей курсоров",
+                "Пять концепций следующего этапа",
                 "Управление и подсказки"
         };
         for (int i = 0; i < pages.length; i++) {
-            int itemY = y + 56 + i * 32;
+            int itemY = y + 56 + i * 28;
             boolean selected = page == i;
             if (selected) {
                 ctx.fill(x + 14, itemY - 3, x + 108, itemY + 25, 0x332D9FC2);
@@ -437,8 +438,11 @@ public class ButtonOnlyClickGuiScreen extends Screen {
         if (page == 7) {
             renderSwarmGallery(ctx, x, y, mouseX, mouseY, accent);
         }
-
         if (page == 8) {
+            renderConceptGallery(ctx, x, y, mouseX, mouseY, accent);
+        }
+
+        if (page == 9) {
             String[] helpLines = {
                     "F9 — включить или выключить рой",
                     "F10 — отправить курсоры / вернуть",
@@ -581,6 +585,66 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                 startX, y + 333, 0xFF91A4B9, false);
     }
 
+    private void renderConceptGallery(DrawContext ctx, int x, int y, int mouseX, int mouseY, int accent) {
+        String[] names = {"Эволюция роя", "Новая оболочка GUI", "Blueprint Builder 2.0",
+                "Тактический радар", "Dynamic Effects Engine"};
+        String[] notes = {"5 ступеней развития", "Темы, поиск и избранное",
+                "Схемы и безопасный предпросмотр", "Направление и дистанция мобов",
+                "Эффекты реагируют на движение"};
+        int[] colors = {0xFF75D9FF, 0xFFB89CFF, 0xFF76E0B2, 0xFFFFC56D, 0xFFFF8FB8};
+        int startX = x + 130, startY = y + 91, cardW = 140, cardH = 70;
+        for (int i = 0; i < names.length; i++) {
+            int col = i % 2, row = i / 2;
+            int cx = startX + col * 148, cy = startY + row * 78;
+            boolean hovered = mouseX >= cx && mouseX <= cx + cardW && mouseY >= cy && mouseY <= cy + cardH;
+            int color = colors[i];
+            ctx.fill(cx, cy, cx + cardW, cy + cardH, hovered ? 0xE0263548 : 0xD916202C);
+            ctx.fill(cx, cy, cx + cardW, cy + 2, hovered ? (0xFF000000 | accent) : 0xFF334256);
+            int px = cx + 22, py = cy + 25;
+            switch (i) {
+                case 0 -> {
+                    for (int n = 0; n < 5; n++) {
+                        int h = 4 + n * 3;
+                        ctx.fill(px - 10 + n * 5, py + 10 - h, px - 7 + n * 5, py + 11, color);
+                    }
+                }
+                case 1 -> {
+                    ctx.fill(px - 12, py - 11, px + 13, py + 10, 0xFF0B111A);
+                    ctx.fill(px - 12, py - 11, px + 13, py - 8, color);
+                    ctx.fill(px - 8, py - 4, px + 8, py - 2, 0xFF9FB2C8);
+                    ctx.fill(px - 8, py + 1, px + 4, py + 3, 0xFF9FB2C8);
+                    ctx.fill(px - 8, py + 6, px + 7, py + 8, color);
+                }
+                case 2 -> {
+                    for (int gx = 0; gx < 4; gx++) for (int gy = 0; gy < 4; gy++) {
+                        int bx = px - 10 + gx * 7, by = py - 10 + gy * 7;
+                        ctx.fill(bx, by, bx + 5, by + 5, (gx + gy) % 2 == 0 ? color : 0xFF42546A);
+                    }
+                }
+                case 3 -> {
+                    for (int ring = 1; ring <= 3; ring++) {
+                        int radius = ring * 5;
+                        ctx.fill(px - radius, py - 1, px + radius, py + 1, 0x885B9AB8);
+                        ctx.fill(px - 1, py - radius, px + 1, py + radius, 0x885B9AB8);
+                    }
+                    ctx.fill(px + 7, py - 8, px + 11, py - 4, color);
+                    ctx.fill(px - 10, py + 6, px - 6, py + 10, 0xFFFF7777);
+                }
+                default -> {
+                    for (int n = 0; n < 7; n++) {
+                        int bx = px - 12 + n * 4;
+                        int by = py + (int) (Math.sin(n * 0.8 + System.currentTimeMillis() / 500.0) * 7);
+                        ctx.fill(bx, by, bx + 3, by + 3, color);
+                    }
+                }
+            }
+            ctx.drawText(textRenderer, uiText(names[i]), cx + 42, cy + 18, 0xFFEAF1FA, true);
+            ctx.drawText(textRenderer, uiText(notes[i]), cx + 42, cy + 34, 0xFF9AAABD, false);
+        }
+        ctx.drawText(textRenderer, uiText("КОНЦЕПЦИИ · ПЛАН РАЗВИТИЯ MYZIK"),
+                startX, y + 333, 0xFF91A4B9, false);
+    }
+
     @Override
     public boolean mouseClicked(Click click, boolean doubled) {
         double mouseX = click.x();
@@ -597,9 +661,9 @@ public class ButtonOnlyClickGuiScreen extends Screen {
             return true;
         }
         if (mouseX >= x + 10 && mouseX <= x + 112
-                && mouseY >= y + 52 && mouseY <= y + 52 + 9 * 32) {
-            int selectedPage = (int) ((mouseY - (y + 53)) / 32);
-            if (selectedPage >= 0 && selectedPage < 9) {
+                && mouseY >= y + 52 && mouseY <= y + 52 + 10 * 28) {
+            int selectedPage = (int) ((mouseY - (y + 53)) / 28);
+            if (selectedPage >= 0 && selectedPage < 10) {
                 buildPage(selectedPage);
                 selectedInfoId = null;
                 return true;
