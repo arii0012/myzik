@@ -87,9 +87,18 @@ public final class SwarmLiftAssist {
             finish(cfg);
             return;
         }
-        double targetFall = -cfg.swarmGlideFallSpeed;
+        // Elytra-like glide: steer forward from the look vector, preserve momentum,
+        // and let pitch trade forward speed for a little lift or a faster dive.
+        Vec3d look = player.getRotationVec(1.0f);
+        double flat = Math.sqrt(look.x * look.x + look.z * look.z);
+        double forwardSpeed = 0.58 + Math.max(0.0, -look.y) * 0.28;
+        double targetX = flat > 1.0e-4 ? look.x / flat * forwardSpeed : velocity.x;
+        double targetZ = flat > 1.0e-4 ? look.z / flat * forwardSpeed : velocity.z;
+        double easedX = velocity.x + (targetX - velocity.x) * 0.10;
+        double easedZ = velocity.z + (targetZ - velocity.z) * 0.10;
+        double targetFall = -cfg.swarmGlideFallSpeed + Math.max(0.0, look.y) * 0.10;
         double easedY = velocity.y + (targetFall - velocity.y) * 0.12;
-        player.setVelocity(velocity.x, Math.max(-0.12, easedY), velocity.z);
+        player.setVelocity(easedX, Math.max(-0.12, easedY), easedZ);
         if (--remainingTicks <= 0) finish(cfg);
     }
 
