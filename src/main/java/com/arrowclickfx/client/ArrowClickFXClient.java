@@ -66,6 +66,7 @@ public class ArrowClickFXClient implements ClientModInitializer {
     public static KeyBinding combatPulseKey;
     public static KeyBinding abilityWheelKey;
     public static KeyBinding abilityUseKey;
+    public static KeyBinding shieldKey;
 
     private static boolean wasLeftPressed = false;
     private static boolean wasRightPressed = false;
@@ -104,6 +105,8 @@ public class ArrowClickFXClient implements ClientModInitializer {
                 "key.arrowclickfx.ability_wheel", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_V, KEY_CATEGORY));
         abilityUseKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.arrowclickfx.ability_use", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_G, KEY_CATEGORY));
+        shieldKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.arrowclickfx.shield", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_R, KEY_CATEGORY));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             AutoSaveManager.tick(client);
@@ -111,7 +114,7 @@ public class ArrowClickFXClient implements ClientModInitializer {
             try {
             ThreatAwareness.tick(client, CONFIG);
             // Hold the configured R ability key to raise the temporary cursor shield.
-            DeflectorDome.setShieldHeld(abilityUseKey.isPressed() && CONFIG.deflectorEnabled);
+            DeflectorDome.setShieldHeld(shieldKey.isPressed() && CONFIG.deflectorEnabled);
 
             // Hold V OR the middle mouse button to open the radial wheel.
             // Polling the mouse directly keeps it usable while the swarm is mining/attacking,
