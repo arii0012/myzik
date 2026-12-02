@@ -513,15 +513,66 @@ public class ButtonOnlyClickGuiScreen extends Screen {
             int color = colors[i];
             int px = cx + 25;
             int py = cy + 26;
-            // Small animated-looking icon preview built from lightweight HUD primitives.
-            for (int dot = 0; dot < 6; dot++) {
-                double angle = (System.currentTimeMillis() / 900.0) + dot * Math.PI / 3.0;
-                int dx = (int) (Math.cos(angle) * (8 + (i % 3) * 2));
-                int dy = (int) (Math.sin(angle) * (5 + (i % 2) * 2));
-                ctx.fill(px + dx - 1, py + dy - 1, px + dx + 2, py + dy + 2, color);
+            // Each card gets its own recognizable miniature motif.
+            double phase = System.currentTimeMillis() / 850.0;
+            switch (i) {
+                case 0 -> { // Crystal: layered diamond facets
+                    ctx.fill(px - 2, py - 10, px + 3, py + 10, color);
+                    ctx.fill(px - 7, py - 3, px + 8, py + 4, color);
+                    ctx.fill(px - 3, py - 6, px + 4, py + 7, 0xFF101722);
+                    ctx.fill(px - 1, py - 7, px + 2, py + 7, 0xFFBDEFFF);
+                }
+                case 1 -> { // Anime: star core with orbiting sparks
+                    for (int dot = 0; dot < 5; dot++) {
+                        double a = phase + dot * Math.PI * 2 / 5;
+                        int dx = (int) (Math.cos(a) * 10), dy = (int) (Math.sin(a) * 8);
+                        ctx.fill(px + dx - 2, py + dy - 2, px + dx + 2, py + dy + 2, color);
+                    }
+                    ctx.fill(px - 3, py - 3, px + 4, py + 4, 0xFFFFFFFF);
+                }
+                case 2 -> { // Cyber Wire: nested square brackets
+                    ctx.fill(px - 10, py - 9, px - 7, py + 9, color);
+                    ctx.fill(px + 7, py - 9, px + 10, py + 9, color);
+                    ctx.fill(px - 10, py - 9, px + 10, py - 6, color);
+                    ctx.fill(px - 10, py + 6, px + 10, py + 9, color);
+                    ctx.fill(px - 2, py - 2, px + 3, py + 3, 0xFFFFFFFF);
+                }
+                case 3 -> { // Retro: pixel-art cluster
+                    int[][] pixels = {{-7,-7},{0,-7},{7,-7},{-7,0},{0,0},{7,0},{-7,7},{0,7},{7,7}};
+                    for (int[] pixel : pixels)
+                        ctx.fill(px + pixel[0] - 2, py + pixel[1] - 2, px + pixel[0] + 2, py + pixel[1] + 2, color);
+                }
+                case 4 -> { // Spirit: three drifting blades
+                    for (int blade = 0; blade < 3; blade++) {
+                        int bx = px + (int) (Math.sin(phase + blade * 2.1) * 7);
+                        int by = py + (blade - 1) * 6;
+                        ctx.fill(bx - 1, by - 6, bx + 2, by + 6, color);
+                        ctx.fill(bx - 4, by - 1, bx + 5, by + 2, 0xFFDCEBFF);
+                    }
+                }
+                case 5 -> { // Minimal: one crisp dot
+                    ctx.fill(px - 4, py - 4, px + 5, py + 5, color);
+                    ctx.fill(px - 1, py - 1, px + 2, py + 2, 0xFFFFFFFF);
+                }
+                case 6 -> { // Aurora: flowing luminous ribbons
+                    for (int ribbon = 0; ribbon < 3; ribbon++) {
+                        int yy = py - 6 + ribbon * 6;
+                        for (int seg = 0; seg < 7; seg++) {
+                            int xx = px - 10 + seg * 3;
+                            int wave = (int) (Math.sin(phase + seg * 0.55 + ribbon) * 3);
+                            ctx.fill(xx, yy + wave, xx + 3, yy + wave + 2, color);
+                        }
+                    }
+                }
+                default -> { // Orbital: rotating dotted rings
+                    for (int dot = 0; dot < 8; dot++) {
+                        double a = phase + dot * Math.PI / 4;
+                        int dx = (int) (Math.cos(a) * 10), dy = (int) (Math.sin(a) * 7);
+                        ctx.fill(px + dx - 1, py + dy - 1, px + dx + 2, py + dy + 2, color);
+                    }
+                    ctx.fill(px - 2, py - 2, px + 3, py + 3, 0xFFFFFFFF);
+                }
             }
-            ctx.fill(px - 4, py - 4, px + 5, py + 5, color);
-            ctx.fill(px - 2, py - 2, px + 3, py + 3, 0xFF101722);
             ctx.drawText(textRenderer, uiText(styles[i].label), cx + 48, cy + 14, 0xFFEAF1FA, selected);
             ctx.drawText(textRenderer, uiText(selected ? "АКТИВЕН · выбран" : "Нажми для выбора"),
                     cx + 48, cy + 29, selected ? color : 0xFF8292A5, false);
