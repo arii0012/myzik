@@ -4,6 +4,7 @@ import com.arrowclickfx.client.ArrowClickFXClient;
 import com.arrowclickfx.particle.CustomParticleEngine;
 import com.arrowclickfx.swarm.CursorSwarmManager;
 import com.arrowclickfx.swarm.DeflectorDome;
+import com.arrowclickfx.swarm.SwarmLiftAssist;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.mob.HostileEntity;
@@ -55,8 +56,17 @@ public final class CursorAbilityManager {
 
     private static void begin(MinecraftClient client) {
         active = RadialSelection.selected();
-        if (active == CursorAbility.DOMINION || active == CursorAbility.SKY_BRIDGE) {
+        if (active == CursorAbility.DOMINION) {
             if (SwarmEnergyManager.spend(0.35f)) channeling = true;
+            return;
+        }
+        if (active == CursorAbility.SKY_BRIDGE) {
+            if (SwarmEnergyManager.spend(active.cost)) {
+                SwarmLiftAssist.activate(client);
+                CustomParticleEngine.spawnBurst(client.player.getX(), client.player.getY(), client.player.getZ(),
+                        32, 0xFF75DFFF);
+            }
+            cooldown = 24;
             return;
         }
         if (!SwarmEnergyManager.spend(active.cost)) return;
@@ -87,6 +97,15 @@ public final class CursorAbilityManager {
             CursorSwarmManager.commandAttackVisibleTargets(client);
             CustomParticleEngine.spawnBurst(player.getX(), player.getY() + 1.0, player.getZ(), 54, 0xFFFFC56B);
             cooldown = 30;
+        } else if (active == CursorAbility.NOVA) {
+            target = new Vec3d(player.getX(), player.getY() + 0.9, player.getZ());
+            flightTicks = 36;
+            captureStartPositions();
+            CustomParticleEngine.spawnBurst(target.x, target.y, target.z, 24, 0xFFFFD27A);
+        } else if (active == CursorAbility.GUARDIAN) {
+            DeflectorDome.activateForTicks(160);
+            CustomParticleEngine.spawnBurst(player.getX(), player.getY() + 1.0, player.getZ(), 64, 0xFF9A8BFF);
+            cooldown = 36;
         } else cooldown = 8;
     }
 
@@ -182,6 +201,19 @@ public final class CursorAbilityManager {
             } else if (elapsed == 50) {
                 CustomParticleEngine.spawnBurst(target.x, target.y, target.z, 64, 0xFF83DFFF);
                 CustomParticleEngine.spawnBurst(target.x, target.y + 0.4, target.z, 36, 0xFFFFFFFF);
+                CursorSwarmManager.commandAttackVisibleTargets(client);
+            }
+        } else if (active == CursorAbility.NOVA) {
+            int elapsed = 36 - flightTicks;
+            if (elapsed < 28) {
+                double radius = 0.25 + elapsed * 0.17;
+                for (int i = 0; i < count; i++) {
+                    double angle = i * Math.PI * 2.0 / Math.max(1, count) + elapsed * 0.035;
+                    CursorSwarmManager.setAgentPosition(i, target.add(Math.cos(angle) * radius,
+                            Math.sin(angle * 2.0) * 0.16, Math.sin(angle) * radius));
+                }
+            } else if (elapsed == 28) {
+                CustomParticleEngine.spawnBurst(target.x, target.y, target.z, 72, 0xFFFFD27A);
                 CursorSwarmManager.commandAttackVisibleTargets(client);
             }
         } else if (active == CursorAbility.TORNADO) {
