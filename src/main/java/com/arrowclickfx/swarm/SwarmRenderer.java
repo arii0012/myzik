@@ -57,7 +57,8 @@ public final class SwarmRenderer {
                     double az = CursorSwarmManager.getZ(i) - cam.z;
                     if (ax * ax + ay * ay + az * az > 48 * 48) continue;
 
-                    float s = CursorSwarmManager.getSize(i) * glow;
+                    boolean worker = CursorSwarmManager.isMiningAgent(i);
+                    float s = CursorSwarmManager.getSize(i) * glow * (worker ? 1.65f : 1f);
                     int col = CursorSwarmManager.getColor(i);
                     float r = ((col >> 16) & 0xFF) / 255f;
                     float g = ((col >> 8) & 0xFF) / 255f;
@@ -74,12 +75,16 @@ public final class SwarmRenderer {
                     matrices.scale(s * pulse * stretch, s * pulse, s * pulse);
                     Matrix4f mat = matrices.peek().getPositionMatrix();
 
-                    switch (style) {
-                        case ANIME -> drawAnime(buffer, mat, r, g, b, a);
-                        case WIREFRAME -> drawWire(buffer, mat, r, g, b, a);
-                        case RETRO -> drawRetro(buffer, mat, r, g, b, a);
-                        case SPIRIT -> drawSpirit(buffer, mat, r, g, b, a);
-                        default -> drawCrystal(buffer, mat, r, g, b, a);
+                    if (worker) {
+                        drawMiningWorker(buffer, mat, r, g, b, a);
+                    } else {
+                        switch (style) {
+                            case ANIME -> drawAnime(buffer, mat, r, g, b, a);
+                            case WIREFRAME -> drawWire(buffer, mat, r, g, b, a);
+                            case RETRO -> drawRetro(buffer, mat, r, g, b, a);
+                            case SPIRIT -> drawSpirit(buffer, mat, r, g, b, a);
+                            default -> drawCrystal(buffer, mat, r, g, b, a);
+                        }
                     }
                     if (cfg.additiveGlow) {
                         drawHalo(buffer, mat, time * visualTempo, CursorSwarmManager.getPhase(i), r, g, b, a);
@@ -167,6 +172,38 @@ public final class SwarmRenderer {
                 0.0f, 0.52f, d + 0.015f, r, g, b, a * 0.52f);
         bufLine(buf, mat, 0.0f, 0.52f, d + 0.015f,
                 0.34f, 0.18f, d + 0.015f, r, g, b, a * 0.52f);
+    }
+
+    /** Small articulated worker silhouette shown while a swarm agent is assigned to mining. */
+    private static void drawMiningWorker(VertexConsumer buf, Matrix4f mat,
+                                         float r, float g, float b, float a) {
+        float hx = 0.30f;
+        float hz = 0.24f;
+        float top = 1.75f;
+        float bottom = 1.18f;
+        // Head: a compact faceted cube.
+        bufLine(buf, mat, -hx, bottom, -hz, hx, bottom, -hz, r, g, b, a);
+        bufLine(buf, mat, hx, bottom, -hz, hx, top, -hz, r, g, b, a);
+        bufLine(buf, mat, hx, top, -hz, -hx, top, -hz, r, g, b, a);
+        bufLine(buf, mat, -hx, top, -hz, -hx, bottom, -hz, r, g, b, a);
+        bufLine(buf, mat, -hx, bottom, hz, hx, bottom, hz, r, g, b, a * 0.75f);
+        bufLine(buf, mat, hx, bottom, hz, hx, top, hz, r, g, b, a * 0.75f);
+        bufLine(buf, mat, hx, top, hz, -hx, top, hz, r, g, b, a * 0.75f);
+        bufLine(buf, mat, -hx, top, hz, -hx, bottom, hz, r, g, b, a * 0.75f);
+        bufLine(buf, mat, -hx, bottom, -hz, -hx, bottom, hz, r, g, b, a);
+        bufLine(buf, mat, hx, bottom, -hz, hx, bottom, hz, r, g, b, a);
+        bufLine(buf, mat, -hx, top, -hz, -hx, top, hz, r, g, b, a);
+        bufLine(buf, mat, hx, top, -hz, hx, top, hz, r, g, b, a);
+        // Torso, articulated arms and legs.
+        bufLine(buf, mat, 0, 1.12f, 0, 0, 0.25f, 0, r, g, b, a);
+        bufLine(buf, mat, -0.42f, 0.98f, 0, 0.42f, 0.98f, 0, r, g, b, a);
+        bufLine(buf, mat, -0.42f, 0.98f, 0, -0.58f, 0.42f, 0, r, g, b, a);
+        bufLine(buf, mat, 0.42f, 0.98f, 0, 0.58f, 0.42f, 0, r, g, b, a);
+        bufLine(buf, mat, 0, 0.25f, 0, -0.30f, -0.38f, 0, r, g, b, a);
+        bufLine(buf, mat, 0, 0.25f, 0, 0.30f, -0.38f, 0, r, g, b, a);
+        // Pickaxe-like tool silhouette.
+        bufLine(buf, mat, 0.58f, 0.42f, 0, 0.78f, 0.92f, 0, 1f, 1f, 1f, a);
+        bufLine(buf, mat, 0.55f, 0.92f, 0, 1.00f, 0.92f, 0, 1f, 1f, 1f, a);
     }
 
     /** Two lightweight orbit rings give each helper a readable 3D silhouette. */
