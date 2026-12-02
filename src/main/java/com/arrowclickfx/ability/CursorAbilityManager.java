@@ -105,7 +105,6 @@ public final class CursorAbilityManager {
                     && hit.getEntity() instanceof LivingEntity living && living.isAlive()
                     ? living : findReachTarget(client, 8.0);
             if (telekineticTarget != null) {
-                CursorSwarmManager.assignTarget(telekineticTarget);
                 channeling = true;
                 CustomParticleEngine.spawnBurst(telekineticTarget.getX(),
                         telekineticTarget.getY() + telekineticTarget.getHeight() * 0.5,
@@ -179,6 +178,7 @@ public final class CursorAbilityManager {
                     || (telekineticTarget instanceof LivingEntity living && !living.isAlive())
                     || !SwarmEnergyManager.spend(0.035f)) {
                 channeling = false;
+                telekineticTarget = null;
                 return;
             }
             Vec3d center = new Vec3d(telekineticTarget.getX(),
