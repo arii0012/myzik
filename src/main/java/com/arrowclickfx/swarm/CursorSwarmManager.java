@@ -25,6 +25,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minecraft.world.RaycastContext;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
@@ -49,6 +50,8 @@ public final class CursorSwarmManager {
 
     private static int alive = 0;
     private static final Random RND = new Random();
+    private static final List<LivingEntity> attackQueue = new ArrayList<>();
+    private static int attackQueueCooldown;
     private static boolean initialized = false;
 
     private static Entity focusTarget = null;
@@ -86,6 +89,8 @@ public final class CursorSwarmManager {
         miningPos = null;
         mineSearchCooldown = 0;
         remoteActive = false;
+        attackQueue.clear();
+        attackQueueCooldown = 0;
         stamina = 1f;
     }
 
@@ -138,6 +143,25 @@ public final class CursorSwarmManager {
         manualMiningTarget = false;
     }
 
+    /** Queue one vanilla-reach hit per cooldown against every visible hostile in radar range. */
+    public static void commandAttackVisibleTargets(MinecraftClient client) {
+        if (client == null || client.player == null || client.world == null
+                || client.interactionManager == null || !client.isInSingleplayer()) return;
+        attackQueue.clear();
+        double radius = Math.max(3.0, Math.min(32.0, ArrowClickFXClient.CONFIG.combatScanRadius));
+        Box area = client.player.getBoundingBox().expand(radius);
+        List<LivingEntity> visible = client.world.getEntitiesByClass(LivingEntity.class, area,
+                entity -> entity != client.player && entity.isAlive() && !entity.isRemoved()
+                        && (entity instanceof HostileEntity
+                            || (entity instanceof PlayerEntity && ArrowClickFXClient.CONFIG.attackPlayers))
+                        && entity.squaredDistanceTo(client.player) <= radius * radius
+                        && client.player.canSee(entity));
+        visible.sort((a, b) -> Double.compare(a.squaredDistanceTo(client.player),
+                b.squaredDistanceTo(client.player)));
+        attackQueue.addAll(visible);
+        attackQueueCooldown = 0;
+    }
+
     public static void onPlayerAttackedEntity(Entity target) {
         if (target != null) setFocusTarget(target, 3000);
     }
@@ -186,6 +210,16 @@ public final class CursorSwarmManager {
         PlayerEntity player = client.player;
         World world = client.world;
         boolean canInteract = client.isInSingleplayer();
+
+        if (attackQueueCooldown > 0) attackQueueCooldown--;
+        if (canInteract && attackQueueCooldown <= 0 && !attackQueue.isEmpty()) {
+            LivingEntity next = attackQueue.remove(0);
+            if (next != null && next.isAlive() && !next.isRemoved()
+                    && player.squaredDistanceTo(next) <= 3.2 * 3.2 && player.canSee(next)) {
+                doAttack(client, next);
+                attackQueueCooldown = 10;
+            }
+        }
 
         if (focusTarget != null && (focusTarget.isRemoved() || !focusTarget.isAlive()
                 || (!manualFocusTarget && System.currentTimeMillis() > focusUntil)
