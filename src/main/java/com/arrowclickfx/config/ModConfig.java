@@ -10,6 +10,7 @@ import com.arrowclickfx.anim.UiAnimationPreset;
 import com.arrowclickfx.anim.MasterThemePreset;
 import com.arrowclickfx.particle.CustomParticleEngine;
 import com.arrowclickfx.swarm.SwarmVisualStyle;
+import com.arrowclickfx.swarm.SwarmVisualForm;
 import com.arrowclickfx.swarm.SwarmFormation;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -236,6 +237,8 @@ public class ModConfig {
     // ===== STAGE 2 MECHANICS =====
     public boolean audioReactive = true;
     public SwarmVisualStyle swarmVisualStyle = SwarmVisualStyle.CRYSTAL;
+    public SwarmVisualForm swarmVisualForm = SwarmVisualForm.TRUE_3D;
+    public int swarmCreativeStage = 4;
     public boolean laserWebEnabled = false;
     public boolean swarmMagnetEnabled = true;
     public boolean deflectorEnabled = true;
@@ -348,6 +351,8 @@ public class ModConfig {
                     if (cfg.particleAmount == null) cfg.particleAmount = CustomParticleEngine.Amount.MED;
                     if (cfg.particleColorMode == null) cfg.particleColorMode = CustomParticleEngine.ColorMode.PRESET;
                     if (cfg.swarmVisualStyle == null) cfg.swarmVisualStyle = SwarmVisualStyle.CRYSTAL;
+                    if (cfg.swarmVisualForm == null) cfg.swarmVisualForm = SwarmVisualForm.TRUE_3D;
+                    cfg.swarmCreativeStage = Math.max(0, Math.min(4, cfg.swarmCreativeStage));
                     if (cfg.swarmFormation == null) cfg.swarmFormation = SwarmFormation.ORBIT;
                     if (cfg.swarmCount < 1) cfg.swarmCount = 12;
                     if (cfg.swarmCount > 250) cfg.swarmCount = 250;
