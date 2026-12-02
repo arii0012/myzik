@@ -17,17 +17,13 @@
   "entrypoints": {
     "client": [
       "com.arrowclickfx.client.ArrowClickFXClient"
-    ],
-    "modmenu": [
-      "com.arrowclickfx.config.ModMenuIntegration"
     ]
   },
   "depends": {
     "fabricloader": ">=0.18.0",
     "minecraft": "~1.21.11",
     "java": ">=21",
-    "fabric-api": ">=0.140.0",
-    "cloth-config": "*"
+    "fabric-api": ">=0.140.0"
   },
   "suggests": {
     "modmenu": "*"
