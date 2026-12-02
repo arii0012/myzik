@@ -18,14 +18,27 @@ import java.util.List;
 public final class DeflectorDome {
 
     private static int flashTicks;
+    private static boolean shieldHeld;
 
     private DeflectorDome() {}
+
+    public static void setShieldHeld(boolean held) { shieldHeld = held; }
+
+    public static boolean isShieldActive() { return shieldHeld; }
 
     public static void tick(MinecraftClient client) {
         ModConfig cfg = ArrowClickFXClient.CONFIG;
         if (!cfg.swarmEnabled || !cfg.deflectorEnabled || client.player == null || client.world == null) return;
 
-        double radius = 3.0;
+        if (shieldHeld && client.isInSingleplayer() && !client.player.getAbilities().creativeMode) {
+            // A held shield slows a dangerous fall; it is not server-side invulnerability.
+            Vec3d motion = client.player.getVelocity();
+            if (motion.y < -0.12 && !client.player.isOnGround()) {
+                client.player.setVelocity(motion.x, Math.max(-0.12, motion.y * 0.72), motion.z);
+            }
+        }
+
+        double radius = shieldHeld ? 4.5 : 3.0;
         Box box = client.player.getBoundingBox().expand(radius);
         List<ProjectileEntity> list = client.world.getEntitiesByClass(ProjectileEntity.class, box,
                 p -> p.isAlive() && p.squaredDistanceTo(client.player) < radius * radius);
@@ -44,6 +57,6 @@ public final class DeflectorDome {
         if (flashTicks > 0) flashTicks--;
     }
 
-    public static boolean isFlashing() { return flashTicks > 0; }
-    public static float flashAlpha() { return flashTicks / 8f; }
+    public static boolean isFlashing() { return flashTicks > 0 || shieldHeld; }
+    public static float flashAlpha() { return shieldHeld ? 0.42f : flashTicks / 8f; }
 }
