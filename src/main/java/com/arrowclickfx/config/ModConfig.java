@@ -41,6 +41,7 @@ public class ModConfig {
     public int menuY = -1;
     public int profileSlot = 0;
     public int sceneSlot = 0;
+    public boolean worldProfilesEnabled = true;
     public boolean threatWarningsEnabled = true;
     public float threatWarningRadius = 18.0f;
 
