@@ -134,6 +134,9 @@ public class ModConfig {
     public boolean clutchWaterBucket = true;
     public boolean clutchCobweb = true;
     public float clutchTriggerFallSpeed = 0.45f;
+    public boolean parkourAutoJump = false;
+    public boolean parkourSprintOnly = false;
+    public int parkourJumpCooldownTicks = 8;
     public int swarmMiningRadius = 8;
     public int swarmMiningVerticalRange = 3;
     public float swarmMiningPlayerClearance = 2.5f;
@@ -272,6 +275,7 @@ public class ModConfig {
                     cfg.blueprintBridgeDistance = Math.max(1, Math.min(5, cfg.blueprintBridgeDistance));
                     cfg.blueprintBridgeIntervalTicks = Math.max(0, Math.min(10, cfg.blueprintBridgeIntervalTicks));
                     cfg.clutchTriggerFallSpeed = Math.max(0.25f, Math.min(1.5f, cfg.clutchTriggerFallSpeed));
+                    cfg.parkourJumpCooldownTicks = Math.max(3, Math.min(20, cfg.parkourJumpCooldownTicks));
                     cfg.swarmMiningVerticalRange = Math.max(1, Math.min(6, cfg.swarmMiningVerticalRange));
                     cfg.swarmMiningPlayerClearance = Math.max(1.0f, Math.min(8.0f, cfg.swarmMiningPlayerClearance));
                     cfg.swarmMiningMaxHardness = Math.max(0.5f, Math.min(50.0f, cfg.swarmMiningMaxHardness));
