@@ -68,10 +68,10 @@ public final class SwarmEvolutionSystem {
             distanceRemainder = 0;
         }
         if (client.player.isCreative()) {
-            lastPosition = client.player.getPos();
+            lastPosition = new Vec3d(client.player.getX(), client.player.getY(), client.player.getZ());
             return;
         }
-        Vec3d now = client.player.getPos();
+        Vec3d now = new Vec3d(client.player.getX(), client.player.getY(), client.player.getZ());
         if (lastPosition != null) {
             double moved = now.distanceTo(lastPosition);
             if (Double.isFinite(moved) && moved < 16.0) {
