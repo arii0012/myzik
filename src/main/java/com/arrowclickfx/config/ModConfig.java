@@ -111,6 +111,9 @@ public class ModConfig {
     public int hudX = 8;
     public int hudY = 8;
     public float hudScale = 1.0f;
+    public boolean hudCardBackground = true;
+    public boolean hudCardAccentRail = true;
+    public float hudCardOpacity = 0.72f;
 
     // ===== Cinematic =====
     public boolean cinematicMode = false;
@@ -301,6 +304,7 @@ public class ModConfig {
                     if (cfg.autoSaveEnabled == null) cfg.autoSaveEnabled = Boolean.TRUE;
                     cfg.profileSlot = Math.max(0, Math.min(2, cfg.profileSlot));
                     cfg.hudScale = Math.max(0.65f, Math.min(1.60f, cfg.hudScale));
+                    cfg.hudCardOpacity = Math.max(0.15f, Math.min(0.95f, cfg.hudCardOpacity));
                     cfg.lowFpsThreshold = Math.max(20, Math.min(120, cfg.lowFpsThreshold));
                     if (cfg.autoSaveIntervalSeconds < 5 || cfg.autoSaveIntervalSeconds > 600) cfg.autoSaveIntervalSeconds = 30;
                     cfg.swarmMiningRadius = Math.max(2, Math.min(12, cfg.swarmMiningRadius));
