@@ -16,6 +16,7 @@ public final class ThreatAwareness {
     private static HostileEntity nearest;
     private static double nearestDistance;
     private static int tickDivider;
+    private static int visibleThreatCount;
 
     private ThreatAwareness() {}
 
@@ -23,20 +24,22 @@ public final class ThreatAwareness {
         if (client.player == null || client.world == null || config == null
                 || !config.enabled || !config.threatWarningsEnabled) {
             nearest = null;
+            visibleThreatCount = 0;
             return;
         }
 
-        // Scan four times per second; this is a HUD hint, not a combat system.
-        if (++tickDivider < 5) return;
+        // Scan twice per second; this is a HUD hint, not a combat system.
+        if (++tickDivider < 10) return;
         tickDivider = 0;
 
-        double radius = Math.max(6.0, Math.min(48.0, config.threatWarningRadius));
+        double radius = Math.max(6.0, Math.min(100.0, config.threatWarningRadius));
         Box area = client.player.getBoundingBox().expand(radius);
         Vec3d eye = client.player.getEyePos();
         Vec3d look = client.player.getRotationVec(1.0F).normalize();
         double minDot = Math.cos(Math.toRadians(55.0));
         nearest = null;
         nearestDistance = radius;
+        visibleThreatCount = 0;
 
         for (HostileEntity hostile : client.world.getEntitiesByClass(
                 HostileEntity.class, area, entity -> entity.isAlive())) {
@@ -54,8 +57,11 @@ public final class ThreatAwareness {
                     client.player));
             if (sight.getType() != HitResult.Type.MISS) continue;
 
-            nearest = hostile;
-            nearestDistance = distance;
+            visibleThreatCount++;
+            if (distance < nearestDistance) {
+                nearest = hostile;
+                nearestDistance = distance;
+            }
         }
     }
 
@@ -69,5 +75,9 @@ public final class ThreatAwareness {
 
     public static double threatDistance() {
         return nearestDistance;
+    }
+
+    public static int visibleThreatCount() {
+        return visibleThreatCount;
     }
 }
