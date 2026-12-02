@@ -38,6 +38,7 @@ public class ModConfig {
     public boolean autoSaveOnWorldExit = true;
     public int menuX = -1;
     public int menuY = -1;
+    public int profileSlot = 0;
     public boolean threatWarningsEnabled = true;
     public float threatWarningRadius = 18.0f;
 
@@ -283,6 +284,7 @@ public class ModConfig {
                 if (cfg != null) {
                     // Defaults for new fields if loading old config
                     if (cfg.autoSaveEnabled == null) cfg.autoSaveEnabled = Boolean.TRUE;
+                    cfg.profileSlot = Math.max(0, Math.min(2, cfg.profileSlot));
                     if (cfg.autoSaveIntervalSeconds < 5 || cfg.autoSaveIntervalSeconds > 600) cfg.autoSaveIntervalSeconds = 30;
                     cfg.swarmMiningRadius = Math.max(2, Math.min(12, cfg.swarmMiningRadius));
                     cfg.swarmCursorScale = Math.max(0.25f, Math.min(1.5f, cfg.swarmCursorScale));
