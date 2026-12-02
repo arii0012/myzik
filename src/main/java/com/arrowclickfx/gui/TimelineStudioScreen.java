@@ -79,6 +79,7 @@ public final class TimelineStudioScreen extends Screen {
             ctx.drawText(textRenderer, "Задержка", x + 7, y + 31, 0xFF9AABC0, false);
             ctx.drawText(textRenderer, EffectTimeline.cueDelayAt(i) + " тиков", x + 7, y + 43, 0xFFFFFFFF, true);
             ctx.drawText(textRenderer, "Сила " + EffectTimeline.cueAmountAt(i), x + 7, y + 58, 0xFF79D8FF, false);
+            ctx.drawText(textRenderer, "Цвет: C", x + 7, y + 68, 0xFF9BAAC0, false);
         }
         if (dragging >= 0) {
             String hint = "Перемести событие на новую позицию";
@@ -93,7 +94,7 @@ public final class TimelineStudioScreen extends Screen {
                     + "   •   интенсивность: " + EffectTimeline.cueAmountAt(selected);
             ctx.drawText(textRenderer, selectedInfo, 32, height - 52, 0xFFDCE7F5, false);
         }
-        ctx.drawText(textRenderer, "←/→ порядок   ↑/↓ задержка   +/- интенсивность   A добавить   SPACE запуск   DEL удалить   ESC назад",
+        ctx.drawText(textRenderer, "←/→ порядок   ↑/↓ задержка   +/- интенсивность   C цвет   A добавить   SPACE запуск   DEL удалить   ESC назад",
                 32, height - 30, 0xFF8293A8, false);
     }
 
@@ -210,6 +211,7 @@ public final class TimelineStudioScreen extends Screen {
             else if (key == GLFW.GLFW_KEY_DOWN) EffectTimeline.adjustCueDelay(selected, -1);
             else if (key == GLFW.GLFW_KEY_EQUAL || key == GLFW.GLFW_KEY_KP_ADD) EffectTimeline.adjustCueAmount(selected, 2);
             else if (key == GLFW.GLFW_KEY_MINUS || key == GLFW.GLFW_KEY_KP_SUBTRACT) EffectTimeline.adjustCueAmount(selected, -2);
+            else if (key == GLFW.GLFW_KEY_C) EffectTimeline.cycleCueColor(selected);
             else return super.keyPressed(input);
             return true;
         }
