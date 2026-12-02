@@ -4,6 +4,7 @@ import com.arrowclickfx.anim.AnimationEngine;
 import com.arrowclickfx.anim.UiAnimationPreset;
 import com.arrowclickfx.client.ArrowClickFXClient;
 import com.arrowclickfx.config.ModConfig;
+import com.arrowclickfx.config.ProfileManager;
 import com.arrowclickfx.input.KeybindRegistry;
 import com.arrowclickfx.particle.CustomParticleEngine;
 import com.arrowclickfx.render.CursorRenderer;
@@ -115,6 +116,13 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                         () -> c.autoSaveActionPoints = !c.autoSaveActionPoints, null);
                 addToggle("saveexit", () -> "Сохранять при выходе  " + onOff(c.autoSaveOnWorldExit),
                         () -> c.autoSaveOnWorldExit = !c.autoSaveOnWorldExit, null);
+                addCycle("profileslot", () -> "Профиль  §b" + ProfileManager.name(c.profileSlot),
+                        () -> c.profileSlot = (c.profileSlot + 1) % 3, null);
+                addAction("profilesave", () -> "§aСохранить текущий профиль",
+                        () -> ProfileManager.save(c.profileSlot, c), null);
+                addAction("profileload", () -> "§eЗагрузить профиль  §7(" +
+                                (ProfileManager.exists(c.profileSlot) ? "сохранён" : "пустой") + ")",
+                        () -> ProfileManager.load(c.profileSlot, c), null);
             }
             case 1 -> {
                 addCycle("behavior", () -> "Поведение  §b" + c.swarmBehavior.displayName,
@@ -316,6 +324,12 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                         () -> c.cinematicMode = !c.cinematicMode, "cinematic");
                 addToggle("letterbox", () -> "Кино-полосы  " + onOff(c.cinematicLetterbox),
                         () -> c.cinematicLetterbox = !c.cinematicLetterbox, null);
+                addWheel("cinematicbars", () -> "Размер кино-полос  §e" + String.format(java.util.Locale.ROOT, "%.1f", c.cinematicBarScale),
+                        () -> c.cinematicBarScale = Math.min(1.8f, c.cinematicBarScale + 0.1f),
+                        () -> c.cinematicBarScale = Math.max(0.5f, c.cinematicBarScale - 0.1f),
+                        d -> c.cinematicBarScale = Math.max(0.5f, Math.min(1.8f, c.cinematicBarScale + (d > 0 ? 0.1f : -0.1f))), null);
+                addToggle("stats", () -> "Статистика производительности  " + onOff(c.showPerformanceStats),
+                        () -> c.showPerformanceStats = !c.showPerformanceStats, null);
             }
             case 7 -> {
                 // Help is rendered as a compact guide instead of interactive controls.
