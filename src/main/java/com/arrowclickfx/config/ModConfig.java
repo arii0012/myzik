@@ -305,6 +305,8 @@ public class ModConfig {
                 String json = Files.readString(CONFIG_PATH);
                 ModConfig cfg = GSON.fromJson(json, ModConfig.class);
                 if (cfg != null) {
+                    // Prefer clean target tethers over the old many-ribbon trail clutter.
+                    cfg.swarmRibbonTrails = false;
                     // Defaults for new fields if loading old config
                     if (cfg.autoSaveEnabled == null) cfg.autoSaveEnabled = Boolean.TRUE;
                     cfg.profileSlot = Math.max(0, Math.min(2, cfg.profileSlot));
