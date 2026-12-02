@@ -3,7 +3,6 @@ package com.arrowclickfx.anim;
 import com.arrowclickfx.client.ArrowClickFXClient;
 import com.arrowclickfx.config.ModConfig;
 import com.arrowclickfx.swarm.CursorSwarmManager;
-import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
@@ -12,8 +11,7 @@ import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix4f;
 
 /**
- * Smooth ribbon trails behind swarm agents using recent position history.
- * Fixed ring buffers — no per-frame allocation.
+ * Ring-buffer ribbon trails behind swarm agents. Zero alloc in hot path.
  */
 public final class RibbonTrailRenderer {
 
@@ -29,7 +27,7 @@ public final class RibbonTrailRenderer {
     private RibbonTrailRenderer() {}
 
     public static void capture() {
-        int n = CursorSwarmManager.getAgentCount();
+        int n = Math.min(CursorSwarmManager.getAgentCount(), AGENTS);
         for (int i = 0; i < n; i++) {
             int h = head[i];
             hx[i][h] = CursorSwarmManager.getX(i);
@@ -45,7 +43,7 @@ public final class RibbonTrailRenderer {
         if (!cfg.swarmEnabled || !cfg.swarmRibbonTrails) return;
 
         VertexConsumer buf = consumers.getBuffer(RenderLayers.lines());
-        int n = CursorSwarmManager.getAgentCount();
+        int n = Math.min(CursorSwarmManager.getAgentCount(), AGENTS);
         int[] gradient = cfg.masterTheme != null ? cfg.masterTheme.gradient : new int[]{cfg.accentColor};
 
         for (int i = 0; i < n; i++) {
@@ -62,14 +60,12 @@ public final class RibbonTrailRenderer {
                 double cz = hz[i][idx];
 
                 float t = 1f - (float) s / HIST;
-                int col = AnimationEngine.gradientWave((float) i / n + t * 0.2f, time, gradient);
-                int a = (int) (t * t * 180);
+                int col = AnimationEngine.gradientWave((float) i / Math.max(1, n) + t * 0.2f, time, gradient);
+                float af = t * t * 0.7f;
                 float r = ((col >> 16) & 0xFF) / 255f;
                 float g = ((col >> 8) & 0xFF) / 255f;
                 float b = (col & 0xFF) / 255f;
-                float af = a / 255f;
 
-                matrices.push();
                 Matrix4f mat = matrices.peek().getPositionMatrix();
                 float x1 = (float) (px - cam.x);
                 float y1 = (float) (py - cam.y);
@@ -78,8 +74,7 @@ public final class RibbonTrailRenderer {
                 float y2 = (float) (cy - cam.y);
                 float z2 = (float) (cz - cam.z);
                 buf.vertex(mat, x1, y1, z1).color(r, g, b, af).normal(0, 1, 0);
-                buf.vertex(mat, x2, y2, z2).color(r, g, b, af * 0.7f).normal(0, 1, 0);
-                matrices.pop();
+                buf.vertex(mat, x2, y2, z2).color(r, g, b, af * 0.65f).normal(0, 1, 0);
 
                 px = cx; py = cy; pz = cz;
             }

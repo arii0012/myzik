@@ -1,0 +1,68 @@
+package com.arrowclickfx.swarm;
+
+import com.arrowclickfx.client.ArrowClickFXClient;
+import com.arrowclickfx.config.ModConfig;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.item.BlockItem;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+
+/**
+ * Emergency bridge under feet when falling (singleplayer / creative-friendly).
+ * Places from hotbar BlockItems via interaction manager when allowed.
+ */
+public final class BlueprintAssist {
+
+    private static int cooldown;
+
+    private BlueprintAssist() {}
+
+    public static void tick(MinecraftClient client) {
+        ModConfig cfg = ArrowClickFXClient.CONFIG;
+        if (!cfg.swarmEnabled || !cfg.blueprintAssistEnabled) return;
+        if (client.player == null || client.world == null) return;
+        if (cfg.onlySingleplayer && !client.isInSingleplayer()) return;
+        if (cooldown > 0) { cooldown--; return; }
+
+        // activate when falling fast
+        if (client.player.getVelocity().y > -0.35) return;
+        if (client.player.isOnGround() || client.player.getAbilities().flying) return;
+
+        BlockPos under = BlockPos.ofFloored(client.player.getX(), client.player.getY() - 1.0, client.player.getZ());
+        if (!client.world.getBlockState(under).isAir()) return;
+
+        // find a block in hotbar
+        int slot = -1;
+        for (int i = 0; i < 9; i++) {
+            ItemStack stack = client.player.getInventory().getStack(i);
+            if (!stack.isEmpty() && stack.getItem() instanceof BlockItem) {
+                slot = i;
+                break;
+            }
+        }
+        if (slot < 0) return;
+
+        // Only attempt place in singleplayer to avoid anti-cheat
+        if (!client.isInSingleplayer()) return;
+
+        int prev = client.player.getInventory().selectedSlot;
+        client.player.getInventory().selectedSlot = slot;
+        // client-side interaction: use attack/place pipeline carefully
+        if (client.interactionManager != null) {
+            // try place below by right-clicking against face
+            client.interactionManager.interactBlock(
+                    client.player,
+                    net.minecraft.util.Hand.MAIN_HAND,
+                    new net.minecraft.util.hit.BlockHitResult(
+                            net.minecraft.util.math.Vec3d.ofCenter(under),
+                            Direction.UP,
+                            under.down(),
+                            false
+                    )
+            );
+        }
+        client.player.getInventory().selectedSlot = prev;
+        cooldown = 5;
+    }
+}

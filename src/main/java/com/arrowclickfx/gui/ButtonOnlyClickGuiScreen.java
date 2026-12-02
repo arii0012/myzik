@@ -10,6 +10,8 @@ import com.arrowclickfx.input.KeybindRegistry;
 import com.arrowclickfx.particle.CustomParticleEngine;
 import com.arrowclickfx.render.CursorRenderer;
 import com.arrowclickfx.swarm.CursorSwarmManager;
+import com.arrowclickfx.swarm.SwarmVisualStyle;
+import com.arrowclickfx.swarm.EchoGhostReplay;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -105,6 +107,19 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                         () -> c.swarmRibbonTrails = !c.swarmRibbonTrails, null);
                 addToggle("banking", () -> "Banking: " + onOff(c.swarmBanking),
                         () -> c.swarmBanking = !c.swarmBanking, null);
+                addCycle("vstyle", () -> "Style: " + (c.swarmVisualStyle != null ? c.swarmVisualStyle.label : "?"),
+                        () -> { if (c.swarmVisualStyle != null) c.swarmVisualStyle = c.swarmVisualStyle.next(); }, null);
+                addToggle("laser", () -> "Laser Web: " + onOff(c.laserWebEnabled),
+                        () -> c.laserWebEnabled = !c.laserWebEnabled, null);
+                addToggle("magnet", () -> "Magnet: " + onOff(c.swarmMagnetEnabled),
+                        () -> c.swarmMagnetEnabled = !c.swarmMagnetEnabled, null);
+                addToggle("deflect", () -> "Deflector: " + onOff(c.deflectorEnabled),
+                        () -> c.deflectorEnabled = !c.deflectorEnabled, null);
+                addToggle("bridge", () -> "Blueprint: " + onOff(c.blueprintAssistEnabled),
+                        () -> c.blueprintAssistEnabled = !c.blueprintAssistEnabled, null);
+                addToggle("echo", () -> "Echo Ghost: " + onOff(c.echoGhostEnabled),
+                        () -> c.echoGhostEnabled = !c.echoGhostEnabled, null);
+                addAction("echoplay", () -> "Replay Echo", () -> EchoGhostReplay.triggerReplay(net.minecraft.client.MinecraftClient.getInstance()), null);
             }
             case 2 -> { // COMBAT
                 addToggle("combat", () -> "Combat: " + onOff(c.combatEnabled),
@@ -162,6 +177,8 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                         null);
                 addToggle("lowfps", () -> "LowFPS Reduce: " + onOff(c.reduceParticlesWhenLowFps),
                         () -> c.reduceParticlesWhenLowFps = !c.reduceParticlesWhenLowFps, null);
+                addToggle("audio", () -> "Audio Reactive: " + onOff(c.audioReactive),
+                        () -> c.audioReactive = !c.audioReactive, null);
             }
         }
     }

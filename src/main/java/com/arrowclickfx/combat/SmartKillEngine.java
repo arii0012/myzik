@@ -4,6 +4,7 @@ import com.arrowclickfx.client.ArrowClickFXClient;
 import com.arrowclickfx.config.ModConfig;
 import com.arrowclickfx.swarm.CursorSwarmManager;
 import com.arrowclickfx.particle.CustomParticleEngine;
+import com.arrowclickfx.audio.AudioReactiveEngine;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -74,6 +75,7 @@ public final class SmartKillEngine {
         lastKillMs = now;
 
         CombatStyleTracker.onKill(dead);
+        AudioReactiveEngine.bump(0.7f);
         if (ArrowClickFXClient.CONFIG.particleOnKill) {
             CustomParticleEngine.spawnBurst(dead.getX(), dead.getY() + dead.getHeight() * 0.5, dead.getZ(), 24, 0xFFFFAA00);
         }

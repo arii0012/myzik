@@ -9,6 +9,7 @@ import com.arrowclickfx.anim.ClickAnimationStyle;
 import com.arrowclickfx.anim.UiAnimationPreset;
 import com.arrowclickfx.anim.MasterThemePreset;
 import com.arrowclickfx.particle.CustomParticleEngine;
+import com.arrowclickfx.swarm.SwarmVisualStyle;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import net.fabricmc.loader.api.FabricLoader;
@@ -163,6 +164,16 @@ public class ModConfig {
     public boolean particleAura = true;
     public boolean particleOnKill = true;
 
+    
+    // ===== STAGE 2 MECHANICS =====
+    public boolean audioReactive = true;
+    public SwarmVisualStyle swarmVisualStyle = SwarmVisualStyle.CRYSTAL;
+    public boolean laserWebEnabled = false;
+    public boolean swarmMagnetEnabled = true;
+    public boolean deflectorEnabled = true;
+    public boolean blueprintAssistEnabled = false;
+    public boolean echoGhostEnabled = true;
+
     public String getPresetDisplayName() {
         return switch (preset) {
             case "CLEAN" -> "Clean";
@@ -226,6 +237,7 @@ public class ModConfig {
                     if (cfg.particlePhysics == null) cfg.particlePhysics = CustomParticleEngine.Physics.BURST;
                     if (cfg.particleAmount == null) cfg.particleAmount = CustomParticleEngine.Amount.MED;
                     if (cfg.particleColorMode == null) cfg.particleColorMode = CustomParticleEngine.ColorMode.PRESET;
+                    if (cfg.swarmVisualStyle == null) cfg.swarmVisualStyle = SwarmVisualStyle.CRYSTAL;
                     cfg.syncAliases();
                     return cfg;
                 }

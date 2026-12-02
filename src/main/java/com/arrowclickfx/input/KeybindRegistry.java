@@ -155,6 +155,7 @@ public final class KeybindRegistry {
             }
             case "cinematic" -> { cfg.cinematicMode = !cfg.cinematicMode; ToastManager.push("Cinematic", cfg.cinematicMode ? "ON" : "OFF"); }
             case "radar_pulse" -> com.arrowclickfx.combat.HostileMobScanner.triggerPulse();
+            case "echo_replay" -> com.arrowclickfx.swarm.EchoGhostReplay.triggerReplay(client);
             default -> {}
         }
         cfg.save();

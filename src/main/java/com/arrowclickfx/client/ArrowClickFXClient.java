@@ -12,6 +12,13 @@ import com.arrowclickfx.gui.ButtonOnlyClickGuiScreen;
 import com.arrowclickfx.render.CursorRenderer;
 import com.arrowclickfx.render.WorldMarkers;
 import com.arrowclickfx.swarm.CursorSwarmManager;
+import com.arrowclickfx.audio.AudioReactiveEngine;
+import com.arrowclickfx.swarm.LaserWebMode;
+import com.arrowclickfx.swarm.SwarmMagnet;
+import com.arrowclickfx.swarm.DeflectorDome;
+import com.arrowclickfx.swarm.EchoGhostReplay;
+import com.arrowclickfx.swarm.BlueprintAssist;
+
 import com.arrowclickfx.swarm.KillDeathFxRenderer;
 import com.arrowclickfx.swarm.RemoteWorkerController;
 import com.arrowclickfx.swarm.SwarmRenderer;
@@ -154,6 +161,7 @@ public class ArrowClickFXClient implements ClientModInitializer {
             ComboSystem.tick();
             KillDeathFxRenderer.tick();
             KeybindRegistry.tick(client);
+            AudioReactiveEngine.tick(client);
             if (CONFIG.particlesEnabled) CustomParticleEngine.tick(client);
 
             // Action Points
@@ -178,6 +186,11 @@ public class ArrowClickFXClient implements ClientModInitializer {
             if (CONFIG.swarmEnabled) {
                 CursorSwarmManager.tick(client);
                 RemoteWorkerController.tick(client);
+                LaserWebMode.tick(client);
+                SwarmMagnet.tick(client);
+                DeflectorDome.tick(client);
+                EchoGhostReplay.tick(client);
+                BlueprintAssist.tick(client);
             }
 
             // Death detection
