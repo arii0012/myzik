@@ -28,11 +28,11 @@ public final class SwarmKagunePhysics {
         if (back.lengthSquared() < 1.0e-5) back = new Vec3d(0, 0, 1);
         back = back.normalize();
         Vec3d side = new Vec3d(-back.z, 0, back.x);
-        Vec3d root = client.player.getPos().add(0, 1.15, 0);
+        Vec3d root = new Vec3d(client.player.getX(), client.player.getY(), client.player.getZ()).add(0, 1.15, 0);
         LivingEntity target = CursorSwarmManager.getFocusTarget() instanceof LivingEntity living && living.isAlive()
                 ? living : null;
         Vec3d aim = target == null ? client.player.getEyePos().add(client.player.getRotationVec(1.0f).multiply(5.0))
-                : target.getPos().add(0, target.getHeight() * 0.55, 0);
+                : new Vec3d(target.getX(), target.getY(), target.getZ()).add(0, target.getHeight() * 0.55, 0);
 
         for (int c = 0; c < CHAINS; c++) {
             double sideSign = (c % 2 == 0 ? -1 : 1);
