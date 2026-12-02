@@ -174,6 +174,14 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                         () -> c.clutchTriggerFallSpeed = Math.min(1.5f, c.clutchTriggerFallSpeed + 0.05f),
                         () -> c.clutchTriggerFallSpeed = Math.max(0.25f, c.clutchTriggerFallSpeed - 0.05f),
                         d -> c.clutchTriggerFallSpeed = Math.max(0.25f, Math.min(1.5f, c.clutchTriggerFallSpeed + (d > 0 ? 0.05f : -0.05f))), null);
+                addToggle("parkourjump", () -> "Автопрыжок через блоки  " + onOff(c.parkourAutoJump),
+                        () -> c.parkourAutoJump = !c.parkourAutoJump, null);
+                addToggle("parkoursprint", () -> "Только при беге  " + onOff(c.parkourSprintOnly),
+                        () -> c.parkourSprintOnly = !c.parkourSprintOnly, null);
+                addWheel("parkourcooldown", () -> "Задержка прыжка  §e" + c.parkourJumpCooldownTicks + " т.",
+                        () -> c.parkourJumpCooldownTicks = Math.min(20, c.parkourJumpCooldownTicks + 1),
+                        () -> c.parkourJumpCooldownTicks = Math.max(3, c.parkourJumpCooldownTicks - 1),
+                        d -> c.parkourJumpCooldownTicks = Math.max(3, Math.min(20, c.parkourJumpCooldownTicks + (d > 0 ? 1 : -1))), null);
                 addToggle("deflect", () -> "Deflector  " + onOff(c.deflectorEnabled),
                         () -> c.deflectorEnabled = !c.deflectorEnabled, null);
                 addToggle("echo", () -> "Echo Ghost  " + onOff(c.echoGhostEnabled),
