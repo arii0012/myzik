@@ -56,11 +56,12 @@ public final class ParticleLabScreen extends Screen {
 
     private static <T extends Enum<T>> T step(T value, int direction) {\n        T[] all = value.getDeclaringClass().getEnumConstants();\n        return all[(value.ordinal() + (direction > 0 ? 1 : all.length - 1)) % all.length];\n    }\n\n    private void cycle(int direction) {
         ModConfig c = cfg();
-        c.particleShape = step(c.particleShape == null ? CustomParticleEngine.Shape.NEON_SPARKS : c.particleShape, direction);
-        if (selected == 1) c.particlePhysics = step(c.particlePhysics == null ? CustomParticleEngine.Physics.BURST : c.particlePhysics, direction);
-        if (selected == 2) c.particleAmount = step(c.particleAmount == null ? CustomParticleEngine.Amount.MED : c.particleAmount, direction);
-        if (selected == 3) c.particleColorMode = step(c.particleColorMode == null ? CustomParticleEngine.ColorMode.PRESET : c.particleColorMode, direction);
-        if (selected == 0) c.particlePhysics = c.particlePhysics;
+        switch (selected) {
+            case 0 -> c.particleShape = step(c.particleShape == null ? CustomParticleEngine.Shape.NEON_SPARKS : c.particleShape, direction);
+            case 1 -> c.particlePhysics = step(c.particlePhysics == null ? CustomParticleEngine.Physics.BURST : c.particlePhysics, direction);
+            case 2 -> c.particleAmount = step(c.particleAmount == null ? CustomParticleEngine.Amount.MED : c.particleAmount, direction);
+            case 3 -> c.particleColorMode = step(c.particleColorMode == null ? CustomParticleEngine.ColorMode.PRESET : c.particleColorMode, direction);
+        }
         c.save();
     }
 
