@@ -9,6 +9,8 @@ import com.arrowclickfx.input.KeybindRegistry;
 import com.arrowclickfx.particle.CustomParticleEngine;
 import com.arrowclickfx.render.CursorRenderer;
 import com.arrowclickfx.swarm.CursorSwarmManager;
+import com.arrowclickfx.swarm.SwarmEvolutionSystem;
+import com.arrowclickfx.swarm.SwarmVisualForm;
 import com.arrowclickfx.swarm.EchoGhostReplay;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.Click;
@@ -112,6 +114,28 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                             c.swarmCount = Math.max(1, Math.min(250, c.swarmCount + (d > 0 ? step : -step))); }, null);
                 addCycle("vstyle", () -> "Внешний вид  §d" + (c.swarmVisualStyle != null ? c.swarmVisualStyle.label : "?"),
                         () -> { if (c.swarmVisualStyle != null) c.swarmVisualStyle = c.swarmVisualStyle.next(); }, null);
+                addCycle("visualForm", () -> "Форма роя  §d" + (c.swarmVisualForm != null ? c.swarmVisualForm.label : "Объёмные курсоры"),
+                        () -> { if (c.swarmVisualForm == null) c.swarmVisualForm = SwarmVisualForm.TRUE_3D;
+                            else c.swarmVisualForm = c.swarmVisualForm.next(); }, null);
+                addCycle("evolutionStage", () -> {
+                            if (MinecraftClient.getInstance().player != null && MinecraftClient.getInstance().player.isCreative())
+                                return "Стадия в креативе  §6" + SwarmEvolutionSystem.Stage.values()[c.swarmCreativeStage].label;
+                            return "Эволюция  §b" + SwarmEvolutionSystem.getStage(MinecraftClient.getInstance()).label
+                                    + "  §7• XP " + SwarmEvolutionSystem.getXp();
+                        },
+                        () -> {
+                            MinecraftClient mc = MinecraftClient.getInstance();
+                            if (mc.player != null && mc.player.isCreative()) {
+                                c.swarmCreativeStage = (c.swarmCreativeStage + 1) % 5;
+                                SwarmEvolutionSystem.setCreativeStage(c.swarmCreativeStage);
+                                c.save();
+                            } else if (mc.player != null) {
+                                mc.player.sendMessage(Text.literal("§bArrowClickFX §7• §fXP: " + SwarmEvolutionSystem.getXp()
+                                        + " §7| Убийства: " + SwarmEvolutionSystem.getKills()
+                                        + " §7| Блоки: " + SwarmEvolutionSystem.getBlocks()
+                                        + " §7| Расчётная мощь стадии: " + SwarmEvolutionSystem.getDisplayedDamage(mc)), true);
+                            }
+                        }, null);
                 addWheel("cursorscale", () -> "Размер курсоров  §e" + String.format(java.util.Locale.ROOT, "%.2f", c.swarmCursorScale),
                         () -> c.swarmCursorScale = Math.min(1.5f, c.swarmCursorScale + 0.05f),
                         () -> c.swarmCursorScale = Math.max(0.25f, c.swarmCursorScale - 0.05f),
