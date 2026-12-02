@@ -118,12 +118,12 @@ public final class CombatAbilityEngine {
 
     private static void update(MinecraftClient client) {
         elapsed++;
-        int n = activeCursorCount();
-        float damage = baseDamage(client);
+        int N = activeCursorCount();
+        float baseDamage = baseDamage(client);
         switch (active) {
             case HEAVENLY_BLADE_JUDGMENT -> {
                 renderRing(client, origin, 6.0, elapsed * 0.18, 0xFFFFD66E);
-                if (elapsed == 10) damageArea(client, origin, 1.5, damage * 0.45f * n, new Vec3d(0, -0.75, 0), 0);
+                if (elapsed == 10) damageArea(client, origin, 1.5, baseDamage * 0.45f * N, new Vec3d(0, -0.75, 0), 0);
                 if (elapsed >= 24) finishWithCooldown(90);
             }
             case CRIMSON_WALTZ -> {
@@ -132,7 +132,7 @@ public final class CombatAbilityEngine {
                     LivingEntity target = livingById(client, chainTargets.get(dash - 1));
                     if (target != null) {
                         origin = target.getPos().add(0, target.getHeight() * 0.5, 0);
-                        damageOne(client, target, damage * (chainTargets.size() == 1 ? 4.0f : 2.0f), Vec3d.ZERO, 0);
+                        damageOne(client, target, baseDamage * (chainTargets.size() == 1 ? 4.0f : 2.0f), Vec3d.ZERO, 0);
                         pulse(client, origin, 0xFFCE1748, 18);
                     }
                 }
@@ -143,7 +143,7 @@ public final class CombatAbilityEngine {
                 if (elapsed == 14) {
                     for (LivingEntity target : lineTargets(client, origin, direction, 45.0, 1.8)) {
                         Vec3d push = direction.multiply(2.5);
-                        damageOne(client, target, damage * 6.0f, push, 0);
+                        damageOne(client, target, baseDamage * 6.0f, push, 0);
                     }
                     pulse(client, origin.add(direction.multiply(45)), 0xFFBDEFFF, 64);
                 }
@@ -152,7 +152,7 @@ public final class CombatAbilityEngine {
             case BLADE_TORNADO_BARRAGE -> {
                 renderTornado(client, origin, elapsed);
                 if (elapsed % 2 == 0 && elapsed <= 40) {
-                    damageArea(client, origin, 2.5, damage * 0.35f, new Vec3d(0, 0.20, 0), 0);
+                    damageArea(client, origin, 2.5, baseDamage * 0.35f, new Vec3d(0, 0.20, 0), 0);
                 }
                 if (elapsed >= 50) finishWithCooldown(90);
             }
@@ -160,7 +160,7 @@ public final class CombatAbilityEngine {
                 renderBlade(client, origin, elapsed);
                 if (elapsed == 8) {
                     LivingEntity target = livingById(client, hitTargets.stream().findFirst().orElse(null));
-                    if (target != null) damageOne(client, target, damage * 8.0f, new Vec3d(0, -0.8, 0), 0);
+                    if (target != null) damageOne(client, target, baseDamage * 8.0f, new Vec3d(0, -0.8, 0), 0);
                     pulse(client, origin, 0xFFFFC45B, 50);
                 }
                 if (elapsed >= 26) finishWithCooldown(120);
@@ -171,7 +171,7 @@ public final class CombatAbilityEngine {
                     int index = elapsed / 2 - 1;
                     if (index >= 0 && index < chainTargets.size()) {
                         LivingEntity target = livingById(client, chainTargets.get(index));
-                        if (target != null) damageOne(client, target, damage * 2.5f, Vec3d.ZERO, 0);
+                        if (target != null) damageOne(client, target, baseDamage * 2.5f, Vec3d.ZERO, 0);
                     }
                 }
                 if (elapsed >= 32) finishWithCooldown(100);
@@ -181,16 +181,16 @@ public final class CombatAbilityEngine {
                 if (elapsed % 10 == 0 && elapsed <= 150) {
                     LivingEntity target = findLookTarget(client, 12.0);
                     if (target == null) target = findNearestTarget(client, client.player.getPos(), 4.0);
-                    if (target != null) damageOne(client, target, damage * 1.5f, direction.multiply(0.35), 0);
+                    if (target != null) damageOne(client, target, baseDamage * 1.5f, direction.multiply(0.35), 0);
                     List<LivingEntity> pair = findTargets(client, client.player.getPos(), 12.0, 2);
-                    if (pair.size() > 1) damageOne(client, pair.get(1), damage * 1.5f, direction.multiply(0.35), 0);
+                    if (pair.size() > 1) damageOne(client, pair.get(1), baseDamage * 1.5f, direction.multiply(0.35), 0);
                 }
                 if (elapsed >= 160) finishWithCooldown(100);
             }
             case SWARM_SUPERNOVA -> {
                 renderNova(client, elapsed);
                 if (elapsed == 16) {
-                    damageAreaRadial(client, client.player.getPos(), 16.0, damage * 5.0f, 10.0, 100);
+                    damageAreaRadial(client, client.player.getPos(), 16.0, baseDamage * 5.0f, 10.0, 100);
                     pulse(client, client.player.getPos(), 0xFFFFFFFF, 100);
                 }
                 if (elapsed >= 36) finishWithCooldown(160);
