@@ -200,10 +200,12 @@ public class ArrowClickFXClient implements ClientModInitializer {
                 SwarmMagnet.tick(client);
                 DeflectorDome.tick(client);
                 EchoGhostReplay.tick(client);
-                BlueprintAssist.tick(client);
                 ParkourAssist.tick(client);
                 SwarmAmbientEffects.tick(client);
             }
+
+            // Emergency clutch and scaffold must remain active even when the visual swarm is disabled.
+            BlueprintAssist.tick(client);
 
             // Death detection
             boolean dead = client.player.isDead() || client.player.getHealth() <= 0;
