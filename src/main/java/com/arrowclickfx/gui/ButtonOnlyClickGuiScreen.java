@@ -337,6 +337,8 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                         () -> c.showCps = !c.showCps, null);
                 addToggle("showperf", () -> "HUD: статистика  " + onOff(c.showPerformanceStats),
                         () -> c.showPerformanceStats = !c.showPerformanceStats, null);
+                addAction("hudEditor", () -> "§bОткрыть редактор HUD (перетаскивание)",
+                        () -> MinecraftClient.getInstance().setScreen(new HUDLayoutEditorScreen(this)), null);
                 addAction("timelineAdd", () -> "§aTimeline: добавить событие (" +
                                 com.arrowclickfx.timeline.EffectTimeline.cueCount() + "/8)",
                         com.arrowclickfx.timeline.EffectTimeline::addCue, null);
