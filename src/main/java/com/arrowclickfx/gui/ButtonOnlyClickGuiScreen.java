@@ -36,10 +36,10 @@ public class ButtonOnlyClickGuiScreen extends Screen {
     private long openTime;
     private float openAnim;
     private int panelX, panelY;
-    private final int panelW = 440;
-    private final int panelH = 380;
-    private final int btnH = 22;
-    private final int btnGap = 5;
+    private int panelW = 560;
+    private int panelH = 440;
+    private final int btnH = 28;
+    private final int btnGap = 7;
     private float contentScroll;
     private float targetScroll;
     private boolean dragging;
@@ -394,6 +394,8 @@ public class ButtonOnlyClickGuiScreen extends Screen {
     @Override
     protected void init() {
         ModConfig config = cfg();
+        panelW = Math.max(420, Math.min(560, width - 24));
+        panelH = Math.max(340, Math.min(440, height - 24));
         panelX = config.menuX < 0 ? (width - panelW) / 2 : config.menuX;
         panelY = config.menuY < 0 ? (height - panelH) / 2 : config.menuY;
         panelX = Math.max(0, Math.min(width - panelW, panelX));
@@ -406,6 +408,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
         ctx.fill(x + 3, y, x + w - 3, y + h, color);
         ctx.fill(x, y + 3, x + w, y + h - 3, color);
         ctx.fill(x + 1, y + 1, x + w - 1, y + h - 1, color);
+        ctx.fill(x + 2, y + 2, x + w - 2, y + 3, 0x18FFFFFF);
         ctx.fill(x + 2, y + 2, x + w - 2, y + h - 2, color);
     }
 
@@ -425,20 +428,24 @@ public class ButtonOnlyClickGuiScreen extends Screen {
 
         int x = panelX;
         int y = panelY + (int) ((1f - openEase) * 12f);
-        panelBody(ctx, x + 3, y + 6, panelW, panelH, 0x28000000);
-        panelBody(ctx, x, y, panelW, panelH, 0xF20B0E15);
+        panelBody(ctx, x + 4, y + 8, panelW, panelH, 0x38000000);
+        panelBody(ctx, x, y, panelW, panelH, 0xF20B1019);
+        ctx.fill(x + 1, y + 1, x + 2, y + panelH - 1, 0x445C7898);
+        ctx.fill(x + panelW - 2, y + 1, x + panelW - 1, y + panelH - 1, 0x335C7898);
 
         // Restrained header: no scanline, no flashing glow.
         ctx.fill(x + 1, y + 1, x + panelW - 1, y + 2, 0xFF000000 | accent);
-        ctx.drawText(textRenderer, uiText("ArrowClickFX"), x + 18, y + 14, 0xFFF2F5FA, true);
-        ctx.drawText(textRenderer, uiText("CONTROL CENTER  •  " + RadialAbilityWheelScreen.getSelected().title), x + 18, y + 27, 0xFF8994A5, false);
+        ctx.drawText(textRenderer, uiText("ArrowClickFX"), x + 20, y + 13, 0xFFF2F5FA, true);
+        ctx.drawText(textRenderer, uiText("SWARM CONTROL  /  PERSONAL COMMAND CENTER"), x + 20, y + 27, 0xFF73869B, false);
+        ctx.drawText(textRenderer, uiText("АКТИВНО: " + RadialAbilityWheelScreen.getSelected().title), x + 20, y + 40, 0xFF9FB5CB, false);
 
         String status = CursorSwarmManager.getAlive() + " курсоров";
         int statusWidth = textRenderer.getWidth(uiText(status));
-        ctx.drawText(textRenderer, uiText(status), x + panelW - statusWidth - 18, y + 18, 0xFF9BA8BA, false);
+        ctx.fill(x + panelW - statusWidth - 34, y + 11, x + panelW - 14, y + 29, 0x442D9FC2);
+        ctx.drawText(textRenderer, uiText(status), x + panelW - statusWidth - 24, y + 17, 0xFFB8D9EE, false);
 
         // Quiet vertical navigation. Each page has one clear purpose.
-        ctx.fill(x + 10, y + 48, x + 112, y + panelH - 34, 0x4418202D);
+        ctx.fill(x + 10, y + 54, x + 130, y + panelH - 34, 0x5518202D);
         String[] pages = {"Главная", "Рой", "Бой", "Защита", "Предметы", "Полёт", "Эффекты", "Курсоры", "Обзор", "Клавиши"};
         String[] subtitles = {
                 "Основные переключатели и сохранение",
@@ -453,30 +460,30 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                 "Управление и горячие клавиши"
         };
         for (int i = 0; i < pages.length; i++) {
-            int itemY = y + 52 + i * 25;
+            int itemY = y + 59 + i * 27;
             boolean selected = page == i;
             if (selected) {
-                ctx.fill(x + 14, itemY - 3, x + 108, itemY + 22, 0x332D9FC2);
-                ctx.fill(x + 14, itemY - 3, x + 16, itemY + 22, 0xFF000000 | accent);
+                ctx.fill(x + 14, itemY - 4, x + 124, itemY + 22, 0x552D9FC2);
+                ctx.fill(x + 14, itemY - 4, x + 17, itemY + 22, 0xFF000000 | accent);
             }
-            ctx.drawText(textRenderer, uiText(pages[i]), x + 24, itemY + 1,
+            ctx.drawText(textRenderer, uiText(pages[i]), x + 27, itemY + 1,
                     selected ? 0xFFF0F7FF : 0xFF9AA5B4, selected);
-            if (selected) ctx.fill(x + 24, itemY + 16, x + 98, itemY + 17, 0x553FAFD0);
+            if (selected) ctx.fill(x + 27, itemY + 18, x + 112, itemY + 19, 0x663FAFD0);
         }
 
-        ctx.fill(x + 118, y + 48, x + 119, y + panelH - 34, 0x1EFFFFFF);
-        ctx.drawText(textRenderer, uiText(pages[page]), x + 132, y + 54, 0xFFE7EDF6, true);
-        ctx.drawText(textRenderer, uiText(subtitles[page]), x + 132, y + 67, 0xFF7F8B9B, false);
+        ctx.fill(x + 138, y + 54, x + 139, y + panelH - 34, 0x22FFFFFF);
+        ctx.drawText(textRenderer, uiText(pages[page]), x + 152, y + 59, 0xFFE7EDF6, true);
+        ctx.drawText(textRenderer, uiText(subtitles[page]), x + 152, y + 74, 0xFF7F8B9B, false);
 
-        int by = y + 86;
+        int by = y + 96;
         int maxY = y + panelH - 34;
         float slide = (1f - pageSlide) * 7f;
-        ctx.enableScissor(x + 124, by, x + panelW - 12, maxY);
+        ctx.enableScissor(x + 144, by, x + panelW - 14, maxY);
         for (int i = 0; i < buttons.size(); i++) {
             SmartButton b = buttons.get(i);
-            b.x = x + 130 + (int) slide;
-            b.y = by + i * (btnH + 5) - (int) contentScroll;
-            b.w = panelW - 148;
+            b.x = x + 150 + (int) slide;
+            b.y = by + i * (btnH + btnGap) - (int) contentScroll;
+            b.w = panelW - 172;
             b.h = btnH;
             if (b.y + b.h < by || b.y > maxY) continue;
             boolean hovered = b.contains(mouseX, mouseY);
@@ -512,17 +519,17 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                     "Автоклатч, полёт и магнит работают в одиночной игре.",
                     "Полёт ограничен по времени и завершается снижением."
             };
-            int helpY = y + 91;
+            int helpY = y + 104;
             for (String line : helpLines) {
                 if (line.isEmpty()) { helpY += 7; continue; }
-                ctx.drawText(textRenderer, uiText(line), x + 134, helpY, 0xFFBEC9D8, false);
+                ctx.drawText(textRenderer, uiText(line), x + 152, helpY, 0xFFBEC9D8, false);
                 helpY += 17;
             }
         }
 
         if (selectedInfoId != null) {
             String info = RussianLocalization.info(selectedInfoId);
-            int boxX = x + 128;
+            int boxX = x + 146;
             int boxY = y + panelH - 88;
             ctx.fill(boxX, boxY, x + panelW - 12, boxY + 48, 0xF0182230);
             ctx.fill(boxX, boxY, boxX + 2, boxY + 48, 0xFF000000 | accent);
@@ -541,14 +548,14 @@ public class ButtonOnlyClickGuiScreen extends Screen {
         ctx.drawText(textRenderer, uiText(KeybindRegistry.isListening()
                         ? "Нажми клавишу или мышь · ESC — отмена"
                         : "СКМ — бинд   ·   Колесо — значение   ·   ESC — закрыть"),
-                x + 16, y + panelH - 16, 0xFF8491A2, false);
+                x + 18, y + panelH - 16, 0xFF8491A2, false);
         super.render(ctx, mouseX, mouseY, delta);
     }
 
     private void renderSwarmGallery(DrawContext ctx, int x, int y, int mouseX, int mouseY, int accent) {
         com.arrowclickfx.swarm.SwarmVisualStyle[] styles = com.arrowclickfx.swarm.SwarmVisualStyle.values();
-        int startX = x + 130;
-        int startY = y + 91;
+        int startX = x + 150;
+        int startY = y + 102;
         int cardW = 140;
         int cardH = 53;
         int gapX = 8;
@@ -714,9 +721,9 @@ public class ButtonOnlyClickGuiScreen extends Screen {
             dragOffsetY = mouseY - panelY;
             return true;
         }
-        if (mouseX >= x + 10 && mouseX <= x + 112
-                && mouseY >= y + 49 && mouseY <= y + 49 + 10 * 25) {
-            int selectedPage = (int) ((mouseY - (y + 49)) / 25);
+        if (mouseX >= x + 10 && mouseX <= x + 130
+                && mouseY >= y + 55 && mouseY <= y + 55 + 10 * 27) {
+            int selectedPage = (int) ((mouseY - (y + 55)) / 27);
             if (selectedPage >= 0 && selectedPage < 10) {
                 buildPage(selectedPage);
                 selectedInfoId = null;
@@ -725,8 +732,8 @@ public class ButtonOnlyClickGuiScreen extends Screen {
         }
 
         if (page == 7 && button == 0) {
-            int startX = x + 130;
-            int startY = y + 91;
+            int startX = x + 150;
+            int startY = y + 102;
             int cardW = 140, cardH = 53, gapX = 8, gapY = 6;
             for (int i = 0; i < com.arrowclickfx.swarm.SwarmVisualStyle.values().length; i++) {
                 int cx = startX + (i % 2) * (cardW + gapX);
@@ -741,7 +748,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
 
         boolean shift = isShiftHeld();
         for (SmartButton b : buttons) {
-            if (b.y < y + 84 || b.y + b.h > y + panelH - 30 || !b.contains(mouseX, mouseY)) continue;
+            if (b.y < y + 94 || b.y + b.h > y + panelH - 30 || !b.contains(mouseX, mouseY)) continue;
             if (button == 0 && mouseX >= b.x + b.w - 21) {
                 selectedInfoId = b.id;
                 return true;
@@ -760,7 +767,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
         for (SmartButton b : buttons) {
-            if (b.onWheel != null && b.y >= panelY + 84 && b.y + b.h <= panelY + panelH - 30
+            if (b.onWheel != null && b.y >= panelY + 94 && b.y + b.h <= panelY + panelH - 30
                     && b.contains(mouseX, mouseY)) {
                 b.scroll(verticalAmount);
                 cfg().save();
@@ -768,11 +775,11 @@ public class ButtonOnlyClickGuiScreen extends Screen {
             }
         }
         if (mouseX >= panelX && mouseX <= panelX + panelW
-                && mouseY >= panelY + 84 && mouseY <= panelY + panelH - 30) {
-            int viewport = panelH - 120;
+                && mouseY >= panelY + 94 && mouseY <= panelY + panelH - 30) {
+            int viewport = panelH - 132;
             int maxScroll = Math.max(0, buttons.size() * (btnH + 5) - viewport);
             targetScroll = Math.max(0f, Math.min((float) maxScroll,
-                    targetScroll - (float) (verticalAmount * (btnH + 5) * 2.4)));
+                    targetScroll - (float) (verticalAmount * (btnH + btnGap) * 2.4)));
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
