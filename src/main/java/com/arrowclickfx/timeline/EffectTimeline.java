@@ -160,6 +160,22 @@ public final class EffectTimeline {
         save();
     }
 
+    public static void cycleCueColor(int index) {
+        if (index < 0 || index >= cues.size()) return;
+        Cue cue = cues.get(index);
+        int[] palette = {0xFF55D8FF, 0xFFFF79C6, 0xFF8CFFB0, 0xFFFFC46B,
+                0xFFB69CFF, 0xFFFFFFFF, 0xFFFF667A};
+        int next = 0;
+        for (int i = 0; i < palette.length; i++) {
+            if (palette[i] == cue.color) {
+                next = (i + 1) % palette.length;
+                break;
+            }
+        }
+        cue.color = palette[next];
+        save();
+    }
+
     public static int lastDelayTicks() {
         return cues.isEmpty() ? 6 : cues.get(cues.size() - 1).delayTicks;
     }
