@@ -340,6 +340,16 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                 addAction("timelineAdd", () -> "§aTimeline: добавить событие (" +
                                 com.arrowclickfx.timeline.EffectTimeline.cueCount() + "/8)",
                         com.arrowclickfx.timeline.EffectTimeline::addCue, null);
+                addWheel("timelineDelay", () -> "Задержка последнего события  §e" +
+                                com.arrowclickfx.timeline.EffectTimeline.lastDelayTicks() + " тиков",
+                        () -> com.arrowclickfx.timeline.EffectTimeline.adjustLastDelay(1),
+                        () -> com.arrowclickfx.timeline.EffectTimeline.adjustLastDelay(-1),
+                        d -> com.arrowclickfx.timeline.EffectTimeline.adjustLastDelay(d > 0 ? 1 : -1), null);
+                addWheel("timelineAmount", () -> "Интенсивность последнего события  §b" +
+                                com.arrowclickfx.timeline.EffectTimeline.lastAmount(),
+                        () -> com.arrowclickfx.timeline.EffectTimeline.adjustLastAmount(2),
+                        () -> com.arrowclickfx.timeline.EffectTimeline.adjustLastAmount(-2),
+                        d -> com.arrowclickfx.timeline.EffectTimeline.adjustLastAmount(d > 0 ? 2 : -2), null);
                 addAction("timelinePlay", () -> "§bTimeline: воспроизвести",
                         com.arrowclickfx.timeline.EffectTimeline::play, null);
                 addAction("timelineClear", () -> "§cTimeline: очистить",
