@@ -201,6 +201,7 @@ public final class CursorSwarmManager {
         ModConfig cfg = ArrowClickFXClient.CONFIG;
         if (!cfg.swarmEnabled || client.player == null || client.world == null) return;
 
+        SwarmEvolutionSystem.tick(client);
         initIfNeeded(client);
         if (alive <= 0) {
             spawnAroundPlayer(client, Math.min(MAX_AGENTS, Math.max(8, cfg.swarmCount)));
@@ -226,6 +227,9 @@ public final class CursorSwarmManager {
             }
         }
 
+        if (focusTarget != null && (focusTarget.isRemoved() || !focusTarget.isAlive())) {
+            SwarmEvolutionSystem.recordKill(client);
+        }
         if (focusTarget != null && (focusTarget.isRemoved() || !focusTarget.isAlive()
                 || (!manualFocusTarget && System.currentTimeMillis() > focusUntil)
                 || focusTarget.squaredDistanceTo(player) > (double) Math.max(6f, cfg.combatScanRadius) * Math.max(6f, cfg.combatScanRadius))) {
@@ -396,7 +400,8 @@ public final class CursorSwarmManager {
             // Critically damped-ish spring motion: accelerate toward the target,
             // preserve momentum and clamp speed. This removes sharp direction
             // changes and the "teleporting cursor" look without extra objects.
-            double maxSp = Math.max(0.10, Math.min(0.34, speed * 0.38))
+            double playerSpeed = player.getVelocity().length();
+            double maxSp = Math.max(0.34, Math.min(1.65, speed * 0.48 + playerSpeed * 1.35))
                     * (state[i] == 1 ? 1.12 : 1.0);
             vx[i] = (vx[i] + dx * 0.075) * 0.82;
             vy[i] = (vy[i] + dy * 0.075) * 0.82;
@@ -413,6 +418,8 @@ public final class CursorSwarmManager {
             y[i] += vy[i];
             z[i] += vz[i];
         }
+        if (cfg.swarmVisualForm == SwarmVisualForm.GHOUL_KAGUNE) SwarmKagunePhysics.tick(client);
+        else SwarmKagunePhysics.reset();
     }
 
     private static int tint(int base, int i) {
@@ -496,7 +503,11 @@ public final class CursorSwarmManager {
         int vertical = Math.max(1, Math.min(6, cfg.swarmMiningVerticalRange));
         if (miningPos != null) {
             BlockState current = world.getBlockState(miningPos);
-            if (current.isAir() || current.getHardness(world, miningPos) < 0
+            if (current.isAir()) {
+                SwarmEvolutionSystem.recordBlockBreak(client);
+                miningPos = null;
+                manualMiningTarget = false;
+            } else if (current.getHardness(world, miningPos) < 0
                     || (!manualMiningTarget && !matchesMiningFilter(current, cfg))
                     || current.getHardness(world, miningPos) > cfg.swarmMiningMaxHardness
                     || miningPos.getSquaredDistance(origin) > (double) radius * radius) {
