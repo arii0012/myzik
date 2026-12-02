@@ -107,11 +107,11 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                 addCycle("diff", () -> "Difficulty  §e" + c.swarmDifficulty.displayName,
                         () -> c.swarmDifficulty = c.swarmDifficulty.next(), null);
                 addWheel("count", () -> "Cursors  §a" + c.swarmCount,
-                        () -> c.swarmCount = Math.min(48, c.swarmCount + 1),
+                        () -> c.swarmCount = Math.min(250, c.swarmCount + 1),
                         () -> c.swarmCount = Math.max(1, c.swarmCount - 1),
                         d -> {
                             int step = isShiftHeld() ? 5 : 1;
-                            c.swarmCount = (int) Math.max(1, Math.min(48, c.swarmCount + (d > 0 ? step : -step)));
+                            c.swarmCount = (int) Math.max(1, Math.min(250, c.swarmCount + (d > 0 ? step : -step)));
                         }, null);
                 addCycle("vstyle", () -> "Style  §d" + (c.swarmVisualStyle != null ? c.swarmVisualStyle.label : "?"),
                         () -> { if (c.swarmVisualStyle != null) c.swarmVisualStyle = c.swarmVisualStyle.next(); }, null);
