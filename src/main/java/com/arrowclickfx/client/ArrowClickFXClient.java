@@ -8,6 +8,7 @@ import com.arrowclickfx.particle.CustomParticleRenderer;
 import com.arrowclickfx.particle.CustomParticleEngine;
 import com.arrowclickfx.input.KeybindRegistry;
 import com.arrowclickfx.event.PlayerEventEffects;
+import com.arrowclickfx.timeline.EffectTimeline;
 import com.arrowclickfx.hud.ToastManager;
 import com.arrowclickfx.gui.ButtonOnlyClickGuiScreen;
 import com.arrowclickfx.gui.MainMenuStyle;
@@ -69,6 +70,7 @@ public class ArrowClickFXClient implements ClientModInitializer {
     public void onInitializeClient() {
         CONFIG = ModConfig.load();
         KeybindRegistry.load();
+        EffectTimeline.load();
         WorldMarkers.register();
         SwarmRenderer.register();
         WorldComboRenderer.register();
@@ -172,6 +174,7 @@ public class ArrowClickFXClient implements ClientModInitializer {
             KillDeathFxRenderer.tick();
             KeybindRegistry.tick(client);
             PlayerEventEffects.tick(client);
+            EffectTimeline.tick(client);
             SwarmLiftAssist.tick(client);
             AudioReactiveEngine.tick(client);
             if (CONFIG.particlesEnabled) CustomParticleEngine.tick(client);
