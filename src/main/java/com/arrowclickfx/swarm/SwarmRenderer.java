@@ -6,7 +6,7 @@ import com.arrowclickfx.util.RenderSafety;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.RotationAxis;
@@ -47,7 +47,7 @@ public final class SwarmRenderer {
             float densityScale = count > 100 ? 0.86f : 1.0f;
             SwarmVisualForm form = cfg.swarmVisualForm == null ? SwarmVisualForm.TRUE_3D : cfg.swarmVisualForm;
             SwarmVisualStyle style = cfg.swarmVisualStyle == null ? SwarmVisualStyle.CRYSTAL : cfg.swarmVisualStyle;
-            VertexConsumer vertices = context.consumers().getBuffer(RenderLayer.getDebugQuads());
+            VertexConsumer vertices = context.consumers().getBuffer(RenderLayers.debugQuads());
 
             for (int i = 0; i < count; i++) {
                 double x = CursorSwarmManager.getX(i) - camera.x;
@@ -80,7 +80,7 @@ public final class SwarmRenderer {
             }
 
             if (DeflectorDome.isShieldActive()) {
-                drawShieldDome(vertices, matrices, client.player.getPos().subtract(camera),
+                drawShieldDome(vertices, matrices, new Vec3d(client.player.getX(), client.player.getY(), client.player.getZ()).subtract(camera),
                         client.world.getTime() * 0.006);
             }
         } catch (RuntimeException ignored) {
