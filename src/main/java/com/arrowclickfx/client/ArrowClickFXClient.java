@@ -313,11 +313,11 @@ public class ArrowClickFXClient implements ClientModInitializer {
             int threats = ThreatAwareness.visibleThreatCount();
             String warning = "§c⚠ ВИДИМЫХ УГРОЗ: §f" + threats + " §7| Ближайший: "
                     + ThreatAwareness.threatName() + " (" + metres + " м)";
-            int warningY = client.getWindow().getScaledHeight() - 34;
+            int warningY = y + 3;
             int warningW = client.textRenderer.getWidth(warning);
-            ctx.fill(8, warningY - 4, 18 + warningW, warningY + 12, 0xB8201018);
-            ctx.fill(8, warningY - 4, 10, warningY + 12, 0xFFFF5555);
-            ctx.drawText(client.textRenderer, warning, 14, warningY, 0xFFFFFFFF, true);
+            ctx.fill(x - 4, warningY - 4, x + warningW + 8, warningY + 12, 0xB8201018);
+            ctx.fill(x - 4, warningY - 4, x - 2, warningY + 12, 0xFFFF5555);
+            ctx.drawText(client.textRenderer, warning, x, warningY, 0xFFFFFFFF, true);
         }
         ctx.getMatrices().popMatrix();
     }
