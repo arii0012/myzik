@@ -3,13 +3,10 @@
   "id": "arrowclickfx",
   "version": "${version}",
   "name": "ArrowClickFX",
-  "description": "Beautiful high-performance click visualizer with multi-point automation. Smooth arrows, glow, ripples, presets, smart targeting and deep configuration.",
-  "authors": [
-    "Grok"
-  ],
+  "description": "High-performance click FX, cursor swarm, combat assist and custom button GUI.",
+  "authors": ["Grok"],
   "contact": {
-    "homepage": "https://github.com/yourname/ArrowClickFX",
-    "sources": "https://github.com/yourname/ArrowClickFX"
+    "sources": "https://github.com/arii0012/myzik"
   },
   "license": "MIT",
   "icon": "assets/arrowclickfx/icon.png",
@@ -17,6 +14,9 @@
   "entrypoints": {
     "client": [
       "com.arrowclickfx.client.ArrowClickFXClient"
+    ],
+    "modmenu": [
+      "com.arrowclickfx.config.ModMenuIntegration"
     ]
   },
   "depends": {
@@ -27,12 +27,5 @@
   },
   "suggests": {
     "modmenu": "*"
-  },
-  "custom": {
-    "modmenu": {
-      "links": {
-        "modmenu.discord": "https://discord.gg/"
-      }
-    }
   }
 }

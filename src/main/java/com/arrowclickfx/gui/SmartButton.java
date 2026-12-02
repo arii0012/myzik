@@ -8,9 +8,6 @@ import net.minecraft.client.gui.DrawContext;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-/**
- * Toggle / Cycle / Wheel / Action button with hover spring, border glow, keybind badge.
- */
 public final class SmartButton {
 
     public enum Kind { TOGGLE, CYCLE, WHEEL, ACTION }
@@ -20,13 +17,13 @@ public final class SmartButton {
     public final Supplier<String> label;
     public final Runnable onLeft;
     public final Runnable onRight;
-    public final Consumer<Double> onWheel; // nullable
-    public final String keybindId; // nullable
+    public final Consumer<Double> onWheel;
+    public final String keybindId;
 
     public int x, y, w, h;
-    public float hover;   // 0..1
-    public float pulse;   // click flash
-    public float press;   // spring press
+    public float hover;
+    public float pulse;
+    public float press;
 
     public SmartButton(String id, Kind kind, Supplier<String> label,
                        Runnable onLeft, Runnable onRight,
@@ -46,64 +43,57 @@ public final class SmartButton {
 
     public void update(float dt, boolean hovered) {
         float target = hovered ? 1f : 0f;
-        hover = AnimationEngine.lerp(hover, target, Math.min(1f, dt * 14f));
-        if (pulse > 0f) pulse = Math.max(0f, pulse - dt * 4f);
-        if (press > 0f) press = Math.max(0f, press - dt * 6f);
+        hover = AnimationEngine.lerp(hover, target, Math.min(1f, dt * 16f));
+        if (pulse > 0f) pulse = Math.max(0f, pulse - dt * 5f);
+        if (press > 0f) press = Math.max(0f, press - dt * 7f);
     }
 
     public void render(DrawContext ctx, TextRenderer tr, int accent, double mouseX, double mouseY, float time) {
-        // Spotlight distance
         float cx = x + w * 0.5f;
         float cy = y + h * 0.5f;
         float dist = (float) Math.hypot(mouseX - cx, mouseY - cy);
-        float spot = Math.max(0f, 1f - dist / 80f) * 0.18f;
+        float spot = Math.max(0f, 1f - dist / 90f);
 
-        int bgA = (int) (0x50 + hover * 50 + spot * 90);
-        int bg = (Math.min(255, bgA) << 24) | 0x00141822;
+        int baseA = (int) (0x38 + hover * 55 + spot * 40);
+        int bg = (Math.min(255, baseA) << 24) | 0x00141A24;
         ctx.fill(x, y, x + w, y + h, bg);
 
-        // border glow
-        float borderStr = Math.max(hover, pulse) * 0.85f + spot;
-        if (borderStr > 0.04f) {
-            int ba = (int) (borderStr * 210);
+        // left accent bar when hovered / pulsed
+        float bar = Math.max(hover, pulse);
+        if (bar > 0.05f) {
+            int ba = (int) (bar * 230);
+            ctx.fill(x, y, x + 2, y + h, (ba << 24) | (accent & 0x00FFFFFF));
+        }
+
+        // border
+        float borderStr = Math.max(hover * 0.7f, pulse * 0.9f) + spot * 0.25f;
+        if (borderStr > 0.05f) {
+            int ba = (int) (borderStr * 180);
             int bc = (ba << 24) | (accent & 0x00FFFFFF);
             ctx.fill(x, y, x + w, y + 1, bc);
             ctx.fill(x, y + h - 1, x + w, y + h, bc);
-            ctx.fill(x, y, x + 1, y + h, bc);
             ctx.fill(x + w - 1, y, x + w, y + h, bc);
         }
 
-        // press squash visual via darker fill
         if (press > 0.05f) {
-            int pa = (int) (press * 40);
-            ctx.fill(x + 1, y + 1, x + w - 1, y + h - 1, (pa << 24));
+            ctx.fill(x + 2, y + 1, x + w - 1, y + h - 1, ((int) (press * 50) << 24));
         }
 
         String text = label.get();
-        ctx.drawText(tr, text, x + 8, y + (h - 8) / 2, 0xFFFFFFFF, false);
-
-        // kind hint
-        String hint = switch (kind) {
-            case TOGGLE -> "LMB";
-            case CYCLE -> "L/R";
-            case WHEEL -> "Wheel";
-            case ACTION -> "LMB";
-        };
-        int hw = tr.getWidth(hint);
-        ctx.drawText(tr, "§8" + hint, x + w - hw - 34, y + (h - 8) / 2, 0xFF555555, false);
+        ctx.drawText(tr, text, x + 10, y + (h - 8) / 2, 0xFFECECF0, false);
 
         // keybind badge
         if (keybindId != null) {
             boolean listening = KeybindRegistry.isListening() && keybindId.equals(KeybindRegistry.listeningId);
-            String badge = listening ? "..." : KeybindRegistry.label(keybindId);
-            int bw = tr.getWidth(badge) + 6;
-            int bx = x + w - bw - 4;
-            int by = y + 3;
+            String badge = listening ? "···" : KeybindRegistry.label(keybindId);
+            int bw = tr.getWidth(badge) + 8;
+            int bx = x + w - bw - 5;
+            int by = y + 4;
             int badgeBg = listening
-                    ? ((int) ((0.5f + 0.5f * (float) Math.sin(time * 8f)) * 200) << 24) | 0x00FFAA00
-                    : 0xFF2A2A38;
-            ctx.fill(bx, by, bx + bw, y + h - 3, badgeBg);
-            ctx.drawText(tr, badge, bx + 3, y + (h - 8) / 2, listening ? 0xFF000000 : 0xFFCCCCCC, false);
+                    ? ((int) ((0.55f + 0.45f * (float) Math.sin(time * 9f)) * 220) << 24) | 0x00FFCC44
+                    : 0xAA1A1F2A;
+            ctx.fill(bx, by, bx + bw, y + h - 4, badgeBg);
+            ctx.drawText(tr, badge, bx + 4, y + (h - 8) / 2, listening ? 0xFF1A1000 : 0xFFB8B8C8, false);
         }
     }
 
@@ -122,7 +112,7 @@ public final class SmartButton {
     public void scroll(double amount) {
         if (onWheel != null) {
             onWheel.accept(amount);
-            pulse = 0.5f;
+            pulse = 0.55f;
         }
     }
 }
