@@ -186,7 +186,7 @@ public final class CursorSwarmManager {
         float t = (System.currentTimeMillis() % 100000) / 1000f;
         float countFactor = 1f + Math.min(0.55f, Math.max(0, alive - 1) * 0.012f);
         float speed = 0.65f * cfg.swarmSpeed * stamina * countFactor;
-        double orbitR = cfg.swarmOrbitRadius + (player.isSprinting() ? 0.18 : 0) + AudioReactiveEngine.orbitScale() * 0.10;
+        double orbitR = cfg.swarmOrbitRadius * (cfg.swarmCompactMode ? 0.72 : 1.0) + (player.isSprinting() ? 0.18 : 0) + AudioReactiveEngine.orbitScale() * 0.10;
 
         for (int i = 0; i < alive; i++) {
             phase[i] += 0.12f + i * 0.002f;
