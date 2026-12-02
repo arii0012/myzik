@@ -119,11 +119,13 @@ public class ArrowClickFXClient implements ClientModInitializer {
             if (client.player == null || client.world == null) return;
             try {
             ThreatAwareness.tick(client, CONFIG);
+            // Ignore gameplay commands while a menu or inventory screen has focus.
+            boolean gameplayInput = client.currentScreen == null;
             // R activates the selected ability; B holds the temporary defensive dome.
-            DeflectorDome.setShieldHeld(shieldKey.isPressed() && CONFIG.deflectorEnabled);
-            BlueprintAssist.setScaffoldHeld(scaffoldKey.isPressed());
+            DeflectorDome.setShieldHeld(gameplayInput && shieldKey.isPressed() && CONFIG.deflectorEnabled);
+            BlueprintAssist.setScaffoldHeld(gameplayInput && scaffoldKey.isPressed());
             while (attackAllKey.wasPressed()) {
-                if (CONFIG.swarmEnabled && CONFIG.combatEnabled) {
+                if (gameplayInput && CONFIG.swarmEnabled && CONFIG.combatEnabled) {
                     HostileMobScanner.triggerPulse();
                     CursorSwarmManager.commandAttackVisibleTargets(client);
                 }
