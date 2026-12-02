@@ -109,8 +109,13 @@ public final class RadialAbilityWheelScreen extends Screen {
             boolean active = branch == previewBranch && i == hoveredAbility;
             drawSector(ctx, cx, cy, (int)(42 * open), (int)(108 * open), a0, a1,
                     active ? 0xD05ADCF5 : 0x884A6683);
-            int tx = cx + (int)(Math.cos(mid) * 68 * open), ty = cy + (int)(Math.sin(mid) * 68 * open);
-            ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(abilities.get(i).icon), tx, ty - 7, active ? 0xFFFFFFFF : 0xFFD1E2F2);
+            int tx = cx + (int)(Math.cos(mid) * 66 * open), ty = cy + (int)(Math.sin(mid) * 66 * open);
+            ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(abilities.get(i).icon), tx, ty - 8, active ? 0xFFFFFFFF : 0xFFD1E2F2);
+            String shortName = textRenderer.trimToWidth(abilities.get(i).title, 52);
+            int lx = cx + (int)(Math.cos(mid) * 91 * open);
+            int ly = cy + (int)(Math.sin(mid) * 91 * open);
+            ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(shortName), lx, ly + 1,
+                    active ? 0xFFFFFFFF : 0xFFB7C9DA);
         }
 
         SwarmAbility preview = hoveredAbility >= 0 ? abilities.get(hoveredAbility) : selected;
