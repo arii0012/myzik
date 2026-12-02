@@ -23,6 +23,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import net.minecraft.world.RaycastContext;
 
 import java.util.List;
 import java.util.Random;
@@ -195,6 +196,24 @@ public final class CursorSwarmManager {
         float speed = 0.65f * cfg.swarmSpeed * stamina * countFactor;
         double orbitR = cfg.swarmOrbitRadius * (cfg.swarmCompactMode ? 0.72 : 1.0) + (player.isSprinting() ? 0.18 : 0) + AudioReactiveEngine.orbitScale() * 0.10;
 
+        // Resolve player-facing formation once per tick, not once per cursor.
+        // This removes hundreds of identical vector/enum calculations at high counts.
+        Vec3d look = player.getRotationVec(1f);
+        double flatLength = Math.sqrt(look.x * look.x + look.z * look.z);
+        double fx = flatLength < 1.0e-4 ? 0 : look.x / flatLength;
+        double fz = flatLength < 1.0e-4 ? 1 : look.z / flatLength;
+        double sideX = -fz;
+        double sideZ = fx;
+        com.arrowclickfx.swarm.SwarmFormation formation = cfg.swarmFollowBehind
+                ? com.arrowclickfx.swarm.SwarmFormation.FOLLOW
+                : (cfg.swarmFormation == null ? com.arrowclickfx.swarm.SwarmFormation.ORBIT : cfg.swarmFormation);
+        if (formation == com.arrowclickfx.swarm.SwarmFormation.ADAPTIVE) {
+            if (player.isTouchingWater()) formation = com.arrowclickfx.swarm.SwarmFormation.HELIX;
+            else if (player.getVelocity().y < -0.12) formation = com.arrowclickfx.swarm.SwarmFormation.V_FORM;
+            else if (player.isSprinting()) formation = com.arrowclickfx.swarm.SwarmFormation.LINE;
+            else formation = com.arrowclickfx.swarm.SwarmFormation.ORBIT;
+        }
+
         for (int i = 0; i < alive; i++) {
             phase[i] += 0.12f + i * 0.002f;
 
@@ -204,23 +223,6 @@ public final class CursorSwarmManager {
             double ox = Math.cos(angle) * orbitR;
             double oy = Math.sin(angle * 1.7 + i) * 0.45 + layer * 0.25;
             double oz = Math.sin(angle) * orbitR;
-
-            // Formation is purely visual: it changes cursor positions, never player movement.
-            Vec3d look = player.getRotationVec(1f);
-            double flatLength = Math.sqrt(look.x * look.x + look.z * look.z);
-            double fx = flatLength < 1.0e-4 ? 0 : look.x / flatLength;
-            double fz = flatLength < 1.0e-4 ? 1 : look.z / flatLength;
-            double sideX = -fz;
-            double sideZ = fx;
-            com.arrowclickfx.swarm.SwarmFormation formation = cfg.swarmFollowBehind
-                    ? com.arrowclickfx.swarm.SwarmFormation.FOLLOW
-                    : (cfg.swarmFormation == null ? com.arrowclickfx.swarm.SwarmFormation.ORBIT : cfg.swarmFormation);
-            if (formation == com.arrowclickfx.swarm.SwarmFormation.ADAPTIVE) {
-                if (player.isTouchingWater()) formation = com.arrowclickfx.swarm.SwarmFormation.HELIX;
-                else if (player.getVelocity().y < -0.12) formation = com.arrowclickfx.swarm.SwarmFormation.V_FORM;
-                else if (player.isSprinting()) formation = com.arrowclickfx.swarm.SwarmFormation.LINE;
-                else formation = com.arrowclickfx.swarm.SwarmFormation.ORBIT;
-            }
             switch (formation) {
                 case HELIX -> {
                     oy = -0.42 + (i % 12) * 0.075 + Math.sin(angle * 1.4) * 0.08;
@@ -439,9 +441,21 @@ public final class CursorSwarmManager {
 
         BlockPos best = miningPos;
         try {
+            // Use the actual visible face, not a hard-coded UP face. The server
+            // still validates normal reach and line of sight; inaccessible blocks
+            // are released so the worker can choose another candidate.
+            Vec3d eye = player.getEyePos();
+            Vec3d center = Vec3d.ofCenter(best);
+            BlockHitResult visibleHit = world.raycast(new RaycastContext(
+                    eye, center, RaycastContext.ShapeType.OUTLINE,
+                    RaycastContext.FluidHandling.NONE, player));
+            if (!visibleHit.getBlockPos().equals(best)) {
+                miningPos = null;
+                mineSearchCooldown = 2;
+                return;
+            }
             ClientPlayerInteractionManager interaction = client.interactionManager;
-            // The swarm visually travels to the target; do not animate the player's hand.
-            interaction.updateBlockBreakingProgress(best, Direction.UP);
+            interaction.updateBlockBreakingProgress(best, visibleHit.getSide());
             if (world.getBlockState(best).isAir()) {
                 miningPos = null;
                 CustomParticleEngine.spawnBurst(best.getX() + 0.5, best.getY() + 0.5,
