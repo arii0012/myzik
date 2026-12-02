@@ -31,7 +31,7 @@ public final class DeflectorDome {
     public static void tick(MinecraftClient client) {
         ModConfig cfg = ArrowClickFXClient.CONFIG;
         if (shieldTicks > 0) shieldTicks--;
-        if (!cfg.swarmEnabled || !cfg.deflectorEnabled || client.player == null || client.world == null) return;
+        if (!cfg.swarmEnabled || (!cfg.deflectorEnabled && !isShieldActive()) || client.player == null || client.world == null) return;
 
         if (isShieldActive() && client.isInSingleplayer() && !client.player.getAbilities().creativeMode) {
             // A held shield slows a dangerous fall; it is not server-side invulnerability.
