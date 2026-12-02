@@ -180,13 +180,15 @@ public final class CursorSwarmManager {
         double py = player.getY() + 1.0;
         double pz = player.getZ();
         float t = (System.currentTimeMillis() % 100000) / 1000f;
-        float speed = 0.65f * cfg.swarmSpeed * stamina;
+        float countFactor = 1f + Math.min(0.55f, Math.max(0, alive - 1) * 0.012f);
+        float speed = 0.65f * cfg.swarmSpeed * stamina * countFactor;
         double orbitR = 1.35 + (player.isSprinting() ? 0.35 : 0) + AudioReactiveEngine.orbitScale() * 0.15;
 
         for (int i = 0; i < alive; i++) {
             phase[i] += 0.12f + i * 0.002f;
 
-            double angle = t * 1.4 + i * (Math.PI * 2.0 / Math.max(1, alive));
+            double angle = t * (1.4 + Math.min(0.75, Math.max(0, alive - 1) * 0.016))
+                    + i * (Math.PI * 2.0 / Math.max(1, alive));
             double layer = (i % 3) * 0.35;
             double ox = Math.cos(angle) * orbitR;
             double oy = Math.sin(angle * 1.7 + i) * 0.45 + layer * 0.25;
