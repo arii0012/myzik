@@ -201,6 +201,7 @@ public final class CursorSwarmManager {
         ModConfig cfg = ArrowClickFXClient.CONFIG;
         if (!cfg.swarmEnabled || client.player == null || client.world == null) return;
 
+        SwarmEvolutionSystem.setCreativeStage(cfg.swarmCreativeStage);
         SwarmEvolutionSystem.tick(client);
         initIfNeeded(client);
         if (alive <= 0) {
