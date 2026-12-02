@@ -8,7 +8,8 @@ public enum SwarmVisualStyle {
     SPIRIT("Spirit Blades"),
     MINIMAL("Minimal Dot"),
     AURORA("Aurora Wings"),
-    ORBITAL("Orbital Rings");
+    ORBITAL("Orbital Rings"),
+    GOD_WAND("God Wand");
 
     public final String label;
     SwarmVisualStyle(String label) { this.label = label; }

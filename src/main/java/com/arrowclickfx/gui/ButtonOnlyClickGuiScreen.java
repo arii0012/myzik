@@ -554,7 +554,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
         int gapX = 8;
         int gapY = 6;
         int[] colors = {0xFF63D8FF, 0xFFFF9BCB, 0xFF67E6C1, 0xFFFFC56B,
-                0xFFB79CFF, 0xFFB9D7E8, 0xFF79F0D8, 0xFF8DAAFF};
+                0xFFB79CFF, 0xFFB9D7E8, 0xFF79F0D8, 0xFF8DAAFF, 0xFFFFC56B};
         for (int i = 0; i < styles.length; i++) {
             int col = i % 2;
             int row = i / 2;
@@ -635,8 +635,8 @@ public class ButtonOnlyClickGuiScreen extends Screen {
             ctx.drawText(textRenderer, uiText(selected ? "АКТИВЕН · выбран" : "Нажми для выбора"),
                     cx + 48, cy + 29, selected ? color : 0xFF8292A5, false);
         }
-        ctx.drawText(textRenderer, uiText("8 СТИЛЕЙ · ПРЕДПРОСМОТР И ВЫБОР"),
-                startX, y + 333, 0xFF91A4B9, false);
+        ctx.drawText(textRenderer, uiText("9 СТИЛЕЙ · GOD WAND — ОТДЕЛЬНЫЙ ВИЗУАЛЬНЫЙ РЕЖИМ"),
+                startX, y + 386, 0xFF91A4B9, false);
     }
 
     private void renderConceptGallery(DrawContext ctx, int x, int y, int mouseX, int mouseY, int accent) {

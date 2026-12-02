@@ -117,6 +117,7 @@ public final class SwarmRenderer {
                             case MINIMAL -> drawMinimal(buffer, mat, r, g, b, a);
                             case AURORA -> drawAurora(buffer, mat, r, g, b, a);
                             case ORBITAL -> drawOrbital(buffer, mat, time, r, g, b, a);
+                            case GOD_WAND -> drawOrbital(buffer, mat, time, Math.max(r, 0.84f), Math.max(g, 0.66f), Math.max(b, 0.30f), a);
                             default -> drawCrystal(buffer, mat, r, g, b, a);
                         }
                     }
