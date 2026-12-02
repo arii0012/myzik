@@ -31,19 +31,21 @@ public final class BlueprintAssist {
 
     public static void tick(MinecraftClient client) {
         ModConfig cfg = ArrowClickFXClient.CONFIG;
-        if (cfg == null || !cfg.blueprintAssistEnabled
-                || client.player == null || client.world == null || client.interactionManager == null
-                || !client.isInSingleplayer()) return;
+        if (cfg == null || client.player == null || client.world == null
+                || client.interactionManager == null || !client.isInSingleplayer()) return;
 
         restoreSelectedSlot(client);
         if (clutchRetryCooldown > 0) clutchRetryCooldown--;
         if (cooldown > 0) cooldown--;
-        if (cooldown > 0) return;
 
         var player = client.player;
+        // Emergency clutch is independent from the optional bridge/scaffold master switch.
+        // It is also checked before the building cooldown so a recent placement cannot
+        // suppress a time-critical water-bucket or cobweb attempt.
         double fallSpeed = -player.getVelocity().y;
         if (fallSpeed >= cfg.clutchTriggerFallSpeed && !player.isOnGround()
-                && !player.getAbilities().flying && clutchRetryCooldown == 0) {
+                && !player.getAbilities().flying && clutchRetryCooldown == 0
+                && (cfg.clutchWaterBucket || cfg.clutchCobweb)) {
             if (tryClutch(client, cfg)) {
                 cooldown = 8;
                 clutchRetryCooldown = 12;
@@ -52,6 +54,7 @@ public final class BlueprintAssist {
             clutchRetryCooldown = 6;
         }
 
+        if (cooldown > 0 || !cfg.blueprintAssistEnabled) return;
         if (cfg.blueprintForwardBridge && tryForwardBridge(client, cfg)) return;
 
         if (player.getVelocity().y > -0.08 || player.isOnGround() || player.getAbilities().flying) return;
