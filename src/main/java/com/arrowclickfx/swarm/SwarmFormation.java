@@ -7,7 +7,8 @@ public enum SwarmFormation {
     LINE("Линия"),
     V_FORM("V-строй"),
     WAVE("Волна"),
-    FOLLOW("Сопровождение");
+    FOLLOW("Сопровождение"),
+    ADAPTIVE("Адаптивный");
 
     public final String label;
     SwarmFormation(String label) { this.label = label; }
