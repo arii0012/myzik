@@ -412,7 +412,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
         int x = panelX;
         int y = panelY;
         int tx = x + 14;
-        String[] pages = {"Главная", "Рой", "Защита", "Эффекты", "Вид", "Справка"};
+        String[] pages = {"Старт", "Рой", "Защита", "FX", "Вид", "Помощь"};
         for (int i = 0; i < pages.length; i++) {
             int pw = textRenderer.getWidth(pages[i]) + 18;
             if (mouseX >= tx && mouseX <= tx + pw && mouseY >= y + 42 && mouseY <= y + 60) {
