@@ -48,7 +48,15 @@ public final class SwarmRenderer {
                     * (1f + Math.min(0.10f, density * 0.0015f))
                     * ascension * cinematicBoost;
 
-            if (count > 0) {
+            SwarmVisualForm visualForm = cfg.swarmVisualForm == null
+                    ? SwarmVisualForm.TRUE_3D : cfg.swarmVisualForm;
+            MinecraftClient renderClient = MinecraftClient.getInstance();
+            boolean firstPerson = renderClient.player != null && renderClient.options.getPerspective().isFirstPerson();
+            Vec3d viewForward = renderClient.player == null ? Vec3d.ZERO : renderClient.player.getRotationVec(1.0f);
+            float evolutionScale = SwarmEvolutionSystem.getScale(renderClient);
+            float densityScale = count > 40 ? Math.max(0.55f, 1.0f - (count - 40) * 0.0018f) : 1.0f;
+
+            if (count > 0 && visualForm != SwarmVisualForm.GHOUL_KAGUNE) {
                 if (cfg.swarmRibbonTrails && count <= 72) {
                     RibbonTrailRenderer.capture();
                     RibbonTrailRenderer.render(matrices, consumers, cam, time * visualTempo);
@@ -58,13 +66,25 @@ public final class SwarmRenderer {
                 SwarmVisualStyle style = cfg.swarmVisualStyle != null ? cfg.swarmVisualStyle : SwarmVisualStyle.CRYSTAL;
 
                 for (int i = 0; i < count; i++) {
-                    double ax = CursorSwarmManager.getX(i) - cam.x;
-                    double ay = CursorSwarmManager.getY(i) - cam.y;
-                    double az = CursorSwarmManager.getZ(i) - cam.z;
-                    if (ax * ax + ay * ay + az * az > 36 * 36) continue;
+                    double worldX = CursorSwarmManager.getX(i);
+                    double worldY = CursorSwarmManager.getY(i);
+                    double worldZ = CursorSwarmManager.getZ(i);
+                    double ax = worldX - cam.x;
+                    double ay = worldY - cam.y;
+                    double az = worldZ - cam.z;
+                    double distanceSq = ax * ax + ay * ay + az * az;
+                    if (distanceSq > 36 * 36) continue;
+                    // Keep the first-person sightline clear: near-camera agents in the
+                    // forward cone are hidden rather than drawn over the crosshair.
+                    if (firstPerson && distanceSq < 64.0) {
+                        double invDistance = 1.0 / Math.sqrt(Math.max(1.0e-5, distanceSq));
+                        double facing = (ax * viewForward.x + ay * viewForward.y + az * viewForward.z) * invDistance;
+                        if (facing > 0.38 && distanceSq < 30.25) continue;
+                    }
 
                     boolean worker = CursorSwarmManager.isMiningAgent(i);
-                    float s = CursorSwarmManager.getSize(i) * glow * (worker ? 3.4f : 1f);
+                    float s = CursorSwarmManager.getSize(i) * glow * evolutionScale * densityScale
+                            * (worker ? 3.4f : 1f);
                     int col = CursorSwarmManager.getColor(i);
                     float r = ((col >> 16) & 0xFF) / 255f;
                     float g = ((col >> 8) & 0xFF) / 255f;
@@ -83,6 +103,8 @@ public final class SwarmRenderer {
 
                     if (worker) {
                         drawMiningWorker(buffer, mat, r, g, b, a);
+                    } else if (visualForm == SwarmVisualForm.PARASITE) {
+                        drawParasite(buffer, mat, time, CursorSwarmManager.getPhase(i), r, g, b, a);
                     } else if (count > 120) {
                         // Dense swarms use the lightweight glyph path to keep frame time stable.
                         drawMinimal(buffer, mat, r, g, b, a);
@@ -103,6 +125,10 @@ public final class SwarmRenderer {
                     }
                     matrices.pop();
                 }
+            }
+
+            if (visualForm == SwarmVisualForm.GHOUL_KAGUNE) {
+                SwarmKagunePhysics.render(matrices, consumers, cam, time);
             }
 
             if ((cfg.swarmAscensionTier >= 4 || SwarmLiftAssist.isActive()) && MinecraftClient.getInstance().player != null) {
@@ -248,6 +274,44 @@ public final class SwarmRenderer {
             }
         }
         matrices.pop();
+    }
+
+    /** Articulated parasite silhouette: segmented shell, six animated legs and moving mandibles. */
+    private static void drawParasite(VertexConsumer buf, Matrix4f mat, float time, float phase,
+                                     float r, float g, float b, float a) {
+        float pulse = 0.92f + 0.12f * (float) Math.sin(time * 5.2f + phase);
+        float bodyX = 0.48f * pulse, bodyY = 0.56f * pulse, bodyZ = 0.34f * pulse;
+        // Front/back shell contours give the creature a compact volumetric body.
+        for (int ring = 0; ring < 2; ring++) {
+            float z = ring == 0 ? -bodyZ : bodyZ;
+            float[][] corners = {{-bodyX,0,z},{-bodyX*0.55f,bodyY,z},{bodyX*0.55f,bodyY,z},
+                    {bodyX,0,z},{bodyX*0.55f,-bodyY,z},{-bodyX*0.55f,-bodyY,z}};
+            for (int j=0;j<corners.length;j++) {
+                float[] p0=corners[j], p1=corners[(j+1)%corners.length];
+                bufLine(buf,mat,p0[0],p0[1],p0[2],p1[0],p1[1],p1[2],r,g,b,a);
+            }
+        }
+        for (int j=0;j<6;j++) {
+            float angle=(float)(j*Math.PI/3.0);
+            float sx=(float)Math.cos(angle)*bodyX*0.72f;
+            float sy=(float)Math.sin(angle)*bodyY*0.72f;
+            bufLine(buf,mat,sx,sy,-bodyZ,sx,sy,bodyZ,r,g,b,a*0.72f);
+            for (int side : new int[]{-1,1}) {
+                float z=side*0.10f;
+                float swing=(float)Math.sin(time*9.0f+phase+j*1.7f)*0.14f;
+                bufLine(buf,mat,sx,sy,z,sx+(float)Math.cos(angle)*0.48f,sy-0.18f+swing,z+side*0.12f,
+                        r,g,b,a*0.88f);
+                bufLine(buf,mat,sx+(float)Math.cos(angle)*0.48f,sy-0.18f+swing,z+side*0.12f,
+                        sx+(float)Math.cos(angle)*0.66f,sy-0.42f-swing,z+side*0.18f,
+                        r,g,b,a*0.68f);
+            }
+        }
+        float jaw=(float)Math.sin(time*7.0f+phase)*0.09f;
+        bufLine(buf,mat,-0.12f,0.02f,bodyZ,0,-0.20f-jaw,bodyZ+0.22f,1f,0.22f,0.28f,a);
+        bufLine(buf,mat,0.12f,0.02f,bodyZ,0,-0.20f-jaw,bodyZ+0.22f,1f,0.22f,0.28f,a);
+        // Bioluminescent core.
+        bufLine(buf,mat,0,0.22f,bodyZ+0.025f,0,-0.22f,bodyZ+0.025f,0.72f,0.96f,1f,a);
+        bufLine(buf,mat,-0.18f,0,bodyZ+0.025f,0.18f,0,bodyZ+0.025f,0.72f,0.96f,1f,a*0.8f);
     }
 
     /** Low-poly 3D mouse pointer with front, back and connecting bevels. */
