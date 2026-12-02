@@ -79,7 +79,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
     }
 
     private void buildPage(int p) {
-        page = Math.max(0, Math.min(2, p));
+        page = Math.max(0, Math.min(9, p));
         pageSlide = 0f;
         contentScroll = 0f;
         targetScroll = 0f;
@@ -388,22 +388,29 @@ public class ButtonOnlyClickGuiScreen extends Screen {
 
         // Quiet vertical navigation. Each page has one clear purpose.
         ctx.fill(x + 10, y + 48, x + 112, y + panelH - 34, 0x4418202D);
-        String[] pages = {"Главная", "Рой", "Действия"};
+        String[] pages = {"Главная", "Рой", "Цели", "Защита", "Магнит", "Полёт", "Эффекты", "Стили", "Идеи", "Справка"};
         String[] subtitles = {
                 "Основные настройки и сохранение",
-                "Как курсоры двигаются рядом с вами",
-                "Добыча и помощь против мобов"
+                "Формации, количество и внешний вид",
+                "Добыча и помощь против мобов",
+                "Защита, строительство и радар",
+                "Подбор предметов и опыта",
+                "Временный подъём и планирование",
+                "Частицы, HUD и визуальные эффекты",
+                "Галерея стилей курсоров",
+                "Идеи следующих обновлений",
+                "Управление и горячие клавиши"
         };
         for (int i = 0; i < pages.length; i++) {
-            int itemY = y + 56 + i * 28;
+            int itemY = y + 52 + i * 25;
             boolean selected = page == i;
             if (selected) {
-                ctx.fill(x + 14, itemY - 3, x + 108, itemY + 25, 0x332D9FC2);
-                ctx.fill(x + 14, itemY - 3, x + 16, itemY + 25, 0xFF000000 | accent);
+                ctx.fill(x + 14, itemY - 3, x + 108, itemY + 22, 0x332D9FC2);
+                ctx.fill(x + 14, itemY - 3, x + 16, itemY + 22, 0xFF000000 | accent);
             }
             ctx.drawText(textRenderer, uiText(pages[i]), x + 24, itemY + 1,
                     selected ? 0xFFF0F7FF : 0xFF9AA5B4, selected);
-            if (selected) ctx.fill(x + 24, itemY + 18, x + 98, itemY + 19, 0x553FAFD0);
+            if (selected) ctx.fill(x + 24, itemY + 16, x + 98, itemY + 17, 0x553FAFD0);
         }
 
         ctx.fill(x + 118, y + 48, x + 119, y + panelH - 34, 0x1EFFFFFF);
@@ -654,9 +661,9 @@ public class ButtonOnlyClickGuiScreen extends Screen {
             return true;
         }
         if (mouseX >= x + 10 && mouseX <= x + 112
-                && mouseY >= y + 52 && mouseY <= y + 52 + 3 * 28) {
-            int selectedPage = (int) ((mouseY - (y + 53)) / 28);
-            if (selectedPage >= 0 && selectedPage < 3) {
+                && mouseY >= y + 49 && mouseY <= y + 49 + 10 * 25) {
+            int selectedPage = (int) ((mouseY - (y + 49)) / 25);
+            if (selectedPage >= 0 && selectedPage < 10) {
                 buildPage(selectedPage);
                 selectedInfoId = null;
                 return true;
