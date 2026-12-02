@@ -19,6 +19,7 @@ import com.arrowclickfx.swarm.SwarmMagnet;
 import com.arrowclickfx.swarm.DeflectorDome;
 import com.arrowclickfx.swarm.EchoGhostReplay;
 import com.arrowclickfx.swarm.BlueprintAssist;
+import com.arrowclickfx.swarm.ParkourAssist;
 
 import com.arrowclickfx.swarm.KillDeathFxRenderer;
 import com.arrowclickfx.swarm.RemoteWorkerController;
@@ -196,6 +197,7 @@ public class ArrowClickFXClient implements ClientModInitializer {
                 DeflectorDome.tick(client);
                 EchoGhostReplay.tick(client);
                 BlueprintAssist.tick(client);
+                ParkourAssist.tick(client);
             }
 
             // Death detection
