@@ -441,8 +441,10 @@ public class ButtonOnlyClickGuiScreen extends Screen {
 
         String status = CursorSwarmManager.getAlive() + " курсоров";
         int statusWidth = textRenderer.getWidth(uiText(status));
-        ctx.fill(x + panelW - statusWidth - 34, y + 11, x + panelW - 14, y + 29, 0x442D9FC2);
-        ctx.drawText(textRenderer, uiText(status), x + panelW - statusWidth - 24, y + 17, 0xFFB8D9EE, false);
+        ctx.fill(x + panelW - statusWidth - 56, y + 11, x + panelW - 36, y + 29, 0x442D9FC2);
+        ctx.drawText(textRenderer, uiText(status), x + panelW - statusWidth - 46, y + 17, 0xFFB8D9EE, false);
+        ctx.fill(x + panelW - 29, y + 10, x + panelW - 11, y + 28, 0x553D4B5D);
+        ctx.drawCenteredTextWithShadow(textRenderer, uiText("×"), x + panelW - 20, y + 15, 0xFFD8E3EF);
 
         // Quiet vertical navigation. Each page has one clear purpose.
         ctx.fill(x + 10, y + 54, x + 130, y + panelH - 34, 0x5518202D);
@@ -656,7 +658,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                 "Схемы и безопасный предпросмотр", "Направление и дистанция мобов",
                 "Эффекты реагируют на движение"};
         int[] colors = {0xFF75D9FF, 0xFFB89CFF, 0xFF76E0B2, 0xFFFFC56D, 0xFFFF8FB8};
-        int startX = x + 130, startY = y + 91, cardW = 140, cardH = 70;
+        int startX = x + 150, startY = y + 102, cardW = 140, cardH = 70;
         for (int i = 0; i < names.length; i++) {
             int col = i % 2, row = i / 2;
             int cx = startX + col * 148, cy = startY + row * 78;
@@ -717,6 +719,12 @@ public class ButtonOnlyClickGuiScreen extends Screen {
 
         int x = panelX;
         int y = panelY;
+        if (button == 0 && mouseX >= x + panelW - 32 && mouseX <= x + panelW - 8
+                && mouseY >= y + 8 && mouseY <= y + 32) {
+            cfg().save();
+            close();
+            return true;
+        }
         if (button == 0 && mouseY >= y + 4 && mouseY <= y + 48
                 && mouseX >= x && mouseX <= x + panelW) {
             dragging = true;
