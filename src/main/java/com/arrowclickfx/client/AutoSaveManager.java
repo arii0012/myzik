@@ -37,7 +37,7 @@ public final class AutoSaveManager {
         ModConfig config = ArrowClickFXClient.CONFIG;
         if (config == null || !Boolean.TRUE.equals(config.autoSaveEnabled)) return;
 
-        int seconds = Math.max(10, Math.min(300, config.autoSaveIntervalSeconds));
+        int seconds = Math.max(5, Math.min(600, config.autoSaveIntervalSeconds));
         int intervalTicks = seconds * TICKS_PER_SECOND;
         if (++ticksSinceSave >= intervalTicks) {
             saveNow();
