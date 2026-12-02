@@ -34,7 +34,8 @@ public class ButtonOnlyClickGuiScreen extends Screen {
     private final int panelH = 420;
     private final int btnH = 24;
     private final int btnGap = 4;
-    private int contentScroll;
+    private float contentScroll;
+    private float targetScroll;
     private boolean dragging;
     private double dragOffsetX, dragOffsetY;
     private long lastNs;
@@ -72,7 +73,8 @@ public class ButtonOnlyClickGuiScreen extends Screen {
     private void buildPage(int p) {
         page = Math.max(0, Math.min(7, p));
         pageSlide = 0f;
-        contentScroll = 0;
+        contentScroll = 0f;
+        targetScroll = 0f;
         buttons.clear();
         ModConfig c = cfg();
         switch (page) {
@@ -289,6 +291,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
         openAnim = Math.min(1f, (System.currentTimeMillis() - openTime) / 420f);
         float openEase = 1f - (float) Math.pow(1f - openAnim, 3.0);
         pageSlide += (1f - pageSlide) * Math.min(1f, dt * 4.5f);
+        contentScroll = AnimationEngine.lerp(contentScroll, targetScroll, Math.min(1f, dt * 5.0f));
 
         int x = panelX;
         int y = panelY + (int) ((1f - openEase) * 12f);
@@ -340,7 +343,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
         for (int i = 0; i < buttons.size(); i++) {
             SmartButton b = buttons.get(i);
             b.x = x + 130 + (int) slide;
-            b.y = by + i * (btnH + 5) - contentScroll;
+            b.y = by + i * (btnH + 5) - (int) contentScroll;
             b.w = panelW - 148;
             b.h = btnH;
             if (b.y + b.h < by || b.y > maxY) continue;
@@ -457,8 +460,8 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                 && mouseY >= panelY + 84 && mouseY <= panelY + panelH - 30) {
             int viewport = panelH - 120;
             int maxScroll = Math.max(0, buttons.size() * (btnH + btnGap) - viewport);
-            contentScroll = Math.max(0, Math.min(maxScroll,
-                    contentScroll - (int) (verticalAmount * (btnH + btnGap) * 3)));
+            targetScroll = Math.max(0f, Math.min((float) maxScroll,
+                    targetScroll - (float) (verticalAmount * (btnH + 5) * 2.4)));
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
