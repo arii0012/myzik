@@ -214,6 +214,12 @@ public final class CursorSwarmManager {
             com.arrowclickfx.swarm.SwarmFormation formation = cfg.swarmFollowBehind
                     ? com.arrowclickfx.swarm.SwarmFormation.FOLLOW
                     : (cfg.swarmFormation == null ? com.arrowclickfx.swarm.SwarmFormation.ORBIT : cfg.swarmFormation);
+            if (formation == com.arrowclickfx.swarm.SwarmFormation.ADAPTIVE) {
+                if (player.isTouchingWater()) formation = com.arrowclickfx.swarm.SwarmFormation.HELIX;
+                else if (player.getVelocity().y < -0.12) formation = com.arrowclickfx.swarm.SwarmFormation.V_FORM;
+                else if (player.isSprinting()) formation = com.arrowclickfx.swarm.SwarmFormation.LINE;
+                else formation = com.arrowclickfx.swarm.SwarmFormation.ORBIT;
+            }
             switch (formation) {
                 case HELIX -> {
                     oy = -0.42 + (i % 12) * 0.075 + Math.sin(angle * 1.4) * 0.08;
