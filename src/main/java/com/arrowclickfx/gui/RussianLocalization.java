@@ -1,0 +1,91 @@
+package com.arrowclickfx.gui;
+
+import java.util.Map;
+
+/** Central Russian UI strings and concise explanations for every setting. */
+public final class RussianLocalization {
+    private RussianLocalization() {}
+
+    private static final Map<String, String> LABELS = Map.ofEntries(
+        Map.entry("Mod  ", "Мод  "), Map.entry("Visuals  ", "Графика  "),
+        Map.entry("Cinematic", "Кинорежим"), Map.entry("Theme  ", "Тема  "),
+        Map.entry("Click FX", "Эффекты клика"), Map.entry("UI Motion", "Анимация меню"),
+        Map.entry("Glow  ", "Свечение  "), Map.entry("Trail  ", "След  "),
+        Map.entry("Clear All FX", "Очистить эффекты"), Map.entry("Swarm  ", "Рой  "),
+        Map.entry("Behavior  ", "Поведение  "), Map.entry("Aggression  ", "Режим  "),
+        Map.entry("Difficulty  ", "Сложность  "), Map.entry("Cursors  ", "Курсоры  "),
+        Map.entry("Style  ", "Стиль  "), Map.entry("Ribbons  ", "Ленты  "),
+        Map.entry("Banking  ", "Наклон  "), Map.entry("Laser Web  ", "Лазерная сеть  "),
+        Map.entry("Magnet  ", "Магнит  "), Map.entry("Deflector  ", "Защита  "),
+        Map.entry("Echo Ghost  ", "Эхо-призрак  "), Map.entry("Replay Echo", "Повторить эхо"),
+        Map.entry("Combat  ", "Боевой модуль  "), Map.entry("Priority  ", "Приоритет  "),
+        Map.entry("Scan Radius  ", "Радиус обзора  "), Map.entry("Execute  ", "Исполнение  "),
+        Map.entry("Chain Kill  ", "Цепочка  "), Map.entry("3D Combo  ", "3D-комбо  "),
+        Map.entry("Damage Numbers  ", "Числа урона  "), Map.entry("Radar Pulse", "Импульс радара"),
+        Map.entry("Particles  ", "Частицы  "), Map.entry("Shape  ", "Форма  "),
+        Map.entry("Physics  ", "Физика  "), Map.entry("Amount  ", "Количество  "),
+        Map.entry("Color  ", "Цвет  "), Map.entry("On Click  ", "При клике  "),
+        Map.entry("Run Aura  ", "Аура движения  "), Map.entry("On Kill  ", "При событии  "),
+        Map.entry("Clear Particles", "Очистить частицы"), Map.entry("Ripple  ", "Рябь  "),
+        Map.entry("Ghost Echo  ", "Призрачное эхо  "), Map.entry("Combo System  ", "Комбо-система  "),
+        Map.entry("HUD  ", "Интерфейс  "), Map.entry("Max Arrows  ", "Лимит эффектов  "),
+        Map.entry("Low FPS Reduce  ", "Снижение нагрузки  "), Map.entry("Audio Reactive  ", "Реакция на звук  "),
+        Map.entry("Blueprint Assist  ", "Помощник схем  "), Map.entry("Auto-save  ", "Автосохранение  "),
+        Map.entry("Save interval  ", "Интервал сохранения  "),
+        Map.entry("toggle", "переключатель"), Map.entry("cycle", "выбор"), Map.entry("scroll", "регулировка"), Map.entry("run", "действие"),
+        Map.entry("Passive", "Пассивный"), Map.entry("Defensive", "Защитный"), Map.entry("Aggressive", "Агрессивный"),
+        Map.entry("Curious", "Любопытный"), Map.entry("Loyal", "Верный"), Map.entry("Lazy", "Спокойный"),
+        Map.entry("Hyperactive", "Активный"), Map.entry("Tactical", "Тактический"),
+        Map.entry("Arcade", "Аркадный"), Map.entry("Stamina", "Выносливость"), Map.entry("Hardcore", "Сложный"),
+        Map.entry("Crystal", "Кристалл"), Map.entry("Spirit", "Дух")
+    );
+
+    public static String translate(String source) {
+        if (source == null) return "";
+        String result = source;
+        for (var entry : LABELS.entrySet()) result = result.replace(entry.getKey(), entry.getValue());
+        return result;
+    }
+
+    public static String info(String id) {
+        return switch (id) {
+            case "enabled" -> "Включает или полностью отключает функции мода.";
+            case "visuals" -> "Показывает или скрывает визуальные эффекты курсоров.";
+            case "cinematic" -> "Включает более плавную кинематографичную подачу эффектов.";
+            case "theme" -> "Переключает цветовую тему интерфейса.";
+            case "clickfx" -> "Выбирает анимацию, которая появляется при клике.";
+            case "uianim" -> "Меняет характер анимации открытия и наведения в меню.";
+            case "glow" -> "Добавляет мягкое свечение вокруг визуальных элементов.";
+            case "trail" -> "Оставляет за курсорами светящийся след.";
+            case "swarm" -> "Включает или выключает летающих курсорных помощников.";
+            case "behavior" -> "Выбирает характер движения курсорных помощников.";
+            case "aggr" -> "Настройка поведения помощников. Не меняет их визуальную модель.";
+            case "diff" -> "Меняет интенсивность игровых параметров режима роя.";
+            case "count" -> "Задаёт число одновременно отображаемых помощников.";
+            case "vstyle" -> "Переключает внешний вид 3D-модели курсора.";
+            case "ribbons" -> "Рисует цветные ленты за движущимися курсорами.";
+            case "banking" -> "Добавляет наклон модели при поворотах.";
+            case "laser" -> "Включает декоративные соединения между помощниками.";
+            case "magnet" -> "Включает визуальный эффект притяжения помощников к точкам.";
+            case "deflect" -> "Показывает защитный визуальный импульс рядом с игроком.";
+            case "echo" -> "Записывает визуальный след движения для последующего повтора.";
+            case "echoplay" -> "Воспроизводит сохранённый визуальный след.";
+            case "parts" -> "Включает систему частиц.";
+            case "shape" -> "Выбирает геометрию частиц.";
+            case "phys" -> "Выбирает поведение частиц в полёте.";
+            case "amount" -> "Меняет количество создаваемых частиц.";
+            case "pcolor" -> "Выбирает способ окраски частиц.";
+            case "pclick" -> "Создаёт частицы при клике мышью.";
+            case "paura" -> "Добавляет частицы вокруг активного курсора.";
+            case "pkill" -> "Включает частицы для игровых событий.";
+            case "hud" -> "Показывает компактную панель состояния мода.";
+            case "lowfps" -> "Снижает количество частиц при падении FPS.";
+            case "audio" -> "Синхронизирует интенсивность свечения с аудио-реактивным эффектом.";
+            case "bridge" -> "Показывает вспомогательные визуальные подсказки для схем.";
+            case "autosave" -> "Автоматически сохраняет настройки и точки действий.";
+            case "saveinterval" -> "Задаёт интервал автосохранения от 10 до 300 секунд.";
+            case "clear", "pclear" -> "Удаляет временные эффекты с экрана.";
+            default -> "Настройка меняет соответствующую функцию мода. Наведи курсор и проверь состояние после переключения.";
+        };
+    }
+}
