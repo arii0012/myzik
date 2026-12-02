@@ -231,6 +231,7 @@ public final class CursorSwarmManager {
                 || focusTarget.squaredDistanceTo(player) > (double) Math.max(6f, cfg.combatScanRadius) * Math.max(6f, cfg.combatScanRadius))) {
             focusTarget = null;
             manualFocusTarget = false;
+            defenseFocus = false;
         }
 
         // Defensive response: prioritize a hostile that is actively targeting the player.
