@@ -198,6 +198,10 @@ public final class CursorAbilityManager {
                             target.z + Math.sin(angle) * spread * (1.0 - fall * 0.55));
                     CursorSwarmManager.setAgentPosition(i, position);
                 }
+                if (elapsed % 4 == 0) {
+                    CustomParticleEngine.spawnBurst(target.x, target.y + 22.0 * (1.0 - fall),
+                            target.z, 4, 0xFF8BE8FF);
+                }
             } else if (elapsed == 50) {
                 CustomParticleEngine.spawnBurst(target.x, target.y, target.z, 64, 0xFF83DFFF);
                 CustomParticleEngine.spawnBurst(target.x, target.y + 0.4, target.z, 36, 0xFFFFFFFF);
@@ -229,6 +233,8 @@ public final class CursorAbilityManager {
                     CursorSwarmManager.setAgentPosition(i, target.add(Math.cos(angle) * radius,
                             Math.sin(angle * 2.0) * 0.16, Math.sin(angle) * radius));
                 }
+                if (elapsed % 4 == 0) CustomParticleEngine.spawnBurst(target.x, target.y, target.z,
+                        3, 0xFFFFD27A);
             } else if (elapsed == 28) {
                 CustomParticleEngine.spawnBurst(target.x, target.y, target.z, 72, 0xFFFFD27A);
                 CursorSwarmManager.commandAttackVisibleTargets(client);
@@ -253,6 +259,8 @@ public final class CursorAbilityManager {
                     CursorSwarmManager.setAgentPosition(i, target.add(Math.cos(angle) * radius,
                             height - 1.8, Math.sin(angle) * radius));
                 }
+                if (elapsed % 5 == 0) CustomParticleEngine.spawnBurst(target.x, target.y, target.z,
+                        4, 0xFF6CEBFF);
             } else if (elapsed == 38) {
                 CustomParticleEngine.spawnBurst(target.x, target.y, target.z, 58, 0xFF6CEBFF);
                 CursorSwarmManager.commandAttackVisibleTargets(client);
