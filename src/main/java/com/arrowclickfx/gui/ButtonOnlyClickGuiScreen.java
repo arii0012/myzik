@@ -124,6 +124,15 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                         () -> c.swarmMiningEnabled = !c.swarmMiningEnabled, null);
                 addToggle("mineores", () -> "В первую очередь руды  " + onOff(c.swarmMineOres),
                         () -> c.swarmMineOres = !c.swarmMineOres, null);
+                addAction("assignTarget", () -> "§b⌖ Назначить цель под прицелом",
+                        () -> {
+                            boolean assigned = CursorSwarmManager.assignCrosshairTarget(MinecraftClient.getInstance());
+                            MinecraftClient client = MinecraftClient.getInstance();
+                            if (client.player != null) client.player.sendMessage(Text.literal(assigned
+                                    ? "§b[Рой] §fЦель назначена" : "§e[Рой] §fНаведи прицел на моба или доступный блок"), true);
+                        }, null);
+                addAction("clearTarget", () -> "§c× Сбросить назначенную цель",
+                        CursorSwarmManager::clearAssignedTarget, null);
                 addWheel("radius", () -> "Обнаружение мобов  §e" + (int) c.combatScanRadius,
                         () -> c.combatScanRadius = Math.min(32, c.combatScanRadius + 1),
                         () -> c.combatScanRadius = Math.max(6, c.combatScanRadius - 1),
@@ -173,13 +182,13 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                 addAction("liftactivate", () -> "§b↑  Активировать подъём  §8[" + KeybindRegistry.label("swarm_lift") + "]",
                         () -> com.arrowclickfx.swarm.SwarmLiftAssist.activate(MinecraftClient.getInstance()), "swarm_lift");
                 addWheel("liftduration", () -> "Время подъёма  §e" + (c.swarmLiftDurationTicks / 20) + "с",
-                        () -> c.swarmLiftDurationTicks = Math.min(100, c.swarmLiftDurationTicks + 5),
+                        () -> c.swarmLiftDurationTicks = Math.min(160, c.swarmLiftDurationTicks + 5),
                         () -> c.swarmLiftDurationTicks = Math.max(20, c.swarmLiftDurationTicks - 5),
-                        d -> c.swarmLiftDurationTicks = Math.max(20, Math.min(100, c.swarmLiftDurationTicks + (d > 0 ? 5 : -5))), null);
+                        d -> c.swarmLiftDurationTicks = Math.max(20, Math.min(160, c.swarmLiftDurationTicks + (d > 0 ? 5 : -5))), null);
                 addWheel("glideduration", () -> "Время снижения  §e" + (c.swarmGlideDurationTicks / 20) + "с",
-                        () -> c.swarmGlideDurationTicks = Math.min(100, c.swarmGlideDurationTicks + 5),
+                        () -> c.swarmGlideDurationTicks = Math.min(180, c.swarmGlideDurationTicks + 5),
                         () -> c.swarmGlideDurationTicks = Math.max(20, c.swarmGlideDurationTicks - 5),
-                        d -> c.swarmGlideDurationTicks = Math.max(20, Math.min(100, c.swarmGlideDurationTicks + (d > 0 ? 5 : -5))), null);
+                        d -> c.swarmGlideDurationTicks = Math.max(20, Math.min(180, c.swarmGlideDurationTicks + (d > 0 ? 5 : -5))), null);
                 addWheel("liftpower", () -> "Сила подъёма  §e" + String.format(java.util.Locale.ROOT, "%.2f", c.swarmLiftPower),
                         () -> c.swarmLiftPower = Math.min(0.28f, c.swarmLiftPower + 0.01f),
                         () -> c.swarmLiftPower = Math.max(0.08f, c.swarmLiftPower - 0.01f),
