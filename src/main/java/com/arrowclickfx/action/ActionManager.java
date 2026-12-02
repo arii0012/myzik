@@ -24,6 +24,9 @@ import net.minecraft.util.math.Vec3d;
 import java.io.File;
 import java.io.FileReader;
 import java.io.FileWriter;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -47,6 +50,12 @@ public class ActionManager {
         return points;
     }
 
+    public static void reloadPoints() {
+        points.clear();
+        loaded = false;
+        loadPoints();
+    }
+
     public static void loadPoints() {
         if (loaded) return;
         loaded = true;
@@ -60,7 +69,11 @@ public class ActionManager {
                 for (ActionPointData d : data) {
                     ActionPoint p = new ActionPoint();
                     p.pos = new Vec3d(d.x, d.y, d.z);
-                    p.type = ActionType.valueOf(d.type);
+                    try {
+                        p.type = ActionType.valueOf(d.type);
+                    } catch (RuntimeException invalidType) {
+                        continue;
+                    }
                     p.color = d.color;
                     p.createdAt = System.currentTimeMillis(); // reset lifetime
                     p.ownerId = d.ownerId;
@@ -100,8 +113,16 @@ public class ActionManager {
                 }
                 data.add(d);
             }
-            try (FileWriter writer = new FileWriter(POINTS_FILE)) {
+            Files.createDirectories(POINTS_FILE.toPath().getParent());
+            File tempFile = new File(POINTS_FILE.getParentFile(), POINTS_FILE.getName() + ".tmp");
+            try (FileWriter writer = new FileWriter(tempFile)) {
                 GSON.toJson(data, writer);
+            }
+            try {
+                Files.move(tempFile.toPath(), POINTS_FILE.toPath(),
+                        StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } catch (AtomicMoveNotSupportedException ignored) {
+                Files.move(tempFile.toPath(), POINTS_FILE.toPath(), StandardCopyOption.REPLACE_EXISTING);
             }
         } catch (Exception e) {
             System.err.println("[ArrowClickFX] Failed to save points: " + e.getMessage());
@@ -173,7 +194,7 @@ public class ActionManager {
         boolean changed = false;
         while (it.hasNext()) {
             ActionPoint p = it.next();
-            if ((now - p.createdAt) / 1000.0 > cfg.pointLifetimeSec) {
+            if (cfg.pointLifetimeSec > 0 && (now - p.createdAt) / 1000.0 > cfg.pointLifetimeSec) {
                 it.remove();
                 changed = true;
                 continue;

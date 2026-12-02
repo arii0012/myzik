@@ -99,7 +99,6 @@ public final class SmartKillEngine {
             }
         }
 
-        CursorSwarmManager.onEntityKilled(dead);
     }
 
     /** Whether player attack cooldown is ready enough for a committed hit */

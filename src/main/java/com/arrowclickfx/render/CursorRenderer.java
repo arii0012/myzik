@@ -268,16 +268,51 @@ public final class CursorRenderer {
     }
 
     private static void drawArrow(DrawContext ctx, double x, double y, float size, float rotDeg, int color) {
+        double[][] shape = {
+                {0.00, -1.18}, {0.78, 0.10}, {0.32, 0.02}, {0.58, 0.92},
+                {0.30, 1.04}, {0.04, 0.28}, {-0.28, 0.66}, {-0.34, -0.08}
+        };
+        drawCursorPolygon(ctx, x, y, size * 1.16f, rotDeg, shape, 0xD9080D16);
+        drawCursorPolygon(ctx, x, y, size, rotDeg, shape, color);
         double rad = Math.toRadians(rotDeg);
+        double hx = x - Math.sin(rad) * size * 0.08;
+        double hy = y - Math.cos(rad) * size * 0.28;
+        fillCentered(ctx, hx, hy, Math.max(1.0f, size * 0.12f),
+                (Math.min(190, (color >>> 24)) << 24) | 0x00FFFFFF);
+    }
+
+    private static void drawCursorPolygon(DrawContext ctx, double cx, double cy, float scale,
+                                          float rotation, double[][] points, int color) {
+        double rad = Math.toRadians(rotation);
         double cos = Math.cos(rad), sin = Math.sin(rad);
-        double[] dx = {0, size, 0, -size * 0.5};
-        double[] dy = {-size * 1.2, 0, size * 0.5, 0};
-        for (int i = 0; i < 4; i++) {
-            double px = dx[i] * cos - dy[i] * sin;
-            double py = dx[i] * sin + dy[i] * cos;
-            fillCentered(ctx, x + px, y + py, size * 0.35f, color);
+        double[] px = new double[points.length];
+        double[] py = new double[points.length];
+        double minY = Double.MAX_VALUE, maxY = -Double.MAX_VALUE;
+        for (int i = 0; i < points.length; i++) {
+            double lx = points[i][0] * scale;
+            double ly = points[i][1] * scale;
+            px[i] = cx + lx * cos - ly * sin;
+            py[i] = cy + lx * sin + ly * cos;
+            minY = Math.min(minY, py[i]);
+            maxY = Math.max(maxY, py[i]);
         }
-        fillCentered(ctx, x, y, size * 0.45f, color);
+        int top = (int) Math.floor(minY), bottom = (int) Math.ceil(maxY);
+        for (int yy = top; yy <= bottom; yy++) {
+            double scanY = yy + 0.5;
+            double[] intersections = new double[points.length];
+            int count = 0;
+            for (int i = 0, j = points.length - 1; i < points.length; j = i++) {
+                if ((py[i] > scanY) != (py[j] > scanY)) {
+                    intersections[count++] = px[i] + (scanY - py[i]) * (px[j] - px[i]) / (py[j] - py[i]);
+                }
+            }
+            java.util.Arrays.sort(intersections, 0, count);
+            for (int i = 0; i + 1 < count; i += 2) {
+                int left = (int) Math.ceil(intersections[i]);
+                int right = (int) Math.floor(intersections[i + 1]);
+                if (right >= left) ctx.fill(left, yy, right + 1, yy + 1, color);
+            }
+        }
     }
 
     private static void drawCircle(DrawContext ctx, double cx, double cy, float r, int color) {

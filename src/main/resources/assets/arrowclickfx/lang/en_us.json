@@ -9,5 +9,12 @@
   "key.arrowclickfx.cinematic": "Cinematic Mode",
   "key.arrowclickfx.swarm_toggle": "Toggle Swarm",
   "key.arrowclickfx.swarm_remote": "Swarm Remote Work",
-  "key.arrowclickfx.combat_pulse": "Radar Pulse"
+  "key.arrowclickfx.combat_pulse": "Radar Pulse",
+  "key.arrowclickfx.ability_wheel": "Hold to Open Ability Wheel",
+  "key.arrowclickfx.ability_use": "Use Selected Swarm Ability",
+  "key.arrowclickfx.shield": "Hold B to Raise Cursor Shield",
+  "key.arrowclickfx.attack_all": "Attack All Visible Targets",
+  "key.arrowclickfx.scaffold": "Hold Z to Place Blocks Underfoot",
+  "key.arrowclickfx.ability_activate": "Activate Selected Ability (R)",
+  "key.arrowclickfx.shield_b": "Hold B to Raise Cursor Shield",\n  "ability.arrowclickfx.long_reach": "Long Reach Targeting",\n  "ability.arrowclickfx.hand_flight": "Cursor Palm Flight"
 }

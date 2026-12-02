@@ -28,6 +28,13 @@ Fabric 1.21.11 · Java 21 · Client-side
 - Kill FX + Death memorial halo
 - HUD bars for stamina / hunger
 
+## Quality-of-life updates
+
+- Help tab with keyboard and mouse controls.
+- Periodic autosave for settings and action points (30 seconds by default).
+- Autosave when leaving a world.
+- Autosave interval can be adjusted from 10 to 300 seconds in the Visual tab.
+
 ## Build
 ```bash
 ./gradlew build
