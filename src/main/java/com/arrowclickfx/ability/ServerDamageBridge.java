@@ -20,6 +20,23 @@ import java.util.UUID;
 public final class ServerDamageBridge {
     private ServerDamageBridge() {}
 
+    public static void applyPlayerVelocity(MinecraftClient client, Vec3d desired) {
+        if (client == null || client.player == null || desired == null
+                || !Double.isFinite(desired.x) || !Double.isFinite(desired.y)
+                || !Double.isFinite(desired.z)) return;
+        MinecraftServer server = client.getServer();
+        if (server == null) return;
+        UUID playerId = client.player.getUuid();
+        server.execute(() -> {
+            ServerPlayerEntity player = server.getPlayerManager().getPlayer(playerId);
+            if (player == null) return;
+            Vec3d current = player.getVelocity();
+            // addVelocity marks the entity velocity dirty so the integrated
+            // server synchronizes the lift/glide impulse to the client.
+            player.addVelocity(desired.x - current.x, desired.y - current.y, desired.z - current.z);
+        });
+    }
+
     public static boolean damage(MinecraftClient client, UUID targetId, float amount,
                                  Vec3d knockback, int fireTicks) {
         if (client == null || client.player == null || client.world == null
