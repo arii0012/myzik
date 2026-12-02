@@ -7,6 +7,7 @@ import net.minecraft.item.BlockItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
+import net.minecraft.util.ActionResult;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.util.Hand;
@@ -16,32 +17,46 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 
 /**
- * Singleplayer building assists: emergency safety block and optional forward path.
- * Only uses block items already present in the hotbar.
+ * Singleplayer building assists: clutch placement and optional forward path.
+ * Only uses hotbar items and restores the selected slot after the interaction tick.
  */
 public final class BlueprintAssist {
     private static int cooldown;
+    private static int clutchRetryCooldown;
+    private static int pendingRestoreTicks;
+    private static int pendingRestoreSlot = -1;
+    private static int pendingSelectedSlot = -1;
 
     private BlueprintAssist() {}
 
     public static void tick(MinecraftClient client) {
         ModConfig cfg = ArrowClickFXClient.CONFIG;
-        if (!cfg.swarmEnabled || !cfg.blueprintAssistEnabled) return;
-        if (client.player == null || client.world == null || client.interactionManager == null) return;
-        if (!client.isInSingleplayer()) return;
+        if (cfg == null || !cfg.swarmEnabled || !cfg.blueprintAssistEnabled
+                || client.player == null || client.world == null || client.interactionManager == null
+                || !client.isInSingleplayer()) return;
+
+        restoreSelectedSlot(client);
+        if (clutchRetryCooldown > 0) clutchRetryCooldown--;
         if (cooldown > 0) {
             cooldown--;
             return;
         }
 
         var player = client.player;
-        if (player.getVelocity().y < -cfg.clutchTriggerFallSpeed && !player.isOnGround()
-                && !player.getAbilities().flying && tryClutch(client, cfg)) return;
+        double fallSpeed = -player.getVelocity().y;
+        if (fallSpeed >= cfg.clutchTriggerFallSpeed && !player.isOnGround()
+                && !player.getAbilities().flying && clutchRetryCooldown == 0) {
+            if (tryClutch(client, cfg)) {
+                cooldown = 8;
+                clutchRetryCooldown = 12;
+                return;
+            }
+            clutchRetryCooldown = 6;
+        }
 
         if (cfg.blueprintForwardBridge && tryForwardBridge(client, cfg)) return;
 
         if (player.getVelocity().y > -0.35 || player.isOnGround() || player.getAbilities().flying) return;
-
         BlockPos target = BlockPos.ofFloored(player.getX(), player.getY() - 1.0, player.getZ());
         if (!client.world.getBlockState(target).isAir()) return;
 
@@ -58,35 +73,59 @@ public final class BlueprintAssist {
                 break;
             }
         }
-        if (anchor == null) return;
-
-        placeFromHotbar(client, slot, anchor, face);
-        cooldown = 5;
+        if (anchor != null && placeFromHotbar(client, slot, anchor, face)) cooldown = 5;
     }
 
     private static boolean tryClutch(MinecraftClient client, ModConfig cfg) {
         var player = client.player;
         Vec3d start = player.getEyePos();
-        Vec3d end = start.add(0, -4.5, 0);
+        Vec3d end = start.add(0, -4.0, 0);
         BlockHitResult hit = client.world.raycast(new RaycastContext(start, end,
                 RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, player));
         if (hit.getType() != HitResult.Type.BLOCK) return false;
 
-        int slot = -1;
-        if (cfg.clutchWaterBucket) slot = findHotbarItem(client, Items.WATER_BUCKET);
-        if (slot < 0 && cfg.clutchCobweb) slot = findHotbarItem(client, Items.COBWEB);
-        if (slot < 0) return false;
+        if (cfg.clutchWaterBucket) {
+            int waterSlot = findHotbarItem(client, Items.WATER_BUCKET);
+            if (waterSlot >= 0 && interactWithSlot(client, waterSlot, hit)) return true;
+        }
+        if (cfg.clutchCobweb) {
+            int webSlot = findHotbarItem(client, Items.COBWEB);
+            if (webSlot >= 0 && interactWithSlot(client, webSlot, hit)) return true;
+        }
+        return false;
+    }
 
+    private static boolean interactWithSlot(MinecraftClient client, int slot, BlockHitResult hit) {
+        var player = client.player;
         int previous = player.getInventory().getSelectedSlot();
+        player.getInventory().setSelectedSlot(slot);
         try {
-            player.getInventory().setSelectedSlot(slot);
-            client.interactionManager.interactBlock(player, Hand.MAIN_HAND, hit);
-            cooldown = 12;
-            return true;
+            ActionResult result = client.interactionManager.interactBlock(player, Hand.MAIN_HAND, hit);
+            if (result.isAccepted()) {
+                scheduleRestore(previous, slot);
+                return true;
+            }
         } catch (Throwable ignored) {
-            return false;
-        } finally {
-            player.getInventory().setSelectedSlot(previous);
+        }
+        player.getInventory().setSelectedSlot(previous);
+        return false;
+    }
+
+    private static void scheduleRestore(int previous, int selected) {
+        pendingRestoreSlot = previous;
+        pendingSelectedSlot = selected;
+        pendingRestoreTicks = 2;
+    }
+
+    private static void restoreSelectedSlot(MinecraftClient client) {
+        if (pendingRestoreTicks <= 0 || client.player == null) return;
+        if (--pendingRestoreTicks == 0) {
+            if (client.player.getInventory().getSelectedSlot() == pendingSelectedSlot
+                    && pendingRestoreSlot >= 0) {
+                client.player.getInventory().setSelectedSlot(pendingRestoreSlot);
+            }
+            pendingRestoreSlot = -1;
+            pendingSelectedSlot = -1;
         }
     }
 
@@ -110,7 +149,6 @@ public final class BlueprintAssist {
         double fx = look.x / length;
         double fz = look.z / length;
         int y = BlockPos.ofFloored(player.getX(), player.getY() - 1.0, player.getZ()).getY();
-
         int slot = findBlockSlot(client);
         if (slot < 0) return false;
 
@@ -125,10 +163,11 @@ public final class BlueprintAssist {
                     : (fz >= 0 ? Direction.SOUTH : Direction.NORTH);
             BlockPos anchor = target.offset(face.getOpposite());
             if (client.world.getBlockState(anchor).isAir()) return false;
-
-            placeFromHotbar(client, slot, anchor, face);
-            cooldown = Math.max(0, Math.min(10, cfg.blueprintBridgeIntervalTicks));
-            return true;
+            if (placeFromHotbar(client, slot, anchor, face)) {
+                cooldown = Math.max(1, Math.min(10, cfg.blueprintBridgeIntervalTicks));
+                return true;
+            }
+            return false;
         }
         return false;
     }
@@ -141,16 +180,29 @@ public final class BlueprintAssist {
         return -1;
     }
 
-    private static void placeFromHotbar(MinecraftClient client, int slot,
-                                        BlockPos anchor, Direction face) {
+    private static boolean placeFromHotbar(MinecraftClient client, int slot,
+                                           BlockPos anchor, Direction face) {
         var player = client.player;
         int previous = player.getInventory().getSelectedSlot();
+        player.getInventory().setSelectedSlot(slot);
         try {
-            player.getInventory().setSelectedSlot(slot);
-            client.interactionManager.interactBlock(player, Hand.MAIN_HAND,
-                    new BlockHitResult(Vec3d.ofCenter(anchor), face, anchor, false));
-        } finally {
-            player.getInventory().setSelectedSlot(previous);
+            BlockHitResult hit = new BlockHitResult(Vec3d.ofCenter(anchor), face, anchor, false);
+            ActionResult result = client.interactionManager.interactBlock(player, Hand.MAIN_HAND, hit);
+            if (result.isAccepted()) {
+                scheduleRestore(previous, slot);
+                return true;
+            }
+        } catch (Throwable ignored) {
         }
+        player.getInventory().setSelectedSlot(previous);
+        return false;
+    }
+
+    public static void reset() {
+        cooldown = 0;
+        clutchRetryCooldown = 0;
+        pendingRestoreTicks = 0;
+        pendingRestoreSlot = -1;
+        pendingSelectedSlot = -1;
     }
 }
