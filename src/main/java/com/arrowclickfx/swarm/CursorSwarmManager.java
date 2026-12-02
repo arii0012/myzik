@@ -95,6 +95,9 @@ public final class CursorSwarmManager {
     public static int getAlive() { return alive; }
     public static boolean isRemoteActive() { return remoteActive; }
     public static Entity getFocusTarget() { return focusTarget; }
+    public static BlockPos getMiningTarget() { return miningPos == null ? null : miningPos.toImmutable(); }
+    public static boolean isManualMiningTarget() { return manualMiningTarget; }
+    public static boolean isManualFocusTarget() { return manualFocusTarget; }
 
     public static void setFocusTarget(Entity e, long durationMs) {
         focusTarget = e;
