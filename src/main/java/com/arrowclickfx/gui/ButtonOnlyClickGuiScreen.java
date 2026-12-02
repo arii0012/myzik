@@ -104,6 +104,10 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                 addCycle("theme", () -> "Тема  §b" + safe(c.masterTheme != null ? c.masterTheme.label : "?"),
                         () -> { if (c.masterTheme != null) { c.masterTheme = c.masterTheme.next(); c.applyMasterTheme(); } },
                         "next_theme");
+                addAction("themeExport", () -> "§aЭкспортировать цветовую тему",
+                        com.arrowclickfx.config.ThemePresetManager::exportCurrent, null);
+                addAction("themeImport", () -> "§bИмпортировать сохранённую тему",
+                        com.arrowclickfx.config.ThemePresetManager::importSaved, null);
                 addCycle("clickfx", () -> "Эффект клика  §d" + safe(c.clickAnimStyle != null ? c.clickAnimStyle.label : "?"),
                         () -> { if (c.clickAnimStyle != null) c.clickAnimStyle = c.clickAnimStyle.next(); }, "next_click_style");
                 addCycle("uianim", () -> "Анимация меню  §e" + safe(c.uiAnimPreset != null ? c.uiAnimPreset.label : "?"),
@@ -307,6 +311,10 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                         () -> c.particleOnKill = !c.particleOnKill, null);
                 addToggle("lowfps", () -> "Снижать эффекты при низком FPS  " + onOff(c.reduceParticlesWhenLowFps),
                         () -> c.reduceParticlesWhenLowFps = !c.reduceParticlesWhenLowFps, null);
+                addWheel("lowfpsthreshold", () -> "Порог оптимизации  §e" + c.lowFpsThreshold + " FPS",
+                        () -> c.lowFpsThreshold = Math.min(120, c.lowFpsThreshold + 5),
+                        () -> c.lowFpsThreshold = Math.max(20, c.lowFpsThreshold - 5),
+                        d -> c.lowFpsThreshold = Math.max(20, Math.min(120, c.lowFpsThreshold + (d > 0 ? 5 : -5))), null);
                 addToggle("audio", () -> "Реакция на звук  " + onOff(c.audioReactive),
                         () -> c.audioReactive = !c.audioReactive, null);
                 addToggle("ripple", () -> "Волны клика  " + onOff(c.enableRipple),
@@ -317,6 +325,25 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                         () -> c.enableCombo = !c.enableCombo, null);
                 addToggle("hud", () -> "Показывать HUD  " + onOff(c.showHud),
                         () -> c.showHud = !c.showHud, null);
+                addWheel("hudx", () -> "Позиция HUD X  §b" + c.hudX,
+                        () -> c.hudX = Math.min(3000, c.hudX + 5),
+                        () -> c.hudX = Math.max(0, c.hudX - 5),
+                        d -> c.hudX = Math.max(0, Math.min(3000, c.hudX + (d > 0 ? 5 : -5))), null);
+                addWheel("hudy", () -> "Позиция HUD Y  §b" + c.hudY,
+                        () -> c.hudY = Math.min(3000, c.hudY + 5),
+                        () -> c.hudY = Math.max(0, c.hudY - 5),
+                        d -> c.hudY = Math.max(0, Math.min(3000, c.hudY + (d > 0 ? 5 : -5))), null);
+                addToggle("showcps", () -> "HUD: клики в секунду  " + onOff(c.showCps),
+                        () -> c.showCps = !c.showCps, null);
+                addToggle("showperf", () -> "HUD: статистика  " + onOff(c.showPerformanceStats),
+                        () -> c.showPerformanceStats = !c.showPerformanceStats, null);
+                addAction("timelineAdd", () -> "§aTimeline: добавить событие (" +
+                                com.arrowclickfx.timeline.EffectTimeline.cueCount() + "/8)",
+                        com.arrowclickfx.timeline.EffectTimeline::addCue, null);
+                addAction("timelinePlay", () -> "§bTimeline: воспроизвести",
+                        com.arrowclickfx.timeline.EffectTimeline::play, null);
+                addAction("timelineClear", () -> "§cTimeline: очистить",
+                        com.arrowclickfx.timeline.EffectTimeline::clear, null);
                 addWheel("maxarr", () -> "Лимит визуальных эффектов  §a" + c.maxArrows,
                         () -> c.maxArrows = Math.min(200, c.maxArrows + 10),
                         () -> c.maxArrows = Math.max(20, c.maxArrows - 10),
