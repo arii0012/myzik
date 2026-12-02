@@ -6,7 +6,6 @@ import com.arrowclickfx.input.KeybindRegistry;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
 
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -113,9 +112,8 @@ public final class SmartButton {
         // label
         String text = RussianLocalization.translate(label.get());
         int textY = y + (h - 8) / 2;
-        if (ArrowClickFXClient.CONFIG != null && ArrowClickFXClient.CONFIG.uiUniformFont) {
-            ctx.drawText(tr, Text.literal(text).styled(style ->
-                    style.withFont(Identifier.of("minecraft", "uniform"))),
+        if (ArrowClickFXClient.CONFIG != null && ArrowClickFXClient.CONFIG.uiBoldLabels) {
+            ctx.drawText(tr, Text.literal(text).styled(style -> style.withBold(true)),
                     x + 12, textY, 0xFFF2F4FA, false);
         } else {
             ctx.drawText(tr, text, x + 12, textY, 0xFFF2F4FA, false);
