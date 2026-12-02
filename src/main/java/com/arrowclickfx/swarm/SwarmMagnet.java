@@ -8,6 +8,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.ExperienceOrbEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.registry.RegistryKey;
@@ -63,7 +64,23 @@ public final class SwarmMagnet {
                 for (ItemEntity item : items) {
                     Vec3d delta = target.subtract(new Vec3d(item.getX(), item.getY(), item.getZ()));
                     double distance = delta.length();
-                    if (distance < 0.65 || distance > radius) continue;
+                    if (distance > radius) continue;
+                    // Close drops are inserted on the integrated-server thread. The
+                    // remaining stack stays in the entity when the inventory is full,
+                    // so this cannot duplicate or silently delete items.
+                    if (distance <= 1.15 && item.getPickupDelay() <= 0) {
+                        ItemStack moving = item.getStack().copy();
+                        int before = moving.getCount();
+                        player.getInventory().insertStack(moving);
+                        int picked = before - moving.getCount();
+                        if (picked > 0) {
+                            if (moving.isEmpty()) item.discard();
+                            else item.setStack(moving);
+                            player.sendPickup(item, picked);
+                            continue;
+                        }
+                    }
+                    if (distance < 0.65) continue;
                     if (nearbyOnly && (Math.abs(delta.y) > 3.5
                             || Math.sqrt(delta.x * delta.x + delta.z * delta.z) > 8.0)) continue;
                     applyPull(item.getVelocity(), delta, distance, radius, strength, item::setVelocity);
