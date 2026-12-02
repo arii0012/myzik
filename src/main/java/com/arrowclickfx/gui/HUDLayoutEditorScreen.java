@@ -33,9 +33,12 @@ public final class HUDLayoutEditorScreen extends Screen {
         int lines = 1;
         ModConfig c = config();
         if (c.showPreset) lines++;
-        if (c.showCps) lines++;
+        if (c.showCps && c.hudWidgetCps) lines++;
         if (c.showPointsCount) lines++;
-        if (c.showPerformanceStats) lines++;
+        if (c.showPerformanceStats && c.hudWidgetFps) lines++;
+        if (c.hudWidgetCombo) lines++;
+        if (c.hudWidgetSwarm && c.swarmEnabled) lines++;
+        if (c.hudWidgetRadar && c.threatWarningsEnabled) lines++;
         return 16 + lines * 12;
     }
 
@@ -71,7 +74,7 @@ public final class HUDLayoutEditorScreen extends Screen {
             ctx.drawText(textRenderer, "Тема: " + c.getPresetDisplayName(), x + 7, lineY, 0xFFEAF1FF, true);
             lineY += 12;
         }
-        if (c.showCps) {
+        if (c.showCps && c.hudWidgetCps) {
             ctx.drawText(textRenderer, "КЛИК/С: 4.2", x + 7, lineY, 0xFFEAF1FF, true);
             lineY += 12;
         }
@@ -79,8 +82,20 @@ public final class HUDLayoutEditorScreen extends Screen {
             ctx.drawText(textRenderer, "Точки: 4 | Авто: ВКЛ", x + 7, lineY, 0xFFEAF1FF, true);
             lineY += 12;
         }
-        if (c.showPerformanceStats) {
-            ctx.drawText(textRenderer, "FPS 144 | Рой 12 | Задачи 4", x + 7, lineY, 0xFF75D9FF, true);
+        if (c.showPerformanceStats && c.hudWidgetFps) {
+            ctx.drawText(textRenderer, "FPS 144", x + 7, lineY, 0xFF75D9FF, true);
+            lineY += 12;
+        }
+        if (c.hudWidgetCombo) {
+            ctx.drawText(textRenderer, "КОМБО x12", x + 7, lineY, 0xFFFFC46B, true);
+            lineY += 12;
+        }
+        if (c.hudWidgetSwarm && c.swarmEnabled) {
+            ctx.drawText(textRenderer, "РОЙ: 12 активных", x + 7, lineY, 0xFF8CFFB0, true);
+            lineY += 12;
+        }
+        if (c.hudWidgetRadar && c.threatWarningsEnabled) {
+            ctx.drawText(textRenderer, "РАДАР: готов к сканированию", x + 7, lineY, 0xFFFF879A, true);
         }
         String footer = "X: " + c.hudX + "   Y: " + c.hudY + "   •   " +
                 (dragging ? "Перемещение..." : "Зажми ЛКМ на карточке и перетащи");
