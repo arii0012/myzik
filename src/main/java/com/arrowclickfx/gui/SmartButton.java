@@ -66,9 +66,15 @@ public final class SmartButton {
         int body = (Math.min(255, bodyA) << 24) | 0x00121822;
         fillSoft(ctx, x, y, w, h, body);
 
-        // top sheen
+        // top sheen and a moving glass highlight
         int sheen = (int) (18 + hover * 30);
         ctx.fill(x + 3, y + 1, x + w - 3, y + 2, (sheen << 24) | 0x00FFFFFF);
+        float glintPhase = (float) ((Math.sin(time * 1.7f + id.hashCode() * 0.013f) + 1f) * 0.5f);
+        int glintX = x + 5 + (int) (glintPhase * Math.max(1, w - 18));
+        int glintAlpha = (int) (24 + hover * 72);
+        ctx.fill(glintX, y + 2, Math.min(x + w - 4, glintX + 10), y + 3,
+                (glintAlpha << 24) | 0x00FFFFFF);
+        ctx.fill(x + 5, y + h - 2, x + w - 5, y + h - 1, 0x0CFFFFFF);
 
         // left accent rail
         float rail = Math.max(hover, pulse * 0.9f);
@@ -79,7 +85,7 @@ public final class SmartButton {
             ctx.fill(x + 3, y + 3, x + 8, y + h - 3, ((ra / 4) << 24) | accentRgb);
         }
 
-        // border glow
+        // border glow with a subtle active scan accent
         float border = Math.max(hover * 0.75f, pulse) + spot * 0.2f;
         if (border > 0.05f) {
             int ba = (int) (border * 160);
