@@ -5,6 +5,8 @@ import com.arrowclickfx.particle.CustomParticleEngine;
 import com.arrowclickfx.swarm.CursorSwarmManager;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.mob.HostileEntity;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.Vec3d;
 
@@ -149,6 +151,14 @@ public final class CursorAbilityManager {
             if (flightTicks == 1) {
                 CustomParticleEngine.spawnBurst(target.x, target.y, target.z, 64, 0xFF83DFFF);
                 CustomParticleEngine.spawnBurst(target.x, target.y + 0.4, target.z, 36, 0xFFFFFFFF);
+                if (client.interactionManager != null && client.player != null) {
+                    Box impact = new Box(target.x - 4.0, target.y - 2.0, target.z - 4.0,
+                            target.x + 4.0, target.y + 3.0, target.z + 4.0);
+                    for (HostileEntity hostile : client.world.getEntitiesByClass(HostileEntity.class, impact,
+                            entity -> entity.isAlive())) {
+                        client.interactionManager.attackEntity(client.player, hostile);
+                    }
+                }
             }
         } else if (active == CursorAbility.SPATIAL_DASH) {
             PlayerEntity player = client.player;
