@@ -58,7 +58,7 @@ public final class SwarmKagunePhysics {
                 Vec3d desired = anchor.add(back.multiply(j * 0.30))
                         .add(side.multiply(sideSign * (0.12 + j * 0.045)))
                         .add(0, Math.sin(j * 0.42 + c) * 0.12 + wave, 0);
-                if (target != null) desired = Vec3d.lerp((double) j / (POINTS - 1), desired, tipTarget);
+                if (target != null) desired = desired.lerp(tipTarget, (double) j / (POINTS - 1));
                 Vec3d next = current.add(velocity).lerp(desired, target == null ? 0.12 : 0.28);
                 points[c][j] = next;
             }
