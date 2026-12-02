@@ -279,186 +279,124 @@ public class ButtonOnlyClickGuiScreen extends Screen {
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        // backdrop blur-ish dim + vignette
-        ctx.fill(0, 0, width, height, 0xA6000000);
-        ctx.fill(0, 0, width, 40, 0x44000000);
-        ctx.fill(0, height - 40, width, height, 0x44000000);
-
+        ctx.fill(0, 0, width, height, 0x66000000);
         ModConfig c = cfg();
-        int accent = (c.accentColor & 0x00FFFFFF);
+        int accent = c.accentColor & 0x00FFFFFF;
 
         long now = System.nanoTime();
         float dt = AnimationEngine.clampDt((now - lastNs) / 1_000_000_000f);
         lastNs = now;
-
-        openAnim = Math.min(1f, (System.currentTimeMillis() - openTime) / 320f);
-        UiAnimationPreset uip = c.uiAnimPreset != null ? c.uiAnimPreset : UiAnimationPreset.APPLE_SPRING;
-        float ease = uip.evaluate(openAnim);
-        pageSlide = AnimationEngine.lerp(pageSlide, 1f, Math.min(1f, dt * 12f));
-        tabGlow = AnimationEngine.lerp(tabGlow, 1f, Math.min(1f, dt * 8f));
+        openAnim = Math.min(1f, (System.currentTimeMillis() - openTime) / 420f);
+        float openEase = 1f - (float) Math.pow(1f - openAnim, 3.0);
+        pageSlide += (1f - pageSlide) * Math.min(1f, dt * 4.5f);
 
         int x = panelX;
-        int y = panelY + (int) ((1f - ease) * 28);
+        int y = panelY + (int) ((1f - openEase) * 12f);
+        panelBody(ctx, x + 3, y + 6, panelW, panelH, 0x28000000);
+        panelBody(ctx, x, y, panelW, panelH, 0xF20B0E15);
 
-        // deep shadow stack
-        panelBody(ctx, x + 8, y + 14, panelW, panelH, 0x30000000);
-        panelBody(ctx, x + 4, y + 8, panelW, panelH, 0x45000000);
-        panelBody(ctx, x + 2, y + 3, panelW, panelH, 0x28000000);
+        // Restrained header: no scanline, no flashing glow.
+        ctx.fill(x + 1, y + 1, x + panelW - 1, y + 2, 0xFF000000 | accent);
+        ctx.drawText(textRenderer, "ArrowClickFX", x + 18, y + 14, 0xFFF2F5FA, true);
+        ctx.drawText(textRenderer, "Настройки роя", x + 18, y + 27, 0xFF8994A5, false);
 
-        // glass body
-        panelBody(ctx, x, y, panelW, panelH, 0xF2080A12);
+        String status = CursorSwarmManager.getAlive() + " курсоров";
+        int statusWidth = textRenderer.getWidth(status);
+        ctx.drawText(textRenderer, status, x + panelW - statusWidth - 18, y + 18, 0xFF9BA8BA, false);
 
-        // inner frame line
-        ctx.fill(x + 6, y + 6, x + panelW - 6, y + 7, 0x18FFFFFF);
-        ctx.fill(x + 6, y + panelH - 7, x + panelW - 6, y + panelH - 6, 0x10FFFFFF);
-
-        // accent header bar + glow
-        ctx.fill(x + 3, y, x + panelW - 3, y + 3, 0xFF000000 | accent);
-        ctx.fill(x + 3, y + 3, x + panelW - 3, y + 36, 0x22000000 | accent);
-        float scan = (float) ((Math.sin(timeSeconds() * 1.8) + 1.0) * 0.5);
-        int scanX = x + 8 + (int) (scan * (panelW - 32));
-        ctx.fill(scanX, y + 4, scanX + 26, y + 5, 0x8878DFFF);
-        ctx.fill(scanX + 4, y + 5, scanX + 22, y + 6, 0x4478DFFF);
-
-        // title block
-        ctx.drawText(textRenderer, "§lArrowClickFX", x + 16, y + 12, 0xFFFFFFFF, true);
-        String themeName = RussianLocalization.translate(c.masterTheme != null ? c.masterTheme.label : "Custom");
-        ctx.drawText(textRenderer, "§8" + themeName, x + 16 + textRenderer.getWidth("ArrowClickFX") + 14, y + 13, 0xFF9AA3B2, false);
-
-        // compact live swarm status chip
-        String swarmStatus = "● " + CursorSwarmManager.getAlive() + " CURSORS";
-        int sw = textRenderer.getWidth(swarmStatus) + 12;
-        int sx = x + panelW - sw - 56;
-        ctx.fill(sx, y + 11, sx + sw, y + 23, 0x5520A0B8);
-        ctx.drawText(textRenderer, swarmStatus, sx + 6, y + 13, 0xFF8FEAFF, false);
-
-        // version chip
-        String ver = "v1.9";
-        int vw = textRenderer.getWidth(ver) + 10;
-        int vx = x + panelW - vw - 14;
-        ctx.fill(vx, y + 11, vx + vw, y + 23, 0x55101820);
-        ctx.drawText(textRenderer, ver, vx + 5, y + 13, 0xFF7A8494, false);
-
-        // tabs as premium pills
-        String[] pages = {"Главн.", "Рой", "Бой", "FX", "Вид", "Пом."};
-        int tx = x + 14;
-        int pillY = y + 44;
+        // Quiet vertical navigation. Each page has one clear purpose.
+        ctx.fill(x + 10, y + 48, x + 112, y + panelH - 34, 0x4418202D);
+        String[] pages = {"Главная", "Рой", "Действия", "Защита", "Магнит", "Полёт", "Визуал", "Помощь"};
+        String[] subtitles = {
+                "Общие настройки и сохранение",
+                "Поведение и построение курсоров",
+                "Автоматизация и взаимодействия",
+                "Клатч и предупреждения",
+                "Подбор предметов и опыта",
+                "Временный подъём и снижение",
+                "Частицы, шлейфы и кинорежим",
+                "Управление и подсказки"
+        };
         for (int i = 0; i < pages.length; i++) {
-            boolean on = page == i;
-            int pw = textRenderer.getWidth(pages[i]) + 18;
-            if (on) {
-                // filled pill + soft outer glow
-                ctx.fill(tx - 1, pillY - 1, tx + pw + 1, pillY + 15, 0x44000000 | accent);
-                ctx.fill(tx, pillY, tx + pw, pillY + 14, 0xFF000000 | accent);
-                ctx.drawText(textRenderer, pages[i], tx + 9, pillY + 3, 0xFF0A0C10, false);
-            } else {
-                ctx.fill(tx, pillY, tx + pw, pillY + 14, 0x33141A24);
-                ctx.drawText(textRenderer, pages[i], tx + 9, pillY + 3, 0xFF9AA3B2, false);
+            int itemY = y + 56 + i * 36;
+            boolean selected = page == i;
+            if (selected) {
+                ctx.fill(x + 14, itemY - 3, x + 108, itemY + 25, 0x332D9FC2);
+                ctx.fill(x + 14, itemY - 3, x + 16, itemY + 25, 0xFF000000 | accent);
             }
-            tx += pw + 7;
+            ctx.drawText(textRenderer, pages[i], x + 24, itemY + 1,
+                    selected ? 0xFFF0F7FF : 0xFF9AA5B4, selected);
+            if (selected) ctx.fill(x + 24, itemY + 18, x + 98, itemY + 19, 0x553FAFD0);
         }
 
-        // separator under tabs
-        ctx.fill(x + 14, y + 64, x + panelW - 14, y + 65, 0x22FFFFFF);
-        ctx.fill(x + 14, y + 65, x + panelW - 14, y + 66, 0x0A000000 | accent);
+        ctx.fill(x + 118, y + 48, x + 119, y + panelH - 34, 0x1EFFFFFF);
+        ctx.drawText(textRenderer, pages[page], x + 132, y + 54, 0xFFE7EDF6, true);
+        ctx.drawText(textRenderer, subtitles[page], x + 132, y + 67, 0xFF7F8B9B, false);
 
-        float time = (System.currentTimeMillis() % 100000) / 1000f;
-        int by = y + 74;
-        int slideX = (int) ((1f - pageSlide) * 18);
+        int by = y + 86;
         int maxY = y + panelH - 34;
-        ctx.enableScissor(x + 8, by, x + panelW - 8, maxY);
+        float slide = (1f - pageSlide) * 7f;
+        ctx.enableScissor(x + 124, by, x + panelW - 12, maxY);
         for (int i = 0; i < buttons.size(); i++) {
             SmartButton b = buttons.get(i);
-            b.x = x + 14 + slideX;
-            b.y = by + i * (btnH + btnGap) - contentScroll;
-            b.w = panelW - 28;
+            b.x = x + 130 + (int) slide;
+            b.y = by + i * (btnH + 5) - contentScroll;
+            b.w = panelW - 148;
             b.h = btnH;
             if (b.y + b.h < by || b.y > maxY) continue;
             boolean hovered = b.contains(mouseX, mouseY);
             b.update(dt, hovered);
-            b.render(ctx, textRenderer, accent, mouseX, mouseY, time);
+            b.render(ctx, textRenderer, accent, mouseX, mouseY,
+                    (float) (System.currentTimeMillis() % 100000) / 1000f);
         }
         ctx.disableScissor();
 
+        if (page == 7) {
+            String[] helpLines = {
+                    "F9 — включить или выключить рой",
+                    "F10 — отправить курсоры / вернуть",
+                    "F8 — кинорежим",
+                    "Right Shift — открыть это меню",
+                    "",
+                    "ЛКМ — переключить настройку",
+                    "ПКМ — дополнительное действие",
+                    "СКМ или Shift + ЛКМ — назначить клавишу",
+                    "Колесо над настройкой — изменить значение",
+                    "Shift + колесо — быстрый шаг",
+                    "",
+                    "Автоклатч, полёт и магнит работают в одиночной игре.",
+                    "Полёт ограничен по времени и завершается снижением."
+            };
+            int helpY = y + 91;
+            for (String line : helpLines) {
+                if (line.isEmpty()) { helpY += 7; continue; }
+                ctx.drawText(textRenderer, line, x + 134, helpY, 0xFFBEC9D8, false);
+                helpY += 17;
+            }
+        }
+
         if (selectedInfoId != null) {
             String info = RussianLocalization.info(selectedInfoId);
-            int anchorY = y + 78;
-            for (SmartButton button : buttons) {
-                if (button.id.equals(selectedInfoId)) { anchorY = button.y; break; }
-            }
-            int boxW = 224;
-            int boxX = x + panelW + 8;
-            if (boxX + boxW > width - 4) boxX = x - boxW - 8;
-            boxX = Math.max(4, boxX);
-            int boxY = Math.max(4, Math.min(height - 70, anchorY));
-            ctx.fill(boxX, boxY, boxX + boxW, boxY + 66, 0xF0182232);
-            ctx.fill(boxX, boxY, boxX + boxW, boxY + 1, 0xFF78B8FF);
-            ctx.drawText(textRenderer, "§bⓘ  ЧТО ЭТО ДЕЛАЕТ?", boxX + 8, boxY + 6, 0xFFB9D7FF, false);
-            int split = Math.min(34, info.length());
-            int splitAt = info.lastIndexOf(" ", split);
-            if (splitAt < 12) splitAt = split;
-            ctx.drawText(textRenderer, info.substring(0, splitAt), boxX + 8, boxY + 20, 0xFFE0E7F0, false);
-            if (splitAt < info.length()) {
-                int secondEnd = Math.min(info.length(), splitAt + 35);
-                int secondSplit = info.lastIndexOf(" ", secondEnd);
-                if (secondSplit <= splitAt) secondSplit = secondEnd;
-                ctx.drawText(textRenderer, info.substring(splitAt + 1, secondSplit), boxX + 8, boxY + 33, 0xFFE0E7F0, false);
-                if (secondSplit < info.length()) {
-                    int thirdEnd = Math.min(info.length(), secondSplit + 35);
-                    ctx.drawText(textRenderer, info.substring(secondSplit + 1, thirdEnd), boxX + 8, boxY + 46, 0xFFE0E7F0, false);
-                }
+            int boxX = x + 128;
+            int boxY = y + panelH - 88;
+            ctx.fill(boxX, boxY, x + panelW - 12, boxY + 48, 0xF0182230);
+            ctx.fill(boxX, boxY, boxX + 2, boxY + 48, 0xFF000000 | accent);
+            ctx.drawText(textRenderer, "ПОДСКАЗКА", boxX + 10, boxY + 6, 0xFF9CCBE8, true);
+            int endLine = Math.min(info.length(), 66);
+            int split = info.lastIndexOf(" ", endLine);
+            if (split < 18) split = endLine;
+            ctx.drawText(textRenderer, info.substring(0, split), boxX + 10, boxY + 21, 0xFFD8E1EC, false);
+            if (split < info.length()) {
+                ctx.drawText(textRenderer, info.substring(split + 1, Math.min(info.length(), split + 66)),
+                        boxX + 10, boxY + 34, 0xFFD8E1EC, false);
             }
         }
 
-        if (page == 5) {
-            String[] helpLines = {
-                    "БЫСТРЫЙ СТАРТ",
-                    "F9  Включить или выключить рой",
-                    "F10  Отправить помощников / вернуть",
-                    "INSERT  Добавить точку прицела",
-                    "DELETE  Переключить работу с точками",
-                    "ПРАВЫЙ SHIFT  Открыть или закрыть меню",
-                    "ПРАВЫЙ ALT  Сменить визуальный пресет",
-                    "ПРАВЫЙ CTRL  Очистить временные эффекты",
-                    "F8  Включить или выключить кинорежим",
-                    "",
-                    "МЫШЬ",
-                    "ЛКМ  Включить или изменить функцию",
-                    "ПКМ  Дополнительное действие",
-                    "СКМ  Назначить клавишу",
-                    "Колесо  Изменить значение",
-                    "Shift + колесо  Быстрое изменение",
-                    "",
-                    "СОХРАНЕНИЕ",
-                    "Настройки и точки сохраняются автоматически",
-                    "При выходе из мира также выполняется сохранение",
-                    "Файлы находятся в .minecraft/config"
-            };
-            int helpY = y + 78;
-            for (int i = 0; i < helpLines.length; i++) {
-                String line = helpLines[i];
-                if (line.isEmpty()) {
-                    helpY += 5;
-                    continue;
-                }
-                boolean heading = i == 0 || i == 9 || i == 16;
-                if (heading) {
-                    ctx.drawText(textRenderer, line, x + 20, helpY, 0xFFB8C8E8, true);
-                } else {
-                    ctx.drawText(textRenderer, line, x + 20, helpY, 0xFFD4D9E4, false);
-                }
-                helpY += 13;
-            }
-        }
-
-        // footer bar
-        ctx.fill(x + 3, y + panelH - 26, x + panelW - 3, y + panelH - 3, 0x66060A10);
-        ctx.fill(x + 14, y + panelH - 26, x + panelW - 14, y + panelH - 25, 0x14FFFFFF);
-        String footer = KeybindRegistry.isListening()
-                ? "§e●  Нажми клавишу…   ESC / DEL — очистить"
-                : "§8СКМ — клавиша  ·  Колесо — настройка  ·  ESC — закрыть";
-        ctx.drawText(textRenderer, footer, x + 16, y + panelH - 17, 0xFFB0B8C4, false);
-
+        ctx.fill(x + 1, y + panelH - 27, x + panelW - 1, y + panelH - 1, 0xAA080B10);
+        ctx.drawText(textRenderer, KeybindRegistry.isListening()
+                        ? "Нажми клавишу или мышь · ESC — отмена"
+                        : "СКМ — бинд   ·   Колесо — значение   ·   ESC — закрыть",
+                x + 16, y + panelH - 16, 0xFF8491A2, false);
         super.render(ctx, mouseX, mouseY, delta);
     }
 
