@@ -343,7 +343,7 @@ public class ModConfig {
                     if (cfg.swarmVisualStyle == null) cfg.swarmVisualStyle = SwarmVisualStyle.CRYSTAL;
                     if (cfg.swarmFormation == null) cfg.swarmFormation = SwarmFormation.ORBIT;
                     if (cfg.swarmCount < 1) cfg.swarmCount = 12;
-                    if (cfg.swarmCount > 48) cfg.swarmCount = 48;
+                    if (cfg.swarmCount > 250) cfg.swarmCount = 250;
                     cfg.syncAliases();
                     return cfg;
                 }
