@@ -239,7 +239,7 @@ public class ModConfig {
                     if (cfg.particleColorMode == null) cfg.particleColorMode = CustomParticleEngine.ColorMode.PRESET;
                     if (cfg.swarmVisualStyle == null) cfg.swarmVisualStyle = SwarmVisualStyle.CRYSTAL;
                     if (cfg.swarmCount < 1) cfg.swarmCount = 12;
-                    if (cfg.swarmCount > 48) cfg.swarmCount = 48;
+                    if (cfg.swarmCount > 250) cfg.swarmCount = 250;
                     cfg.syncAliases();
                     return cfg;
                 }
