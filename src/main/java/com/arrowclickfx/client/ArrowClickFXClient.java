@@ -292,8 +292,9 @@ public class ArrowClickFXClient implements ClientModInitializer {
 
         if (CONFIG.threatWarningsEnabled && ThreatAwareness.hasThreat()) {
             double metres = Math.round(ThreatAwareness.threatDistance() * 10.0) / 10.0;
-            String warning = "§c⚠ УГРОЗА ВПЕРЕДИ: §f" + ThreatAwareness.threatName()
-                    + " §7(" + metres + " м)";
+            int threats = ThreatAwareness.visibleThreatCount();
+            String warning = "§c⚠ ВИДИМЫХ УГРОЗ: §f" + threats + " §7| Ближайший: "
+                    + ThreatAwareness.threatName() + " (" + metres + " м)";
             int warningY = client.getWindow().getScaledHeight() - 34;
             int warningW = client.textRenderer.getWidth(warning);
             ctx.fill(8, warningY - 4, 18 + warningW, warningY + 12, 0xB8201018);
