@@ -2,6 +2,7 @@ package com.arrowclickfx.swarm;
 
 import com.arrowclickfx.audio.AudioReactiveEngine;
 import com.arrowclickfx.client.ArrowClickFXClient;
+import com.arrowclickfx.combat.SmartKillEngine;
 import com.arrowclickfx.config.ModConfig;
 import com.arrowclickfx.particle.CustomParticleEngine;
 import net.minecraft.block.BlockState;
@@ -162,7 +163,7 @@ public final class CursorSwarmManager {
         if (canInteract && cfg.combatEnabled && attackCooldown <= 0
                 && player.getAttackCooldownProgress(0.5f) >= 0.90f
                 && (!Boolean.TRUE.equals(cfg.combatCriticalAssist) || player.isOnGround()
-                    || player.getVelocity().y < -0.02)) {
+                    || SmartKillEngine.canCrit(player))) {
             LivingEntity nextTarget = findNextAttackableHostile(world, player);
             if (nextTarget != null) {
                 focusTarget = nextTarget;
