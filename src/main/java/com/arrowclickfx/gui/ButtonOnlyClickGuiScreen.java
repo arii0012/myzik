@@ -137,13 +137,13 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                 addToggle("mining", () -> "Автодобыча  " + onOff(c.swarmMiningEnabled),
                         () -> c.swarmMiningEnabled = !c.swarmMiningEnabled, null);
                 addWheel("mineradius", () -> "Радиус добычи  §e" + c.swarmMiningRadius,
-                        () -> c.swarmMiningRadius = Math.min(24, c.swarmMiningRadius + 1),
+                        () -> c.swarmMiningRadius = Math.min(12, c.swarmMiningRadius + 1),
                         () -> c.swarmMiningRadius = Math.max(2, c.swarmMiningRadius - 1),
-                        d -> c.swarmMiningRadius = (int) Math.max(2, Math.min(24, c.swarmMiningRadius + (d > 0 ? 1 : -1))), null);
+                        d -> c.swarmMiningRadius = (int) Math.max(2, Math.min(12, c.swarmMiningRadius + (d > 0 ? 1 : -1))), null);
                 addWheel("mineheight", () -> "Высота поиска  §e" + c.swarmMiningVerticalRange,
-                        () -> c.swarmMiningVerticalRange = Math.min(12, c.swarmMiningVerticalRange + 1),
+                        () -> c.swarmMiningVerticalRange = Math.min(6, c.swarmMiningVerticalRange + 1),
                         () -> c.swarmMiningVerticalRange = Math.max(1, c.swarmMiningVerticalRange - 1),
-                        d -> c.swarmMiningVerticalRange = (int) Math.max(1, Math.min(12, c.swarmMiningVerticalRange + (d > 0 ? 1 : -1))), null);
+                        d -> c.swarmMiningVerticalRange = (int) Math.max(1, Math.min(6, c.swarmMiningVerticalRange + (d > 0 ? 1 : -1))), null);
                 addToggle("mineclearance", () -> "Не копать у игрока  " + onOff(c.swarmMiningAvoidPlayer),
                         () -> c.swarmMiningAvoidPlayer = !c.swarmMiningAvoidPlayer, null);
                 addWheel("mineclearanceradius", () -> "Отступ от игрока  §e" + String.format(java.util.Locale.ROOT, "%.1f", c.swarmMiningPlayerClearance),
