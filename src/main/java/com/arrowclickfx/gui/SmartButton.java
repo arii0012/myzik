@@ -86,7 +86,7 @@ public final class SmartButton {
         String text = RussianLocalization.translate(label.get());
         int textY = y + (h - 8) / 2;
         if (ArrowClickFXClient.CONFIG != null && ArrowClickFXClient.CONFIG.uiBoldLabels) {
-            ctx.drawText(tr, uiText(text).copy().styled(style -> style.withBold(true)),
+            ctx.drawText(tr, Text.literal(text).setStyle(Style.EMPTY.withFont(Identifier.of("minecraft", "uniform")).withBold(true)),
                     x + 12, textY, 0xFFE7ECF3, false);
         } else {
             ctx.drawText(tr, uiText(text), x + 12, textY, 0xFFD4DCE7, false);
