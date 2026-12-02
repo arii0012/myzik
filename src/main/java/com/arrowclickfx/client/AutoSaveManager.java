@@ -2,6 +2,7 @@ package com.arrowclickfx.client;
 
 import com.arrowclickfx.action.ActionManager;
 import com.arrowclickfx.config.ModConfig;
+import com.arrowclickfx.config.WorldProfileManager;
 import net.minecraft.client.MinecraftClient;
 
 /**
@@ -18,6 +19,7 @@ public final class AutoSaveManager {
 
     public static void tick(MinecraftClient client) {
         boolean inWorld = client.player != null && client.world != null;
+        WorldProfileManager.tick(client, ArrowClickFXClient.CONFIG);
 
         if (wasInWorld && !inWorld) {
             ModConfig config = ArrowClickFXClient.CONFIG;
@@ -50,6 +52,7 @@ public final class AutoSaveManager {
         if (config == null) return;
 
         if (config.autoSaveSettings) config.save();
+        WorldProfileManager.saveCurrent(config);
         if (config.autoSaveActionPoints) ActionManager.savePoints();
     }
 }
