@@ -1,6 +1,7 @@
 package com.arrowclickfx.swarm;
 
 import com.arrowclickfx.client.ArrowClickFXClient;
+import com.arrowclickfx.ability.ServerDamageBridge;
 import com.arrowclickfx.config.ModConfig;
 import com.arrowclickfx.hud.ToastManager;
 import com.arrowclickfx.particle.CustomParticleEngine;
@@ -34,7 +35,7 @@ public final class SwarmLiftAssist {
         }
 
         PlayerEntity player = client.player;
-        if (player.getAbilities().creativeMode || player.getAbilities().flying
+        if (player.getAbilities().flying
                 || player.isTouchingWater() || player.isClimbing() || player.hasVehicle()) {
             ToastManager.push("Swarm Lift", "Недоступно в текущем состоянии");
             return;
@@ -69,7 +70,7 @@ public final class SwarmLiftAssist {
         if (phase == IDLE) return;
 
         PlayerEntity player = client.player;
-        if (player.getAbilities().creativeMode || player.getAbilities().flying
+        if (player.getAbilities().flying
                 || player.isTouchingWater() || player.isClimbing() || player.hasVehicle()) {
             finish(cfg);
             return;
@@ -78,7 +79,9 @@ public final class SwarmLiftAssist {
         Vec3d velocity = player.getVelocity();
         if (phase == LIFT) {
             double lift = Math.max(velocity.y, cfg.swarmLiftPower);
-            player.setVelocity(velocity.x, Math.min(0.28, lift), velocity.z);
+            Vec3d desired = new Vec3d(velocity.x, Math.min(0.28, lift), velocity.z);
+            player.setVelocity(desired);
+            ServerDamageBridge.applyPlayerVelocity(client, desired);
             if (--remainingTicks <= 0) beginGlide(cfg);
             return;
         }
@@ -98,7 +101,9 @@ public final class SwarmLiftAssist {
         double easedZ = velocity.z + (targetZ - velocity.z) * 0.10;
         double targetFall = -cfg.swarmGlideFallSpeed + Math.max(0.0, look.y) * 0.10;
         double easedY = velocity.y + (targetFall - velocity.y) * 0.12;
-        player.setVelocity(easedX, Math.max(-0.12, easedY), easedZ);
+        Vec3d desired = new Vec3d(easedX, Math.max(-0.12, easedY), easedZ);
+        player.setVelocity(desired);
+        ServerDamageBridge.applyPlayerVelocity(client, desired);
         if (--remainingTicks <= 0) finish(cfg);
     }
 
