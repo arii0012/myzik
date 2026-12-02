@@ -204,6 +204,45 @@ public final class EffectTimeline {
         save();
     }
 
+    /** Writes a portable copy next to the live timeline file for sharing. */
+    public static void exportShareable() {
+        Path shared = FILE.resolveSibling("timeline-share.json");
+        try {
+            Files.createDirectories(shared.getParent());
+            Files.writeString(shared, GSON.toJson(cues));
+            ToastManager.push("Timeline", "Экспорт: timeline-share.json");
+        } catch (IOException error) {
+            ToastManager.push("Timeline", "Не удалось экспортировать шкалу");
+        }
+    }
+
+    /** Imports only validated cosmetic cues and keeps the hard eight-cue limit. */
+    public static void importShareable() {
+        Path shared = FILE.resolveSibling("timeline-share.json");
+        if (!Files.isRegularFile(shared)) {
+            ToastManager.push("Timeline", "Файл timeline-share.json не найден");
+            return;
+        }
+        try {
+            List<Cue> imported = GSON.fromJson(Files.readString(shared), LIST_TYPE);
+            if (imported == null) throw new IOException("Empty timeline");
+            List<Cue> safe = new ArrayList<>();
+            for (Cue cue : imported) {
+                if (cue == null || safe.size() >= MAX_CUES) continue;
+                safe.add(new Cue(Math.max(0, Math.min(200, cue.delayTicks)),
+                        Math.max(1, Math.min(40, cue.amount)), cue.color | 0xFF000000));
+            }
+            cues.clear();
+            cues.addAll(safe);
+            playbackIndex = -1;
+            ticksUntilCue = 0;
+            save();
+            ToastManager.push("Timeline", "Импортировано событий: " + cues.size());
+        } catch (Exception error) {
+            ToastManager.push("Timeline", "Файл шкалы повреждён");
+        }
+    }
+
     private static void save() {
         Path temp = FILE.resolveSibling(FILE.getFileName() + ".tmp");
         try {
