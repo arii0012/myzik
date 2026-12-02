@@ -204,17 +204,47 @@ public final class CursorSwarmManager {
             double oy = Math.sin(angle * 1.7 + i) * 0.45 + layer * 0.25;
             double oz = Math.sin(angle) * orbitR;
 
-            // Quiet companion formation: helpers travel behind the player instead of filling the screen.
-            if (cfg.swarmFollowBehind && focusTarget == null && miningPos == null) {
-                Vec3d look = player.getRotationVec(1f);
-                double flatLength = Math.sqrt(look.x * look.x + look.z * look.z);
-                double fx = flatLength < 1.0e-4 ? 0 : look.x / flatLength;
-                double fz = flatLength < 1.0e-4 ? 1 : look.z / flatLength;
-                int row = i / 6;
-                int col = (i % 6) - 2;
-                ox = -fx * (2.0 + row * 0.48) + fz * col * 0.34;
-                oz = -fz * (2.0 + row * 0.48) - fx * col * 0.34;
-                oy = 0.20 + (i % 3) * 0.16 + Math.sin(angle * 0.55 + i) * 0.08;
+            // Formation is purely visual: it changes cursor positions, never player movement.
+            Vec3d look = player.getRotationVec(1f);
+            double flatLength = Math.sqrt(look.x * look.x + look.z * look.z);
+            double fx = flatLength < 1.0e-4 ? 0 : look.x / flatLength;
+            double fz = flatLength < 1.0e-4 ? 1 : look.z / flatLength;
+            double sideX = -fz;
+            double sideZ = fx;
+            com.arrowclickfx.swarm.SwarmFormation formation = cfg.swarmFollowBehind
+                    ? com.arrowclickfx.swarm.SwarmFormation.FOLLOW
+                    : (cfg.swarmFormation == null ? com.arrowclickfx.swarm.SwarmFormation.ORBIT : cfg.swarmFormation);
+            switch (formation) {
+                case HELIX -> {
+                    oy = -0.42 + (i % 12) * 0.075 + Math.sin(angle * 1.4) * 0.08;
+                }
+                case LINE -> {
+                    double offset = (i - (alive - 1) * 0.5) * 0.24;
+                    ox = sideX * offset;
+                    oz = sideZ * offset;
+                    oy = 0.12 + Math.sin(angle + i * 0.35) * 0.08;
+                }
+                case V_FORM -> {
+                    int row = i / 2 + 1;
+                    double wing = (i % 2 == 0 ? 1 : -1) * row * 0.34;
+                    ox = -fx * (1.1 + row * 0.22) + sideX * wing;
+                    oz = -fz * (1.1 + row * 0.22) + sideZ * wing;
+                    oy = 0.18 + (i % 3) * 0.13 + Math.sin(angle * 0.6 + i) * 0.06;
+                }
+                case WAVE -> {
+                    double offset = Math.sin(i * 0.52 + t * 2.2) * orbitR;
+                    ox = sideX * offset - fx * (i % 4) * 0.12;
+                    oz = sideZ * offset - fz * (i % 4) * 0.12;
+                    oy = Math.sin(i * 0.48 + t * 2.8) * 0.42;
+                }
+                case FOLLOW -> {
+                    int row = i / 6;
+                    int col = (i % 6) - 2;
+                    ox = -fx * (2.0 + row * 0.48) + sideX * col * 0.34;
+                    oz = -fz * (2.0 + row * 0.48) + sideZ * col * 0.34;
+                    oy = 0.20 + (i % 3) * 0.16 + Math.sin(angle * 0.55 + i) * 0.08;
+                }
+                default -> { }
             }
 
             // Dive on target
