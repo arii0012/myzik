@@ -95,20 +95,26 @@ public final class SmartButton {
             ctx.fill(x + 3, y + 2, x + w - 2, y + h - 2, ((int) (press * 55) << 24));
         }
 
+        // compact information control; clicked independently from the setting
+        int infoX = x + w - 19;
+        int infoY = y + (h - 14) / 2;
+        ctx.fill(infoX, infoY, infoX + 14, infoY + 14, 0xAA202A3A);
+        ctx.drawText(tr, "i", infoX + 5, infoY + 3, 0xFFB9D7FF, true);
+
         // label
-        String text = label.get();
+        String text = RussianLocalization.translate(label.get());
         int textY = y + (h - 8) / 2;
         ctx.drawText(tr, text, x + 12, textY, 0xFFF2F4FA, false);
 
         // kind chip (right side, before bind)
-        String chip = switch (kind) {
+        String chip = RussianLocalization.translate(switch (kind) {
             case TOGGLE -> "toggle";
             case CYCLE -> "cycle";
             case WHEEL -> "scroll";
             case ACTION -> "run";
-        };
+        });
         int chipW = tr.getWidth(chip) + 8;
-        int chipX = x + w - chipW - (keybindId != null ? 36 : 10);
+        int chipX = x + w - chipW - (keybindId != null ? 58 : 32);
         int chipA = (int) (0x40 + hover * 30);
         ctx.fill(chipX, y + 5, chipX + chipW, y + h - 5, (chipA << 24) | 0x00202838);
         ctx.drawText(tr, "§8" + chip, chipX + 4, textY, 0xFF8890A0, false);
@@ -118,7 +124,7 @@ public final class SmartButton {
             boolean listening = KeybindRegistry.isListening() && keybindId.equals(KeybindRegistry.listeningId);
             String badge = listening ? "···" : KeybindRegistry.label(keybindId);
             int bw = Math.max(22, tr.getWidth(badge) + 10);
-            int bx = x + w - bw - 6;
+            int bx = x + w - bw - 28;
             int by = y + 4;
             if (listening) {
                 float blink = 0.55f + 0.45f * (float) Math.sin(time * 10f);
