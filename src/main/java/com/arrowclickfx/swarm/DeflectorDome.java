@@ -1,6 +1,7 @@
 package com.arrowclickfx.swarm;
 
 import com.arrowclickfx.audio.AudioReactiveEngine;
+import com.arrowclickfx.ability.ServerDamageBridge;
 import com.arrowclickfx.client.ArrowClickFXClient;
 import com.arrowclickfx.config.ModConfig;
 import com.arrowclickfx.particle.CustomParticleEngine;
@@ -20,18 +21,31 @@ public final class DeflectorDome {
     private static int flashTicks;
     private static boolean shieldHeld;
     private static int shieldTicks;
+    private static int protectionRefreshTicks;
 
     private DeflectorDome() {}
 
     public static void setShieldHeld(boolean held) { shieldHeld = held; }
-    public static void activateForTicks(int ticks) { shieldTicks = Math.max(shieldTicks, ticks); }
+    public static void activateForTicks(int ticks) {
+        shieldTicks = Math.max(shieldTicks, ticks);
+        protectionRefreshTicks = 0;
+    }
 
     public static boolean isShieldActive() { return shieldHeld || shieldTicks > 0; }
 
     public static void tick(MinecraftClient client) {
         ModConfig cfg = ArrowClickFXClient.CONFIG;
         if (shieldTicks > 0) shieldTicks--;
-        if (!cfg.swarmEnabled || (!cfg.deflectorEnabled && !isShieldActive()) || client.player == null || client.world == null) return;
+        if ((!cfg.deflectorEnabled && !isShieldActive()) || client.player == null || client.world == null) return;
+
+        if (isShieldActive() && client.isInSingleplayer()) {
+            if (protectionRefreshTicks-- <= 0) {
+                ServerDamageBridge.grantShieldResistance(client, 14);
+                protectionRefreshTicks = 8;
+            }
+        } else {
+            protectionRefreshTicks = 0;
+        }
 
         if (isShieldActive() && client.isInSingleplayer() && !client.player.getAbilities().creativeMode) {
             // A held shield slows a dangerous fall; it is not server-side invulnerability.
