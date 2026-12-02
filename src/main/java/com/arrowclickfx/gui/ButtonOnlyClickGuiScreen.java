@@ -726,7 +726,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
         int y = panelY;
         if (button == 0 && mouseX >= x + panelW - 32 && mouseX <= x + panelW - 8
                 && mouseY >= y + 8 && mouseY <= y + 32) {
-            cfg().save();
+            com.arrowclickfx.client.AutoSaveManager.saveEverythingNow();
             close();
             return true;
         }
@@ -756,7 +756,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                 int cy = startY + (i / 2) * (cardH + gapY);
                 if (mouseX >= cx && mouseX <= cx + cardW && mouseY >= cy && mouseY <= cy + cardH) {
                     cfg().swarmVisualStyle = com.arrowclickfx.swarm.SwarmVisualStyle.values()[i];
-                    cfg().save();
+                    com.arrowclickfx.client.AutoSaveManager.saveEverythingNow();
                     return true;
                 }
             }
@@ -774,8 +774,8 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                 b.pulse = 1f;
                 return true;
             }
-            if (button == 0) { b.clickLeft(); cfg().save(); return true; }
-            if (button == 1) { b.clickRight(); cfg().save(); return true; }
+            if (button == 0) { b.clickLeft(); com.arrowclickfx.client.AutoSaveManager.saveEverythingNow(); return true; }
+            if (button == 1) { b.clickRight(); com.arrowclickfx.client.AutoSaveManager.saveEverythingNow(); return true; }
         }
         return false;
     }
@@ -786,7 +786,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
             if (b.onWheel != null && b.y >= panelY + 94 && b.y + b.h <= panelY + panelH - 30
                     && b.contains(mouseX, mouseY)) {
                 b.scroll(verticalAmount);
-                cfg().save();
+                com.arrowclickfx.client.AutoSaveManager.saveEverythingNow();
                 return true;
             }
         }
@@ -817,7 +817,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
             dragging = false;
             cfg().menuX = panelX;
             cfg().menuY = panelY;
-            cfg().save();
+            com.arrowclickfx.client.AutoSaveManager.saveEverythingNow();
             return true;
         }
         return super.mouseReleased(click);
@@ -828,7 +828,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
         int keyCode = input.key();
         if (KeybindRegistry.onKeyPressed(keyCode)) return true;
         if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
-            cfg().save();
+            com.arrowclickfx.client.AutoSaveManager.saveEverythingNow();
             close();
             return true;
         }
