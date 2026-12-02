@@ -11,5 +11,6 @@
   "key.arrowclickfx.swarm_remote": "Дальняя экспедиция роя",
   "key.arrowclickfx.combat_pulse": "Радар-импульс",
   "key.arrowclickfx.ability_wheel": "Удерживать: колесо способностей",
-  "key.arrowclickfx.ability_use": "Использовать способность роя"
+  "key.arrowclickfx.ability_use": "Использовать способность роя",
+  "key.arrowclickfx.shield": "Удерживать: защитный купол"
 }
