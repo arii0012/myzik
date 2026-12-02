@@ -82,7 +82,6 @@ public final class SwarmKagunePhysics {
         if (!initialized || client.player == null) return;
         VertexConsumer lines = consumers.getBuffer(RenderLayers.lines());
         matrices.push();
-        matrices.translate(-camera.x, -camera.y, -camera.z);
         Matrix4f mat = matrices.peek().getPositionMatrix();
         for (int c = 0; c < CHAINS; c++) {
             for (int j = 1; j < POINTS; j++) {
@@ -91,10 +90,10 @@ public final class SwarmKagunePhysics {
                 float red = 0.28f + taper * 0.55f;
                 float green = 0.015f + 0.025f * (float) Math.sin(time * 4 + j);
                 float blue = 0.035f;
-                line(lines, mat, a, b, red, green, blue, 0.95f);
+                line(lines, mat, a.subtract(camera), b.subtract(camera), red, green, blue, 0.95f);
                 if (j % 2 == 0) {
                     Vec3d pulse = b.add(0, 0.035 * Math.sin(time * 5 + j + c), 0);
-                    line(lines, mat, b, pulse, 1.0f, 0.08f, 0.12f, 0.85f);
+                    line(lines, mat, b.subtract(camera), pulse.subtract(camera), 1.0f, 0.08f, 0.12f, 0.85f);
                 }
             }
         }
