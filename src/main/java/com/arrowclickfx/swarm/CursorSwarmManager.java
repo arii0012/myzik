@@ -275,9 +275,10 @@ public final class CursorSwarmManager {
                 // Keep the selected or player-threatening mob as the only target.
                 // The swarm waits until vanilla attack reach/line-of-sight is valid;
                 // it must not silently switch to a different nearby hostile.
+                double commandRange = Math.max(3.0, Math.min(32.0, cfg.combatScanRadius));
                 nextTarget = focusTarget instanceof LivingEntity assigned && assigned.isAlive()
-                        && assigned.squaredDistanceTo(player) <= 3.0 * 3.0 && player.canSee(assigned)
-                        ? assigned : null;
+                        && assigned.squaredDistanceTo(player) <= commandRange * commandRange
+                        && player.canSee(assigned) ? assigned : null;
             } else {
                 nextTarget = findNextAttackableHostile(world, player);
             }
