@@ -292,6 +292,7 @@ public class ModConfig {
                     // Defaults for new fields if loading old config
                     if (cfg.autoSaveEnabled == null) cfg.autoSaveEnabled = Boolean.TRUE;
                     cfg.profileSlot = Math.max(0, Math.min(2, cfg.profileSlot));
+                    cfg.lowFpsThreshold = Math.max(20, Math.min(120, cfg.lowFpsThreshold));
                     if (cfg.autoSaveIntervalSeconds < 5 || cfg.autoSaveIntervalSeconds > 600) cfg.autoSaveIntervalSeconds = 30;
                     cfg.swarmMiningRadius = Math.max(2, Math.min(12, cfg.swarmMiningRadius));
                     cfg.swarmCursorScale = Math.max(0.25f, Math.min(1.5f, cfg.swarmCursorScale));
