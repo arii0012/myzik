@@ -238,6 +238,7 @@ public class ModConfig {
     public boolean audioReactive = true;
     public SwarmVisualStyle swarmVisualStyle = SwarmVisualStyle.CRYSTAL;
     public SwarmVisualForm swarmVisualForm = SwarmVisualForm.TRUE_3D;
+    public String selectedSwarmAbility = "HEAVENLY_BLADE_JUDGMENT";
     public int swarmCreativeStage = 4;
     public boolean laserWebEnabled = false;
     public boolean swarmMagnetEnabled = true;
