@@ -214,6 +214,14 @@ public class ModConfig {
     public boolean blueprintAssistEnabled = true;
     public boolean echoGhostEnabled = true;
 
+    // ===== Cosmetic swarm atmosphere =====
+    public boolean singularityVisualEnabled = false;
+    public boolean environmentalResonance = true;
+    public boolean stepAuraEnabled = true;
+    public boolean dimensionalRiftEnabled = true;
+    public int swarmAscensionTier = 2;
+    public boolean cinematicLetterbox = true;
+
     public String getPresetDisplayName() {
         return switch (preset) {
             case "CLEAN" -> "Clean";
@@ -276,6 +284,7 @@ public class ModConfig {
                     cfg.blueprintBridgeIntervalTicks = Math.max(0, Math.min(10, cfg.blueprintBridgeIntervalTicks));
                     cfg.clutchTriggerFallSpeed = Math.max(0.25f, Math.min(1.5f, cfg.clutchTriggerFallSpeed));
                     cfg.parkourJumpCooldownTicks = Math.max(3, Math.min(20, cfg.parkourJumpCooldownTicks));
+                    cfg.swarmAscensionTier = Math.max(1, Math.min(5, cfg.swarmAscensionTier));
                     cfg.swarmMiningVerticalRange = Math.max(1, Math.min(6, cfg.swarmMiningVerticalRange));
                     cfg.swarmMiningPlayerClearance = Math.max(1.0f, Math.min(8.0f, cfg.swarmMiningPlayerClearance));
                     cfg.swarmMiningMaxHardness = Math.max(0.5f, Math.min(50.0f, cfg.swarmMiningMaxHardness));
