@@ -123,6 +123,12 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                 addAction("profileload", () -> "§eЗагрузить профиль  §7(" +
                                 (ProfileManager.exists(c.profileSlot) ? "сохранён" : "пустой") + ")",
                         () -> ProfileManager.load(c.profileSlot, c), null);
+                addToggle("toasts", () -> "Уведомления  " + onOff(c.toastNotificationsEnabled),
+                        () -> c.toastNotificationsEnabled = !c.toastNotificationsEnabled, null);
+                addToggle("eventfx", () -> "Эффекты игровых событий  " + onOff(c.eventEffectsEnabled),
+                        () -> c.eventEffectsEnabled = !c.eventEffectsEnabled, null);
+                addAction("diagnostics", () -> "§bЗапустить проверку конфигурации",
+                        com.arrowclickfx.diagnostics.DiagnosticsManager::runConfigCheck, null);
             }
             case 1 -> {
                 addCycle("behavior", () -> "Поведение  §b" + c.swarmBehavior.displayName,
@@ -136,8 +142,11 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                         () -> c.swarmCount = Math.max(1, c.swarmCount - 1),
                         d -> { int step = isShiftHeld() ? 5 : 1;
                             c.swarmCount = Math.max(1, Math.min(48, c.swarmCount + (d > 0 ? step : -step))); }, null);
-                addCycle("vstyle", () -> "Форма курсоров  §d" + (c.swarmVisualStyle != null ? c.swarmVisualStyle.label : "?"),
+                addCycle("vstyle", () -> "Вид курсоров  §d" + (c.swarmVisualStyle != null ? c.swarmVisualStyle.label : "?"),
                         () -> { if (c.swarmVisualStyle != null) c.swarmVisualStyle = c.swarmVisualStyle.next(); }, null);
+                addCycle("formation", () -> "Построение роя  §b" + (c.swarmFormation != null ? c.swarmFormation.label : "Орбита"),
+                        () -> c.swarmFormation = (c.swarmFormation == null
+                                ? com.arrowclickfx.swarm.SwarmFormation.ORBIT : c.swarmFormation.next()), null);
                 addToggle("followbehind", () -> "Строй позади игрока  " + onOff(c.swarmFollowBehind),
                         () -> c.swarmFollowBehind = !c.swarmFollowBehind, null);
                 addToggle("compact", () -> "Компактное построение  " + onOff(c.swarmCompactMode),
