@@ -91,8 +91,8 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                         "next_click_style");
                 addCycle("uianim", () -> "UI Motion  §e" + safe(c.uiAnimPreset != null ? c.uiAnimPreset.label : "?"),
                         () -> { if (c.uiAnimPreset != null) c.uiAnimPreset = c.uiAnimPreset.next(); }, null);
-                addToggle("font", () -> "Шрифт интерфейса  §b" + (c.uiUniformFont ? "Uniform" : "Classic"),
-                        () -> c.uiUniformFont = !c.uiUniformFont, null);
+                addToggle("font", () -> "Шрифт интерфейса  §b" + (c.uiBoldLabels ? "Bold" : "Classic"),
+                        () -> c.uiBoldLabels = !c.uiBoldLabels, null);
                 addToggle("glow", () -> "Glow  " + onOff(c.enableGlow),
                         () -> c.enableGlow = !c.enableGlow, null);
                 addToggle("trail", () -> "Trail  " + onOff(c.enableTrail),
