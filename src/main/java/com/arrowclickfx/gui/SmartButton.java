@@ -7,6 +7,7 @@ import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.text.Text;
 import net.minecraft.text.Style;
+import net.minecraft.text.StyleSpriteSource;
 import net.minecraft.util.Identifier;
 
 import java.util.function.Consumer;
@@ -45,7 +46,7 @@ public final class SmartButton {
     }
 
     private static Text uiText(String value) {
-        return Text.literal(value).setStyle(Style.EMPTY.withFont(Identifier.of("minecraft", "uniform")));
+        return Text.literal(value).setStyle(Style.EMPTY.withFont(new StyleSpriteSource.Font(Identifier.of("minecraft", "uniform"))));
     }
 
     public boolean contains(double mx, double my) {
@@ -86,7 +87,7 @@ public final class SmartButton {
         String text = RussianLocalization.translate(label.get());
         int textY = y + (h - 8) / 2;
         if (ArrowClickFXClient.CONFIG != null && ArrowClickFXClient.CONFIG.uiBoldLabels) {
-            ctx.drawText(tr, Text.literal(text).setStyle(Style.EMPTY.withFont(Identifier.of("minecraft", "uniform")).withBold(true)),
+            ctx.drawText(tr, Text.literal(text).setStyle(Style.EMPTY.withFont(new StyleSpriteSource.Font(Identifier.of("minecraft", "uniform"))).withBold(true)),
                     x + 12, textY, 0xFFE7ECF3, false);
         } else {
             ctx.drawText(tr, uiText(text), x + 12, textY, 0xFFD4DCE7, false);
