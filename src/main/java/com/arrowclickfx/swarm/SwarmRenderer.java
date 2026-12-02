@@ -24,7 +24,7 @@ public final class SwarmRenderer {
     private static void afterEntities(WorldRenderContext context) {
         try {
             ModConfig cfg = ArrowClickFXClient.CONFIG;
-            if (cfg == null || !cfg.swarmEnabled || cfg.cinematicMode) return;
+            if (cfg == null || !cfg.swarmEnabled) return;
             if (!RenderSafety.worldReady()) return;
 
             int count = CursorSwarmManager.getAgentCount();
@@ -39,8 +39,11 @@ public final class SwarmRenderer {
             // More helpers make the visual swarm feel livelier without changing world interactions.
             float density = Math.max(0, count - 1);
             float visualTempo = 1f + Math.min(0.65f, density * 0.014f);
+            float ascension = 1f + (Math.max(1, Math.min(5, cfg.swarmAscensionTier)) - 1) * 0.075f;
+            float cinematicBoost = cfg.cinematicMode ? 1.22f : 1f;
             float glow = (cfg.audioReactive ? AudioReactiveEngine.glowBoost() : 1f)
-                    * (1f + Math.min(0.32f, density * 0.0065f));
+                    * (1f + Math.min(0.32f, density * 0.0065f))
+                    * ascension * cinematicBoost;
 
             if (count > 0) {
                 if (cfg.swarmRibbonTrails) {
