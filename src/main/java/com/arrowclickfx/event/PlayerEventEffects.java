@@ -39,7 +39,7 @@ public final class PlayerEventEffects {
             return;
         }
 
-        if (ArrowClickFXClient.CONFIG.eventEffectsEnabled) {
+        if (ArrowClickFXClient.CONFIG.enabled && ArrowClickFXClient.CONFIG.eventEffectsEnabled) {
             if (wasGrounded && !grounded && player.getVelocity().y > 0.08) {
                 CustomParticleEngine.spawnBurst(player.getX(), player.getY() + 0.15, player.getZ(),
                         5, ArrowClickFXClient.CONFIG.accentColor);
