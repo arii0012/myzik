@@ -20,7 +20,8 @@ public final class AutoSaveManager {
         boolean inWorld = client.player != null && client.world != null;
 
         if (wasInWorld && !inWorld) {
-            saveNow();
+            ModConfig config = ArrowClickFXClient.CONFIG;
+            if (config == null || config.autoSaveOnWorldExit) saveNow();
             pointsLoaded = false;
             ticksSinceSave = 0;
         }
@@ -48,7 +49,7 @@ public final class AutoSaveManager {
         ModConfig config = ArrowClickFXClient.CONFIG;
         if (config == null) return;
 
-        config.save();
-        ActionManager.savePoints();
+        if (config.autoSaveSettings) config.save();
+        if (config.autoSaveActionPoints) ActionManager.savePoints();
     }
 }
