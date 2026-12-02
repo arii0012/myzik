@@ -10,6 +10,7 @@ import com.arrowclickfx.anim.UiAnimationPreset;
 import com.arrowclickfx.anim.MasterThemePreset;
 import com.arrowclickfx.particle.CustomParticleEngine;
 import com.arrowclickfx.swarm.SwarmVisualStyle;
+import com.arrowclickfx.swarm.SwarmFormation;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import net.fabricmc.loader.api.FabricLoader;
@@ -124,6 +125,7 @@ public class ModConfig {
     public boolean swarmMiningEnabled = true;
     public boolean swarmFollowBehind = false;
     public boolean swarmCompactMode = true;
+    public SwarmFormation swarmFormation = SwarmFormation.ORBIT;
     public float swarmCursorScale = 0.72f;
     public float swarmOrbitRadius = 0.95f;
     public boolean magnetItems = true;
@@ -233,6 +235,9 @@ public class ModConfig {
     public boolean cinematicLetterbox = true;
     public float cinematicBarScale = 1.0f;
     public boolean showPerformanceStats = true;
+    public boolean eventEffectsEnabled = true;
+    public boolean toastNotificationsEnabled = true;
+    public boolean diagnosticsEnabled = true;
 
     public String getPresetDisplayName() {
         return switch (preset) {
@@ -322,6 +327,7 @@ public class ModConfig {
                     if (cfg.particleAmount == null) cfg.particleAmount = CustomParticleEngine.Amount.MED;
                     if (cfg.particleColorMode == null) cfg.particleColorMode = CustomParticleEngine.ColorMode.PRESET;
                     if (cfg.swarmVisualStyle == null) cfg.swarmVisualStyle = SwarmVisualStyle.CRYSTAL;
+                    if (cfg.swarmFormation == null) cfg.swarmFormation = SwarmFormation.ORBIT;
                     if (cfg.swarmCount < 1) cfg.swarmCount = 12;
                     if (cfg.swarmCount > 48) cfg.swarmCount = 48;
                     cfg.syncAliases();
