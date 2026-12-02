@@ -329,4 +329,12 @@ public class ButtonOnlyClickGuiScreen extends Screen {
     public boolean shouldPause() {
         return false;
     }
+
+    private static boolean isShiftHeld() {
+        MinecraftClient c = MinecraftClient.getInstance();
+        if (c == null) return false;
+        long win = c.getWindow().getHandle();
+        return GLFW.glfwGetKey(win, GLFW.GLFW_KEY_LEFT_SHIFT) == GLFW.GLFW_PRESS
+                || GLFW.glfwGetKey(win, GLFW.GLFW_KEY_RIGHT_SHIFT) == GLFW.GLFW_PRESS;
+    }
 }
