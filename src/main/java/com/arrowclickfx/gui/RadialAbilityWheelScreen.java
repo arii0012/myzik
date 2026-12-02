@@ -37,10 +37,23 @@ public final class RadialAbilityWheelScreen extends Screen {
         };
     }
 
+    public static void restoreSelection(String id) {
+        if (id == null || id.isBlank()) return;
+        try {
+            setSelected(SwarmAbility.valueOf(id));
+        } catch (IllegalArgumentException ignored) {
+            selected = SwarmAbility.HEAVENLY_BLADE_JUDGMENT;
+            selectedBranch = AbilityBranch.COMBAT;
+        }
+    }
+
     public static void setSelected(SwarmAbility ability) {
         if (ability == null) return;
         selected = ability;
         selectedBranch = AbilityBranch.of(ability);
+        if (com.arrowclickfx.client.ArrowClickFXClient.CONFIG != null) {
+            com.arrowclickfx.client.ArrowClickFXClient.CONFIG.selectedSwarmAbility = ability.name();
+        }
     }
 
     public static void setSelected(CursorAbility ability) {
@@ -140,6 +153,10 @@ public final class RadialAbilityWheelScreen extends Screen {
             selected = selectedBranch.abilities().get(hoveredAbility);
         } else if (!selectedBranch.abilities().contains(selected)) {
             selected = selectedBranch.abilities().get(0);
+        }
+        if (com.arrowclickfx.client.ArrowClickFXClient.CONFIG != null) {
+            com.arrowclickfx.client.ArrowClickFXClient.CONFIG.selectedSwarmAbility = selected.name();
+            com.arrowclickfx.client.ArrowClickFXClient.CONFIG.save();
         }
     }
 
