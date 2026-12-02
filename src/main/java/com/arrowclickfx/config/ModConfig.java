@@ -134,6 +134,10 @@ public class ModConfig {
     public boolean swarmEnabled = true;
     public int swarmCount = 12;
     public boolean swarmMiningEnabled = true;
+    /** Workers only act after an explicit player order by default. */
+    public boolean swarmManualOrdersOnly = true;
+    public boolean swarmAutoAttack = false;
+    public boolean swarmAutoMine = false;
     public boolean swarmFollowBehind = false;
     public boolean swarmCompactMode = true;
     public SwarmFormation swarmFormation = SwarmFormation.ORBIT;
