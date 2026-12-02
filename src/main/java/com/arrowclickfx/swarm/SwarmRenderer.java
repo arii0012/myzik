@@ -161,7 +161,8 @@ public final class SwarmRenderer {
         Matrix4f mat = matrices.peek().getPositionMatrix();
 
         float pulse = 0.82f + 0.18f * (float) Math.sin(time * 2.4f);
-        // Tier IV: restrained energy wings behind the player.
+        float wingFlap = 0.88f + 0.12f * (float) Math.sin(time * 7.5f);
+        // Tier IV: restrained energy wings behind the player, gently opening and folding.
         for (int side : new int[]{-1, 1}) {
             float sx = side;
             float[][] wing = {
@@ -174,11 +175,11 @@ public final class SwarmRenderer {
             };
             for (int i = 0; i < wing.length - 1; i++) {
                 float alpha = (i < 3 ? 0.66f : 0.38f) * pulse;
-                bufLine(buffer, mat, wing[i][0], wing[i][1], wing[i][2],
-                        wing[i + 1][0], wing[i + 1][1], wing[i + 1][2],
+                bufLine(buffer, mat, wing[i][0] * wingFlap, wing[i][1], wing[i][2],
+                        wing[i + 1][0] * wingFlap, wing[i + 1][1], wing[i + 1][2],
                         0.35f, 0.82f, 1.0f, alpha);
             }
-            bufLine(buffer, mat, 0, 1.55f, -0.18f, sx * 0.78f, 1.42f, -0.16f,
+            bufLine(buffer, mat, 0, 1.55f, -0.18f, sx * 0.78f * wingFlap, 1.42f, -0.16f,
                     0.72f, 0.48f, 1.0f, 0.55f * pulse);
         }
 
