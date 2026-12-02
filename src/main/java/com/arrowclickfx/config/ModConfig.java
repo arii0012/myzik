@@ -29,6 +29,8 @@ public class ModConfig {
     public boolean showVisuals = true;
     public boolean onlySingleplayer = true;
     public boolean persistPoints = true;
+    public Boolean autoSaveEnabled = Boolean.TRUE;
+    public int autoSaveIntervalSeconds = 30;
 
     // ===== Visuals =====
     public String preset = "CHAOTIC";
@@ -225,6 +227,8 @@ public class ModConfig {
                 ModConfig cfg = GSON.fromJson(json, ModConfig.class);
                 if (cfg != null) {
                     // Defaults for new fields if loading old config
+                    if (cfg.autoSaveEnabled == null) cfg.autoSaveEnabled = Boolean.TRUE;
+                    if (cfg.autoSaveIntervalSeconds < 10 || cfg.autoSaveIntervalSeconds > 300) cfg.autoSaveIntervalSeconds = 30;
                     if (cfg.swarmBehavior == null) cfg.swarmBehavior = SwarmBehaviorType.LOYAL;
                     if (cfg.swarmAggression == null) cfg.swarmAggression = SwarmAggressionLevel.DEFENSIVE;
                     if (cfg.swarmDifficulty == null) cfg.swarmDifficulty = SwarmDifficultyMode.STAMINA;
