@@ -6,6 +6,7 @@ import com.arrowclickfx.util.RenderSafety;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.RotationAxis;
@@ -51,8 +52,30 @@ public final class SwarmRenderer {
             float densityScale = count > 100 ? 0.86f : 1.0f;
 
             var blockRenderer = client.getBlockRenderManager();
-            var crystal = Blocks.AMETHYST_CLUSTER.getDefaultState();
-            var workerCrystal = Blocks.LARGE_AMETHYST_BUD.getDefaultState();
+            SwarmVisualForm form = cfg.swarmVisualForm == null ? SwarmVisualForm.TRUE_3D : cfg.swarmVisualForm;
+            SwarmVisualStyle style = cfg.swarmVisualStyle == null ? SwarmVisualStyle.CRYSTAL : cfg.swarmVisualStyle;
+            // These are solid baked Minecraft models. Even the legacy "wireframe"
+            // preset is represented by a solid prismarine body, never line geometry.
+            BlockState crystal = switch (form) {
+                case PARASITE -> Blocks.SCULK_CATALYST.getDefaultState();
+                case GHOUL_KAGUNE -> Blocks.POINTED_DRIPSTONE.getDefaultState();
+                case TRUE_3D -> switch (style) {
+                    case CRYSTAL -> Blocks.AMETHYST_CLUSTER.getDefaultState();
+                    case ANIME -> Blocks.GLOWSTONE.getDefaultState();
+                    case WIREFRAME -> Blocks.PRISMARINE.getDefaultState();
+                    case RETRO -> Blocks.REDSTONE_LAMP.getDefaultState();
+                    case SPIRIT -> Blocks.END_ROD.getDefaultState();
+                    case MINIMAL -> Blocks.AMETHYST_BLOCK.getDefaultState();
+                    case AURORA -> Blocks.SEA_LANTERN.getDefaultState();
+                    case ORBITAL -> Blocks.END_ROD.getDefaultState();
+                    case GOD_WAND -> Blocks.BEACON.getDefaultState();
+                };
+            };
+            BlockState workerCrystal = form == SwarmVisualForm.GHOUL_KAGUNE
+                    ? Blocks.LARGE_AMETHYST_BUD.getDefaultState()
+                    : form == SwarmVisualForm.PARASITE
+                    ? Blocks.SCULK_SENSOR.getDefaultState()
+                    : Blocks.LARGE_AMETHYST_BUD.getDefaultState();
 
             for (int i = 0; i < count; i++) {
                 double x = CursorSwarmManager.getX(i) - camera.x;
@@ -86,6 +109,28 @@ public final class SwarmRenderer {
                 blockRenderer.renderBlockAsEntity(worker ? workerCrystal : crystal,
                         matrices, context.consumers(), 0x00F000F0, 0);
                 matrices.pop();
+            }
+
+            // A visible faceted hemisphere accompanies the B-key shield.
+            if (DeflectorDome.isShieldActive()) {
+                Vec3d playerPos = client.player.getPos().subtract(camera);
+                BlockState shieldCrystal = Blocks.AMETHYST_CLUSTER.getDefaultState();
+                for (int ring = 0; ring < 5; ring++) {
+                    double phi = 0.12 + (Math.PI * 0.5 - 0.12) * (ring + 1) / 5.0;
+                    double radius = 2.25 * Math.sin(phi);
+                    double height = 2.25 * Math.cos(phi) + 0.15;
+                    for (int segment = 0; segment < 20; segment++) {
+                        double angle = segment * Math.PI * 2.0 / 20.0 + client.world.getTime() * 0.006;
+                        matrices.push();
+                        matrices.translate(playerPos.x + Math.cos(angle) * radius,
+                                playerPos.y + height, playerPos.z + Math.sin(angle) * radius);
+                        matrices.multiply(RotationAxis.POSITIVE_Y.rotation((float) angle));
+                        matrices.scale(0.105f, 0.105f, 0.105f);
+                        matrices.translate(-0.5, -0.5, -0.5);
+                        blockRenderer.renderBlockAsEntity(shieldCrystal, matrices, context.consumers(), 0x00F000F0, 0);
+                        matrices.pop();
+                    }
+                }
             }
         } catch (RuntimeException ignored) {
             // A visual failure must never take down the render thread.
