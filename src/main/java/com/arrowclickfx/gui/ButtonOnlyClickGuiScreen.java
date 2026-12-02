@@ -127,6 +127,8 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                         () -> c.toastNotificationsEnabled = !c.toastNotificationsEnabled, null);
                 addToggle("eventfx", () -> "Эффекты игровых событий  " + onOff(c.eventEffectsEnabled),
                         () -> c.eventEffectsEnabled = !c.eventEffectsEnabled, null);
+                addToggle("diagnosticsEnabled", () -> "Журнал диагностики  " + onOff(c.diagnosticsEnabled),
+                        () -> c.diagnosticsEnabled = !c.diagnosticsEnabled, null);
                 addAction("diagnostics", () -> "§bЗапустить проверку конфигурации",
                         com.arrowclickfx.diagnostics.DiagnosticsManager::runConfigCheck, null);
             }
