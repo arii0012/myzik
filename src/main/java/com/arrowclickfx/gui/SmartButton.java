@@ -6,6 +6,8 @@ import com.arrowclickfx.input.KeybindRegistry;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.text.Text;
+import net.minecraft.text.Style;
+import net.minecraft.util.Identifier;
 
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -42,6 +44,10 @@ public final class SmartButton {
         this.keybindId = keybindId;
     }
 
+    private static Text uiText(String value) {
+        return Text.literal(value).setStyle(Style.EMPTY.withFont(Identifier.of("minecraft", "uniform")));
+    }
+
     public boolean contains(double mx, double my) {
         return mx >= x && mx <= x + w && my >= y && my <= y + h;
     }
@@ -75,15 +81,15 @@ public final class SmartButton {
         int infoX = x + w - 19;
         int infoY = y + (h - 14) / 2;
         ctx.fill(infoX, infoY, infoX + 14, infoY + 14, 0x55202A3A);
-        ctx.drawText(tr, "i", infoX + 5, infoY + 3, 0xFF9EADBF, false);
+        ctx.drawText(tr, uiText("i"), infoX + 5, infoY + 3, 0xFF9EADBF, false);
 
         String text = RussianLocalization.translate(label.get());
         int textY = y + (h - 8) / 2;
         if (ArrowClickFXClient.CONFIG != null && ArrowClickFXClient.CONFIG.uiBoldLabels) {
-            ctx.drawText(tr, Text.literal(text).styled(style -> style.withBold(true)),
+            ctx.drawText(tr, uiText(text).copy().styled(style -> style.withBold(true)),
                     x + 12, textY, 0xFFE7ECF3, false);
         } else {
-            ctx.drawText(tr, text, x + 12, textY, 0xFFD4DCE7, false);
+            ctx.drawText(tr, uiText(text), x + 12, textY, 0xFFD4DCE7, false);
         }
 
         String chip = RussianLocalization.translate(switch (kind) {
@@ -92,20 +98,20 @@ public final class SmartButton {
             case WHEEL -> "scroll";
             case ACTION -> "run";
         });
-        int chipW = tr.getWidth(chip) + 8;
+        int chipW = tr.getWidth(uiText(chip)) + 8;
         int chipX = x + w - chipW - (keybindId != null ? 58 : 32);
         ctx.fill(chipX, y + 6, chipX + chipW, y + h - 6, 0x33202838);
-        ctx.drawText(tr, "§8" + chip, chipX + 4, textY, 0xFF8490A0, false);
+        ctx.drawText(tr, uiText("§8" + chip), chipX + 4, textY, 0xFF8490A0, false);
 
         if (keybindId != null) {
             boolean listening = KeybindRegistry.isListening() && keybindId.equals(KeybindRegistry.listeningId);
             String badge = listening ? "···" : KeybindRegistry.label(keybindId);
-            int bw = Math.max(22, tr.getWidth(badge) + 10);
+            int bw = Math.max(22, tr.getWidth(uiText(badge)) + 10);
             int bx = x + w - bw - 28;
             int by = y + 4;
             int background = listening ? 0xCC9A762C : 0x66151D2A;
             ctx.fill(bx, by, bx + bw, y + h - 4, background);
-            ctx.drawText(tr, badge, bx + (bw - tr.getWidth(badge)) / 2,
+            ctx.drawText(tr, uiText(badge), bx + (bw - tr.getWidth(uiText(badge))) / 2,
                     textY, listening ? 0xFFFFE3A0 : 0xFFB8C5D5, false);
         }
     }
