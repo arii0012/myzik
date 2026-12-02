@@ -232,6 +232,16 @@ public final class CursorAbilityManager {
             } else if (elapsed == 28) {
                 CustomParticleEngine.spawnBurst(target.x, target.y, target.z, 72, 0xFFFFD27A);
                 CursorSwarmManager.commandAttackVisibleTargets(client);
+            } else {
+                double returning = (elapsed - 29) / 6.0;
+                for (int i = 0; i < count; i++) {
+                    double angle = i * Math.PI * 2.0 / Math.max(1, count);
+                    Vec3d ring = target.add(Math.cos(angle) * 5.0, Math.sin(angle * 2.0) * 0.16,
+                            Math.sin(angle) * 5.0);
+                    Vec3d home = new Vec3d(CursorSwarmManager.getX(i), CursorSwarmManager.getY(i),
+                            CursorSwarmManager.getZ(i));
+                    CursorSwarmManager.setAgentPosition(i, ring.lerp(home, returning));
+                }
             }
         } else if (active == CursorAbility.TORNADO) {
             int elapsed = 54 - flightTicks;
@@ -246,6 +256,16 @@ public final class CursorAbilityManager {
             } else if (elapsed == 38) {
                 CustomParticleEngine.spawnBurst(target.x, target.y, target.z, 58, 0xFF6CEBFF);
                 CursorSwarmManager.commandAttackVisibleTargets(client);
+            } else {
+                double returning = (elapsed - 39) / 14.0;
+                for (int i = 0; i < count; i++) {
+                    double angle = 38 * 0.24 + i * Math.PI * 2.0 / Math.max(1, count);
+                    Vec3d vortex = target.add(Math.cos(angle) * 2.6, (i % 7) * 0.32 - 1.0,
+                            Math.sin(angle) * 2.6);
+                    Vec3d home = new Vec3d(CursorSwarmManager.getX(i), CursorSwarmManager.getY(i),
+                            CursorSwarmManager.getZ(i));
+                    CursorSwarmManager.setAgentPosition(i, vortex.lerp(home, returning));
+                }
             }
         } else if (active == CursorAbility.SPATIAL_DASH) {
             PlayerEntity player = client.player;
