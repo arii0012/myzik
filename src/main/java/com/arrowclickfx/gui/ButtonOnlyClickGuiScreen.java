@@ -37,6 +37,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
     private long lastNs;
     private float pageSlide;
     private float tabGlow;
+    private String selectedInfoId;
 
     public ButtonOnlyClickGuiScreen() {
         super(Text.literal("ArrowClickFX"));
@@ -286,7 +287,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
         ctx.drawText(textRenderer, ver, vx + 5, y + 13, 0xFF7A8494, false);
 
         // tabs as premium pills
-        String[] pages = {"Core", "Swarm", "Combat", "FX", "Visual", "Help"};
+        String[] pages = {"Главная", "Рой", "Защита", "Эффекты", "Вид", "Справка"};
         int tx = x + 14;
         int pillY = y + 44;
         for (int i = 0; i < pages.length; i++) {
@@ -327,26 +328,26 @@ public class ButtonOnlyClickGuiScreen extends Screen {
 
         if (page == 5) {
             String[] helpLines = {
-                    "QUICK START",
-                    "F9  Toggle the cursor swarm",
-                    "F10  Send helpers out / recall",
-                    "INSERT  Add a point at your crosshair",
-                    "DELETE  Toggle saved-point automation",
-                    "RIGHT SHIFT  Open or close this menu",
-                    "RIGHT ALT  Switch visual preset",
-                    "RIGHT CTRL  Clear temporary effects",
+                    "БЫСТРЫЙ СТАРТ",
+                    "F9  Включить или выключить рой",
+                    "F10  Отправить помощников / вернуть",
+                    "INSERT  Добавить точку прицела",
+                    "DELETE  Переключить работу с точками",
+                    "ПРАВЫЙ SHIFT  Открыть или закрыть меню",
+                    "ПРАВЫЙ ALT  Сменить визуальный пресет",
+                    "ПРАВЫЙ CTRL  Очистить временные эффекты",
                     "",
-                    "MOUSE",
-                    "Left click  Activate a setting",
-                    "Right click  Use the secondary action",
-                    "Middle click  Set a keybind",
-                    "Mouse wheel  Adjust values",
-                    "Shift + wheel  Adjust faster",
+                    "МЫШЬ",
+                    "ЛКМ  Включить или изменить функцию",
+                    "ПКМ  Дополнительное действие",
+                    "СКМ  Назначить клавишу",
+                    "Колесо  Изменить значение",
+                    "Shift + колесо  Быстрое изменение",
                     "",
-                    "SAVING",
-                    "Settings and points autosave periodically",
-                    "World exit also triggers a save",
-                    "Files are stored in .minecraft/config"
+                    "СОХРАНЕНИЕ",
+                    "Настройки и точки сохраняются автоматически",
+                    "При выходе из мира также выполняется сохранение",
+                    "Файлы находятся в .minecraft/config"
             };
             int helpY = y + 78;
             for (int i = 0; i < helpLines.length; i++) {
@@ -370,7 +371,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
         ctx.fill(x + 14, y + panelH - 26, x + panelW - 14, y + panelH - 25, 0x14FFFFFF);
         String footer = KeybindRegistry.isListening()
                 ? "§e●  Press any key…   ESC / DEL to clear"
-                : "§8MMB bind  ·  Wheel adjust  ·  Shift+Wheel faster  ·  Esc close";
+                : "§8СКМ — клавиша  ·  Колесо — настройка  ·  ESC — закрыть";
         ctx.drawText(textRenderer, footer, x + 16, y + panelH - 17, 0xFFB0B8C4, false);
 
         super.render(ctx, mouseX, mouseY, delta);
@@ -385,11 +386,12 @@ public class ButtonOnlyClickGuiScreen extends Screen {
         int x = panelX;
         int y = panelY;
         int tx = x + 14;
-        String[] pages = {"Core", "Swarm", "Combat", "FX", "Visual"};
+        String[] pages = {"Главная", "Рой", "Защита", "Эффекты", "Вид", "Справка"};
         for (int i = 0; i < pages.length; i++) {
             int pw = textRenderer.getWidth(pages[i]) + 18;
             if (mouseX >= tx && mouseX <= tx + pw && mouseY >= y + 42 && mouseY <= y + 60) {
                 buildPage(i);
+                selectedInfoId = null;
                 return true;
             }
             tx += pw + 7;
@@ -398,6 +400,10 @@ public class ButtonOnlyClickGuiScreen extends Screen {
         boolean shift = isShiftHeld();
         for (SmartButton b : buttons) {
             if (!b.contains(mouseX, mouseY)) continue;
+            if (button == 0 && mouseX >= b.x + b.w - 21) {
+                selectedInfoId = b.id;
+                return true;
+            }
             if (button == 2 || (button == 0 && shift)) {
                 if (b.keybindId != null) KeybindRegistry.startListening(b.keybindId);
                 b.pulse = 1f;
