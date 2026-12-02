@@ -30,6 +30,7 @@ public final class CombatAbilityEngine {
     private static final Set<UUID> hitTargets = new HashSet<>();
     private static final List<UUID> chainTargets = new ArrayList<>();
     private static boolean multiplayerWarningShown;
+    private static boolean executionBonus;
 
     private CombatAbilityEngine() {}
 
@@ -70,6 +71,7 @@ public final class CombatAbilityEngine {
         origin = client.player.getEyePos();
         direction = client.player.getRotationVec(1.0f).normalize();
         multiplayerWarningShown = false;
+        executionBonus = false;
         switch (ability) {
             case HEAVENLY_BLADE_JUDGMENT -> {
                 origin = pointAhead(client, 14.0);
@@ -77,6 +79,7 @@ public final class CombatAbilityEngine {
             }
             case CRIMSON_WALTZ -> {
                 chainTargets.addAll(findTargets(client, entityPos(client.player), 16.0, 8).stream().map(Entity::getUuid).toList());
+                ServerDamageBridge.grantDashResistance(client, 44);
                 pulse(client, entityPos(client.player), 0xFFB91D48, 36);
             }
             case HYPER_RAILGUN_LANCE -> pulse(client, origin.add(direction.multiply(4)), 0xFF8FEAFF, 24);
@@ -132,11 +135,19 @@ public final class CombatAbilityEngine {
                     LivingEntity target = livingById(client, chainTargets.get(dash - 1));
                     if (target != null) {
                         origin = entityPos(target).add(0, target.getHeight() * 0.5, 0);
-                        damageOne(client, target, baseDamage * (chainTargets.size() == 1 ? 4.0f : 2.0f), Vec3d.ZERO, 0);
+                        float hitDamage = baseDamage * (chainTargets.size() == 1 ? 4.0f : 2.0f);
+                        boolean likelyKill = target.getHealth() <= hitDamage;
+                        damageOne(client, target, hitDamage, Vec3d.ZERO, 0);
+                        if (likelyKill) {
+                            ServerDamageBridge.healPlayer(client, 1.0f);
+                            LivingEntity extra = findNearestTarget(client, entityPos(client.player), 16.0);
+                            if (extra != null && !chainTargets.contains(extra.getUuid()) && chainTargets.size() < 9)
+                                chainTargets.add(extra.getUuid());
+                        }
                         pulse(client, origin, 0xFFCE1748, 18);
                     }
                 }
-                if (elapsed >= 44) finishWithCooldown(110);
+                if (elapsed >= 50) finishWithCooldown(110);
             }
             case HYPER_RAILGUN_LANCE -> {
                 renderRail(client, origin, direction, 45.0, elapsed);
@@ -160,10 +171,10 @@ public final class CombatAbilityEngine {
                 renderBlade(client, origin, elapsed);
                 if (elapsed == 8) {
                     LivingEntity target = livingById(client, hitTargets.stream().findFirst().orElse(null));
-                    if (target != null) damageOne(client, target, baseDamage * 8.0f, new Vec3d(0, -0.8, 0), 0);
+                    if (target != null) ServerDamageBridge.executeIfBelowQuarter(client, target.getUuid(), baseDamage * 8.0f);
                     pulse(client, origin, 0xFFFFC45B, 50);
                 }
-                if (elapsed >= 26) finishWithCooldown(120);
+                if (elapsed >= 26) finishWithCooldown(executionBonus ? 0 : 120);
             }
             case ARC_CHAIN_LIGHTNING -> {
                 renderChain(client, elapsed);
@@ -171,7 +182,10 @@ public final class CombatAbilityEngine {
                     int index = elapsed / 2 - 1;
                     if (index >= 0 && index < chainTargets.size()) {
                         LivingEntity target = livingById(client, chainTargets.get(index));
-                        if (target != null) damageOne(client, target, baseDamage * 2.5f, Vec3d.ZERO, 0);
+                        if (target != null) {
+                            damageOne(client, target, baseDamage * 2.5f, Vec3d.ZERO, 0);
+                            ServerDamageBridge.applySlowness(client, target.getUuid(), 30, 4);
+                        }
                     }
                 }
                 if (elapsed >= 32) finishWithCooldown(100);

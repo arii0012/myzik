@@ -3,6 +3,8 @@ package com.arrowclickfx.ability;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -41,4 +43,64 @@ public final class ServerDamageBridge {
         });
         return true;
     }
+    public static boolean executeIfBelowQuarter(MinecraftClient client, UUID targetId, float normalDamage) {
+        if (client == null || client.player == null || client.world == null || targetId == null) return false;
+        MinecraftServer server = client.getServer();
+        if (server == null) return false;
+        var worldKey = client.world.getRegistryKey();
+        UUID attackerId = client.player.getUuid();
+        server.execute(() -> {
+            ServerWorld world = server.getWorld(worldKey);
+            if (world == null) return;
+            Entity raw = world.getEntity(targetId);
+            ServerPlayerEntity attacker = server.getPlayerManager().getPlayer(attackerId);
+            if (!(raw instanceof LivingEntity target) || attacker == null || !target.isAlive()) return;
+            float fraction = target.getHealth() / Math.max(1.0f, target.getMaxHealth());
+            float amount = fraction < 0.25f && target.getMaxHealth() < 150.0f
+                    ? target.getHealth() + 1.0f : normalDamage;
+            target.damage(world, world.getDamageSources().playerAttack(attacker), amount);
+        });
+        return true;
+    }
+
+    public static void applySlowness(MinecraftClient client, UUID targetId, int durationTicks, int amplifier) {
+        if (client == null || client.player == null || client.world == null || targetId == null) return;
+        MinecraftServer server = client.getServer();
+        if (server == null) return;
+        var worldKey = client.world.getRegistryKey();
+        UUID attackerId = client.player.getUuid();
+        server.execute(() -> {
+            ServerWorld world = server.getWorld(worldKey);
+            Entity raw = world == null ? null : world.getEntity(targetId);
+            ServerPlayerEntity attacker = server.getPlayerManager().getPlayer(attackerId);
+            if (raw instanceof LivingEntity target && target.isAlive() && attacker != null) {
+                target.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS,
+                        Math.max(1, durationTicks), Math.max(0, amplifier)), attacker);
+            }
+        });
+    }
+
+    public static void grantDashResistance(MinecraftClient client, int durationTicks) {
+        if (client == null || client.player == null) return;
+        MinecraftServer server = client.getServer();
+        if (server == null) return;
+        UUID playerId = client.player.getUuid();
+        server.execute(() -> {
+            ServerPlayerEntity player = server.getPlayerManager().getPlayer(playerId);
+            if (player != null) player.addStatusEffect(new StatusEffectInstance(
+                    StatusEffects.RESISTANCE, Math.max(1, durationTicks), 4));
+        });
+    }
+
+    public static void healPlayer(MinecraftClient client, float amount) {
+        if (client == null || client.player == null || amount <= 0.0f) return;
+        MinecraftServer server = client.getServer();
+        if (server == null) return;
+        UUID playerId = client.player.getUuid();
+        server.execute(() -> {
+            ServerPlayerEntity player = server.getPlayerManager().getPlayer(playerId);
+            if (player != null) player.heal(amount);
+        });
+    }
+
 }
