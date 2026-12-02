@@ -78,7 +78,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
     }
 
     private void buildPage(int p) {
-        page = Math.max(0, Math.min(7, p));
+        page = Math.max(0, Math.min(8, p));
         pageSlide = 0f;
         contentScroll = 0f;
         targetScroll = 0f;
@@ -388,7 +388,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
 
         // Quiet vertical navigation. Each page has one clear purpose.
         ctx.fill(x + 10, y + 48, x + 112, y + panelH - 34, 0x4418202D);
-        String[] pages = {"Главная", "Рой", "Действия", "Защита", "Магнит", "Полёт", "Визуал", "Помощь"};
+        String[] pages = {"Главная", "Рой", "Действия", "Защита", "Магнит", "Полёт", "Визуал", "Галерея", "Помощь"};
         String[] subtitles = {
                 "Общие настройки и сохранение",
                 "Поведение и построение курсоров",
@@ -397,10 +397,11 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                 "Подбор предметов и опыта",
                 "Временный подъём и снижение",
                 "Частицы, шлейфы и кинорежим",
+                "Превью стилей курсоров",
                 "Управление и подсказки"
         };
         for (int i = 0; i < pages.length; i++) {
-            int itemY = y + 56 + i * 36;
+            int itemY = y + 56 + i * 32;
             boolean selected = page == i;
             if (selected) {
                 ctx.fill(x + 14, itemY - 3, x + 108, itemY + 25, 0x332D9FC2);
@@ -434,6 +435,10 @@ public class ButtonOnlyClickGuiScreen extends Screen {
         ctx.disableScissor();
 
         if (page == 7) {
+            renderSwarmGallery(ctx, x, y, mouseX, mouseY, accent);
+        }
+
+        if (page == 8) {
             String[] helpLines = {
                     "F9 — включить или выключить рой",
                     "F10 — отправить курсоры / вернуть",
@@ -482,6 +487,49 @@ public class ButtonOnlyClickGuiScreen extends Screen {
         super.render(ctx, mouseX, mouseY, delta);
     }
 
+    private void renderSwarmGallery(DrawContext ctx, int x, int y, int mouseX, int mouseY, int accent) {
+        com.arrowclickfx.swarm.SwarmVisualStyle[] styles = com.arrowclickfx.swarm.SwarmVisualStyle.values();
+        int startX = x + 130;
+        int startY = y + 91;
+        int cardW = 140;
+        int cardH = 53;
+        int gapX = 8;
+        int gapY = 6;
+        int[] colors = {0xFF63D8FF, 0xFFFF9BCB, 0xFF67E6C1, 0xFFFFC56B,
+                0xFFB79CFF, 0xFFB9D7E8, 0xFF79F0D8, 0xFF8DAAFF};
+        for (int i = 0; i < styles.length; i++) {
+            int col = i % 2;
+            int row = i / 2;
+            int cx = startX + col * (cardW + gapX);
+            int cy = startY + row * (cardH + gapY);
+            boolean selected = cfg().swarmVisualStyle == styles[i];
+            boolean hovered = mouseX >= cx && mouseX <= cx + cardW && mouseY >= cy && mouseY <= cy + cardH;
+            int edge = selected ? (0xFF000000 | accent) : (hovered ? 0xFF53677D : 0xFF263344);
+            ctx.fill(cx, cy, cx + cardW, cy + cardH, selected ? 0xD9233445 : 0xD916202C);
+            ctx.fill(cx, cy, cx + cardW, cy + 1, edge);
+            ctx.fill(cx, cy, cx + 1, cy + cardH, edge);
+            ctx.fill(cx + cardW - 1, cy, cx + cardW, cy + cardH, edge);
+            ctx.fill(cx, cy + cardH - 1, cx + cardW, cy + cardH, edge);
+            int color = colors[i];
+            int px = cx + 25;
+            int py = cy + 26;
+            // Small animated-looking icon preview built from lightweight HUD primitives.
+            for (int dot = 0; dot < 6; dot++) {
+                double angle = (System.currentTimeMillis() / 900.0) + dot * Math.PI / 3.0;
+                int dx = (int) (Math.cos(angle) * (8 + (i % 3) * 2));
+                int dy = (int) (Math.sin(angle) * (5 + (i % 2) * 2));
+                ctx.fill(px + dx - 1, py + dy - 1, px + dx + 2, py + dy + 2, color);
+            }
+            ctx.fill(px - 4, py - 4, px + 5, py + 5, color);
+            ctx.fill(px - 2, py - 2, px + 3, py + 3, 0xFF101722);
+            ctx.drawText(textRenderer, uiText(styles[i].label), cx + 48, cy + 14, 0xFFEAF1FA, selected);
+            ctx.drawText(textRenderer, uiText(selected ? "АКТИВЕН · выбран" : "Нажми для выбора"),
+                    cx + 48, cy + 29, selected ? color : 0xFF8292A5, false);
+        }
+        ctx.drawText(textRenderer, uiText("8 СТИЛЕЙ · ПРЕДПРОСМОТР И ВЫБОР"),
+                startX, y + 333, 0xFF91A4B9, false);
+    }
+
     @Override
     public boolean mouseClicked(Click click, boolean doubled) {
         double mouseX = click.x();
@@ -498,12 +546,27 @@ public class ButtonOnlyClickGuiScreen extends Screen {
             return true;
         }
         if (mouseX >= x + 10 && mouseX <= x + 112
-                && mouseY >= y + 52 && mouseY <= y + 52 + 8 * 36) {
-            int selectedPage = (int) ((mouseY - (y + 53)) / 36);
-            if (selectedPage >= 0 && selectedPage < 8) {
+                && mouseY >= y + 52 && mouseY <= y + 52 + 9 * 32) {
+            int selectedPage = (int) ((mouseY - (y + 53)) / 32);
+            if (selectedPage >= 0 && selectedPage < 9) {
                 buildPage(selectedPage);
                 selectedInfoId = null;
                 return true;
+            }
+        }
+
+        if (page == 7 && button == 0) {
+            int startX = x + 130;
+            int startY = y + 91;
+            int cardW = 140, cardH = 53, gapX = 8, gapY = 6;
+            for (int i = 0; i < com.arrowclickfx.swarm.SwarmVisualStyle.values().length; i++) {
+                int cx = startX + (i % 2) * (cardW + gapX);
+                int cy = startY + (i / 2) * (cardH + gapY);
+                if (mouseX >= cx && mouseX <= cx + cardW && mouseY >= cy && mouseY <= cy + cardH) {
+                    cfg().swarmVisualStyle = com.arrowclickfx.swarm.SwarmVisualStyle.values()[i];
+                    cfg().save();
+                    return true;
+                }
             }
         }
 
