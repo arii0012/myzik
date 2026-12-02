@@ -9,7 +9,6 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
 
 public final class MainMenuStyle {
 
@@ -55,10 +54,9 @@ public final class MainMenuStyle {
         int bx = w - bw - 14;
         int by = 7;
         roundedPanel(ctx, bx, by, bw, 30, 0xE90A101B, 0xFF000000 | accent);
-        boolean uniformFont = cfg != null && cfg.uiUniformFont;
+        boolean boldBrand = cfg != null && cfg.uiBoldLabels;
         ctx.drawText(client.textRenderer,
-                Text.literal(brand).styled(style -> style.withBold(true)
-                        .withFont(Identifier.of("minecraft", uniformFont ? "uniform" : "default"))),
+                Text.literal(brand).styled(style -> style.withBold(boldBrand)),
                 bx + 10, by + 4, 0xFFF5FAFF, false);
         ctx.drawText(client.textRenderer, sub, bx + 10, by + 17, 0xFF9CAFC2, false);
 
