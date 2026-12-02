@@ -128,6 +128,15 @@ public final class TimelineStudioScreen extends Screen {
                     selected = Math.max(0, Math.min(selected, EffectTimeline.cueCount() - 1));
                     return true;
                 }
+                if (mx >= actionX(4) && mx <= actionX(4) + actionWidth()) {
+                    EffectTimeline.exportShareable();
+                    return true;
+                }
+                if (mx >= actionX(5) && mx <= actionX(5) + actionWidth()) {
+                    EffectTimeline.importShareable();
+                    selected = Math.max(0, Math.min(selected, EffectTimeline.cueCount() - 1));
+                    return true;
+                }
             }
             int hit = indexAt(mx, my);
             if (hit >= 0) {
