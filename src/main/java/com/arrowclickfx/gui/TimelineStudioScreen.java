@@ -21,7 +21,17 @@ public final class TimelineStudioScreen extends Screen {
     }
 
     private int cardWidth() {
-        return Math.max(54, Math.min(104, (width - 96) / 8 - 8));
+        return Math.max(28, Math.min(104, (width - 96) / 8 - 8));
+    }
+
+    private int actionWidth() {
+        return Math.max(54, Math.min(110, (width - 88) / 4));
+    }
+
+    private int actionX(int index) {
+        int gap = 8;
+        int total = actionWidth() * 4 + gap * 3;
+        return (width - total) / 2 + index * (actionWidth() + gap);
     }
 
     private int cardX(int index) {
@@ -48,10 +58,10 @@ public final class TimelineStudioScreen extends Screen {
         ctx.drawText(textRenderer, "TIMELINE STUDIO", 34, 30, 0xFFFFFFFF, true);
         ctx.drawText(textRenderer, "Собирай последовательности визуальных всплесков", 34, 47, 0xFF91A4BA, false);
 
-        drawAction(ctx, 32, 88, 110, "＋ Добавить", 0xFF173C35);
-        drawAction(ctx, 150, 88, 110, EffectTimeline.isPlaying() ? "▶ Играет" : "▶ Запуск", 0xFF19334B);
-        drawAction(ctx, 268, 88, 110, "Очистить", 0xFF49232A);
-        drawAction(ctx, 386, 88, 130, "Удалить выбранное", 0xFF3A293B);
+        drawAction(ctx, actionX(0), 88, actionWidth(), "＋", 0xFF173C35);
+        drawAction(ctx, actionX(1), 88, actionWidth(), EffectTimeline.isPlaying() ? "Ⅱ" : "▶", 0xFF19334B);
+        drawAction(ctx, actionX(2), 88, actionWidth(), "Очистить", 0xFF49232A);
+        drawAction(ctx, actionX(3), 88, actionWidth(), "Удалить", 0xFF3A293B);
 
         int count = EffectTimeline.cueCount();
         int y = cardY();
@@ -98,21 +108,21 @@ public final class TimelineStudioScreen extends Screen {
         double mx = click.x(), my = click.y();
         if (click.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
             if (my >= 88 && my <= 116) {
-                if (mx >= 32 && mx <= 142) {
+                if (mx >= actionX(0) && mx <= actionX(0) + actionWidth()) {
                     EffectTimeline.addCue();
                     selected = Math.max(0, EffectTimeline.cueCount() - 1);
                     return true;
                 }
-                if (mx >= 150 && mx <= 260) {
+                if (mx >= actionX(1) && mx <= actionX(1) + actionWidth()) {
                     EffectTimeline.play();
                     return true;
                 }
-                if (mx >= 268 && mx <= 378) {
+                if (mx >= actionX(2) && mx <= actionX(2) + actionWidth()) {
                     EffectTimeline.clear();
                     selected = 0;
                     return true;
                 }
-                if (mx >= 386 && mx <= 516 && EffectTimeline.cueCount() > 0) {
+                if (mx >= actionX(3) && mx <= actionX(3) + actionWidth() && EffectTimeline.cueCount() > 0) {
                     EffectTimeline.removeCue(selected);
                     selected = Math.max(0, Math.min(selected, EffectTimeline.cueCount() - 1));
                     return true;
