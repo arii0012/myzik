@@ -7,7 +7,7 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 
-/** Five-branch, eight-sector glass radial selector. Hold V/middle mouse and release to commit. */
+/** Five-branch, eight-sector selector. Hold V, point at a branch and ability, release to commit. */
 public final class RadialAbilityWheelScreen extends Screen {
     private static final float TAU = (float) (Math.PI * 2.0);
     private static SwarmAbility selected = SwarmAbility.HEAVENLY_BLADE_JUDGMENT;
@@ -16,6 +16,7 @@ public final class RadialAbilityWheelScreen extends Screen {
     private int hoveredBranch = -1, hoveredAbility = -1;
     // Keep the branch preview locked while the pointer moves inward to choose an ability.
     private AbilityBranch previewBranch = selectedBranch;
+    private float hoverEase;
 
     public RadialAbilityWheelScreen() { super(Text.literal("ArrowClickFX Ability Wheel")); }
     public static SwarmAbility getSelectedSwarmAbility() { return selected; }
@@ -79,17 +80,21 @@ public final class RadialAbilityWheelScreen extends Screen {
         openVelocity *= 0.70f;
         open = Math.min(1, Math.max(0, open + openVelocity));
         int cx = width / 2, cy = height / 2;
-        ctx.fill(0, 0, width, height, 0x68040A14);
-        drawRing(ctx, cx, cy, (int)(176 * open), 0x4455DFFF, 128);
-        drawRing(ctx, cx, cy, (int)(103 * open), 0x6677C7E8, 112);
-        drawRing(ctx, cx, cy, (int)(32 * open), 0xAA65B9D8, 80);
+        hoverEase += ((hoveredAbility >= 0 || hoveredBranch >= 0 ? 1f : 0f) - hoverEase) * 0.18f;
+        ctx.fill(0, 0, width, height, 0x99050A12);
+        // A soft central disc and two clean, continuous rings replace the dotted outline.
+        drawRing(ctx, cx, cy, (int)(184 * open), 0x6655C8F2, 128);
+        drawRing(ctx, cx, cy, (int)(112 * open), 0x5577A9C9, 112);
+        drawRing(ctx, cx, cy, (int)(38 * open), 0x8877DDF5, 80);
+        drawDisc(ctx, cx, cy, (int)(35 * open), 0xE80C1522);
+        ctx.fill(cx - 2, cy - 34, cx + 2, cy - 29, 0xFF76DDFB);
 
         AbilityBranch[] branches = AbilityBranch.values();
         for (int i = 0; i < 5; i++) {
             float mid = (i + 0.5f) * TAU / 5 - (float)Math.PI * 0.5f;
             float a0 = i * TAU / 5 - (float)Math.PI * 0.5f, a1 = a0 + TAU / 5;
             boolean active = branches[i] == previewBranch;
-            drawSector(ctx, cx, cy, (int)(109 * open), (int)(170 * open), a0, a1,
+            drawSector(ctx, cx, cy, (int)(116 * open), (int)(178 * open), a0, a1,
                     active ? 0xB83AC8E8 : 0x663B526C);
             int tx = cx + (int)(Math.cos(mid) * 139 * open), ty = cy + (int)(Math.sin(mid) * 139 * open);
             ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(branches[i].icon), tx, ty - 11, active ? 0xFFFFFFFF : 0xFFB6C8D9);
@@ -102,7 +107,7 @@ public final class RadialAbilityWheelScreen extends Screen {
             float mid = (i + 0.5f) * TAU / 8 - (float)Math.PI * 0.5f;
             float a0 = i * TAU / 8 - (float)Math.PI * 0.5f, a1 = a0 + TAU / 8;
             boolean active = branch == previewBranch && i == hoveredAbility;
-            drawSector(ctx, cx, cy, (int)(38 * open), (int)(99 * open), a0, a1,
+            drawSector(ctx, cx, cy, (int)(42 * open), (int)(108 * open), a0, a1,
                     active ? 0xD05ADCF5 : 0x884A6683);
             int tx = cx + (int)(Math.cos(mid) * 68 * open), ty = cy + (int)(Math.sin(mid) * 68 * open);
             ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(abilities.get(i).icon), tx, ty - 7, active ? 0xFFFFFFFF : 0xFFD1E2F2);
@@ -110,11 +115,15 @@ public final class RadialAbilityWheelScreen extends Screen {
 
         SwarmAbility preview = hoveredAbility >= 0 ? abilities.get(hoveredAbility) : selected;
         if (!branch.abilities().contains(preview)) preview = abilities.get(0);
-        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(preview.title), cx, cy - 8, 0xFFFFFFFF);
-        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(preview.subtitle), cx, cy + 8, 0xFFB1C6DA);
-        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("5 ВЕТОК  ·  8 СПОСОБНОСТЕЙ В КАЖДОЙ"), cx, cy + 194, 0xFF9CB5CB);
-        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("Внешний круг — ветка · внутренний — способность"), cx, cy + 208, 0xFFB9C9DB);
-        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("ARROWCLICKFX  •  GLASS PROTOCOL"), cx, cy - 202, 0xFF72D8FF);
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("ТЕКУЩАЯ ВЕТКА"), cx, cy - 20, 0xFF79CBEA);
+        String title = textRenderer.trimToWidth(preview.title, 206);
+        String subtitle = textRenderer.trimToWidth(preview.subtitle, 206);
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(title), cx, cy - 6, 0xFFFFFFFF);
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(subtitle), cx, cy + 9, 0xFFB1C6DA);
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(branch.title.toUpperCase(java.util.Locale.ROOT)), cx, cy + 23, 0xFF83A9C2);
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("5 ВЕТОК  /  40 СПОСОБНОСТЕЙ"), cx, cy + 204, 0xFF9CB5CB);
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("V удерживать · отпустить для выбора · ESC отмена"), cx, cy + 219, 0xFFB9C9DB);
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("ARROWCLICKFX"), cx, cy - 210, 0xFF72D8FF);
         super.render(ctx, mouseX, mouseY, delta);
     }
 
@@ -129,25 +138,50 @@ public final class RadialAbilityWheelScreen extends Screen {
         }
     }
 
-    private static void drawRing(DrawContext ctx, int cx, int cy, int radius, int color, int segments) {
+    private static void drawDisc(DrawContext ctx, int cx, int cy, int radius, int color) {
         if (radius <= 0) return;
-        for (int i = 0; i < segments; i++) {
-            double a = i * Math.PI * 2 / segments;
-            int x = cx + (int)(Math.cos(a) * radius), y = cy + (int)(Math.sin(a) * radius);
-            ctx.fill(x - 1, y - 1, x + 2, y + 2, color);
+        for (int y = -radius; y <= radius; y++) {
+            int half = (int) Math.sqrt(Math.max(0, radius * radius - y * y));
+            ctx.fill(cx - half, cy + y, cx + half + 1, cy + y + 1, color);
         }
     }
 
-    private static void drawSector(DrawContext ctx, int cx, int cy, int inner, int outer, float start, float end, int color) {
-        if (outer <= 0) return;
-        int steps = 20;
-        for (int i = 0; i < steps; i++) {
-            float a = start + (end - start) * i / steps, b = start + (end - start) * (i + 1) / steps;
-            int x1 = cx + (int)(Math.cos(a) * inner), y1 = cy + (int)(Math.sin(a) * inner);
-            int x2 = cx + (int)(Math.cos(a) * outer), y2 = cy + (int)(Math.sin(a) * outer);
-            int x3 = cx + (int)(Math.cos(b) * outer), y3 = cy + (int)(Math.sin(b) * outer);
-            ctx.fill(Math.min(x1,x2), Math.min(y1,y2), Math.max(x1,x2)+1, Math.max(y1,y2)+1, color);
-            ctx.fill(Math.min(x1,x3), Math.min(y1,y3), Math.max(x1,x3)+1, Math.max(y1,y3)+1, color);
+    private static void drawRing(DrawContext ctx, int cx, int cy, int radius, int color, int ignoredSegments) {
+        if (radius <= 0) return;
+        int inner = Math.max(0, radius - 2);
+        for (int y = -radius; y <= radius; y++) {
+            int outerHalf = (int) Math.sqrt(Math.max(0, radius * radius - y * y));
+            int innerHalf = Math.abs(y) < inner
+                    ? (int) Math.sqrt(Math.max(0, inner * inner - y * y)) : 0;
+            if (innerHalf <= 0) {
+                ctx.fill(cx - outerHalf, cy + y, cx + outerHalf + 1, cy + y + 1, color);
+            } else {
+                ctx.fill(cx - outerHalf, cy + y, cx - innerHalf + 1, cy + y + 1, color);
+                ctx.fill(cx + innerHalf, cy + y, cx + outerHalf + 1, cy + y + 1, color);
+            }
+        }
+    }
+
+    private static void drawSector(DrawContext ctx, int cx, int cy, int inner, int outer,
+                                   float start, float end, int color) {
+        if (outer <= 0 || outer <= inner) return;
+        int outerSq = outer * outer;
+        int innerSq = inner * inner;
+        for (int y = -outer; y <= outer; y += 2) {
+            for (int x = -outer; x <= outer; x += 2) {
+                int d2 = x * x + y * y;
+                if (d2 < innerSq || d2 > outerSq) continue;
+                float angle = (float) Math.atan2(y, x);
+                if (angle < 0) angle += TAU;
+                float a0 = start % TAU;
+                float a1 = end % TAU;
+                if (a0 < 0) a0 += TAU;
+                if (a1 < 0) a1 += TAU;
+                boolean inside = a0 <= a1
+                        ? angle >= a0 && angle <= a1
+                        : angle >= a0 || angle <= a1;
+                if (inside) ctx.fill(cx + x, cy + y, cx + x + 2, cy + y + 2, color);
+            }
         }
     }
 }
