@@ -186,7 +186,7 @@ public final class CursorSwarmManager {
 
         if (focusTarget != null && (focusTarget.isRemoved() || !focusTarget.isAlive()
                 || (!manualFocusTarget && System.currentTimeMillis() > focusUntil)
-                || focusTarget.squaredDistanceTo(player) > 24 * 24)) {
+                || focusTarget.squaredDistanceTo(player) > (double) Math.max(6f, cfg.combatScanRadius) * Math.max(6f, cfg.combatScanRadius))) {
             focusTarget = null;
             manualFocusTarget = false;
         }
@@ -413,7 +413,8 @@ public final class CursorSwarmManager {
     }
 
     private static void tryMine(MinecraftClient client, PlayerEntity player, World world, ModConfig cfg) {
-        if (client.interactionManager == null || !cfg.swarmMiningEnabled) return;
+        if (client.interactionManager == null || !cfg.swarmMiningEnabled
+                || client.options.attackKey.isPressed()) return;
         if (!cfg.canBreakBlocks && !cfg.autoBreak) return;
 
         BlockPos origin = player.getBlockPos();
