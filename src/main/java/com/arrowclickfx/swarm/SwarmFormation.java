@@ -2,12 +2,12 @@ package com.arrowclickfx.swarm;
 
 /** Visual-only arrangements for the cursor companion swarm. */
 public enum SwarmFormation {
-    ORBIT("Орбита"),
+    ORBIT("Спокойно рядом"),
     HELIX("Спираль"),
-    LINE("Линия"),
+    LINE("Стенка"),
     V_FORM("V-строй"),
     WAVE("Волна"),
-    FOLLOW("Сопровождение"),
+    FOLLOW("Следовать за мной"),
     ADAPTIVE("Адаптивный");
 
     public final String label;
