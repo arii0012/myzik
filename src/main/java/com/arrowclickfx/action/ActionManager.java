@@ -69,7 +69,11 @@ public class ActionManager {
                 for (ActionPointData d : data) {
                     ActionPoint p = new ActionPoint();
                     p.pos = new Vec3d(d.x, d.y, d.z);
-                    p.type = ActionType.valueOf(d.type);
+                    try {
+                        p.type = ActionType.valueOf(d.type);
+                    } catch (RuntimeException invalidType) {
+                        continue;
+                    }
                     p.color = d.color;
                     p.createdAt = System.currentTimeMillis(); // reset lifetime
                     p.ownerId = d.ownerId;
@@ -109,6 +113,7 @@ public class ActionManager {
                 }
                 data.add(d);
             }
+            Files.createDirectories(POINTS_FILE.toPath().getParent());
             File tempFile = new File(POINTS_FILE.getParentFile(), POINTS_FILE.getName() + ".tmp");
             try (FileWriter writer = new FileWriter(tempFile)) {
                 GSON.toJson(data, writer);
