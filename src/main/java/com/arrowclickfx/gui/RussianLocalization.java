@@ -31,6 +31,8 @@ public final class RussianLocalization {
         Map.entry("HUD  ", "Интерфейс  "), Map.entry("Max Arrows  ", "Лимит эффектов  "),
         Map.entry("Low FPS Reduce  ", "Снижение нагрузки  "), Map.entry("Audio Reactive  ", "Реакция на звук  "),
         Map.entry("Blueprint Assist  ", "Помощник схем  "), Map.entry("Auto-save  ", "Автосохранение  "),
+        Map.entry("Threat alerts  ", "Предупреждения  "), Map.entry("Threat radius  ", "Радиус угрозы  "),
+        Map.entry("Custom", "Своя тема"), Map.entry("Preset:", "Тема:"),
         Map.entry("Save interval  ", "Интервал сохранения  "),
         Map.entry("toggle", "переключатель"), Map.entry("cycle", "выбор"), Map.entry("scroll", "регулировка"), Map.entry("run", "действие"),
         Map.entry("Passive", "Пассивный"), Map.entry("Neutral", "Нейтральный"), Map.entry("Defensive", "Защитный"),
@@ -99,6 +101,8 @@ public final class RussianLocalization {
             case "bridge" -> "Показывает вспомогательные визуальные подсказки для схем.";
             case "autosave" -> "Автоматически сохраняет настройки и точки действий.";
             case "saveinterval" -> "Задаёт интервал автосохранения от 10 до 300 секунд.";
+            case "threatwarn" -> "Показывает предупреждение, если враждебный моб находится перед игроком в секторе обзора. Мод не атакует мобов.";
+            case "threatdistance" -> "Задаёт дальность поиска предупреждений от 6 до 48 блоков. Проверка выполняется несколько раз в секунду и не управляет персонажем.";
             case "clear", "pclear" -> "Удаляет временные эффекты с экрана.";
             default -> "Настройка меняет соответствующую функцию мода. Наведи курсор и проверь состояние после переключения.";
         };
