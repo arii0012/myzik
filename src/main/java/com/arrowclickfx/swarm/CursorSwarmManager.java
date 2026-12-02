@@ -159,7 +159,10 @@ public final class CursorSwarmManager {
         // Cursor attacks rotate across nearby visible hostiles.
         // Vanilla reach and the integrated server still validate every hit.
         if (attackCooldown > 0) attackCooldown--;
-        if (canInteract && cfg.combatEnabled && attackCooldown <= 0) {
+        if (canInteract && cfg.combatEnabled && attackCooldown <= 0
+                && player.getAttackCooldownProgress(0.5f) >= 0.90f
+                && (!Boolean.TRUE.equals(cfg.combatCriticalAssist) || player.isOnGround()
+                    || player.getVelocity().y < -0.02)) {
             LivingEntity nextTarget = findNextAttackableHostile(world, player);
             if (nextTarget != null) {
                 focusTarget = nextTarget;
@@ -285,11 +288,11 @@ public final class CursorSwarmManager {
     }
 
     private static LivingEntity findNextAttackableHostile(World world, PlayerEntity player) {
-        double reach = 4.5;
+        double reach = 3.0;
         Box box = player.getBoundingBox().expand(reach);
         List<HostileEntity> targets = world.getEntitiesByClass(HostileEntity.class, box,
                 entity -> entity.isAlive() && !entity.isRemoved()
-                        && entity.squaredDistanceTo(player) <= reach * reach);
+                        && entity.squaredDistanceTo(player) <= reach * reach && player.canSee(entity));
         if (targets.isEmpty()) return null;
 
         targets.sort((a, b) -> Double.compare(
