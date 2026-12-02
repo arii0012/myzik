@@ -99,7 +99,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                 addToggle("autosave", () -> "Автосохранение  " + onOff(Boolean.TRUE.equals(c.autoSaveEnabled)),
                         () -> c.autoSaveEnabled = !Boolean.TRUE.equals(c.autoSaveEnabled), null);
                 addAction("saveNow", () -> "§aСохранить настройки сейчас",
-                        () -> { c.save(); com.arrowclickfx.client.AutoSaveManager.saveNow(); }, null);
+                        () -> { com.arrowclickfx.client.AutoSaveManager.saveEverythingNow(); }, null);
             }
             case 1 -> {
                 addCycle("formation", () -> "Режим роя  §b" + (c.swarmFormation != null ? c.swarmFormation.label : "Рядом со мной"),
