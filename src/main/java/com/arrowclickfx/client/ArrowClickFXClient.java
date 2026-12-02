@@ -1,7 +1,6 @@
 package com.arrowclickfx.client;
 
 import com.arrowclickfx.action.ActionManager;
-import com.arrowclickfx.client.AutoSaveManager;
 import com.arrowclickfx.config.ModConfig;
 import com.arrowclickfx.fx.ComboSystem;
 import com.arrowclickfx.gui.CustomClickGuiScreen;
