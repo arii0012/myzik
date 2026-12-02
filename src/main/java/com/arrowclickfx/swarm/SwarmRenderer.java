@@ -135,7 +135,7 @@ public final class SwarmRenderer {
                 double py = MinecraftClient.getInstance().player.getY() + 1;
                 double pz = MinecraftClient.getInstance().player.getZ();
                 int seg = 20;
-                float rad = 3f;
+                float rad = DeflectorDome.isShieldActive() ? 4.5f : 3f;
                 for (int i = 0; i < seg; i++) {
                     float a0 = (float) (i * Math.PI * 2 / seg);
                     float a1 = (float) ((i + 1) * Math.PI * 2 / seg);
