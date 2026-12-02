@@ -469,6 +469,7 @@ public final class CursorSwarmManager {
     }
 
     public static int getAgentCount() { return alive; }
+    public static boolean isMiningAgent(int i) { return i >= 0 && i < alive && state[i] == 2; }
     public static double getX(int i) { return x[i]; }
     public static double getY(int i) { return y[i]; }
     public static double getZ(int i) { return z[i]; }
