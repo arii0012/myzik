@@ -153,11 +153,6 @@ public final class CursorSwarmManager {
             if (focusTarget != null) focusUntil = System.currentTimeMillis() + 2500;
         }
 
-        // Bridge under feet when falling (always try if enabled)
-        if (cfg.blueprintAssistEnabled && client.isInSingleplayer()) {
-            tryBridge(client, player, world);
-        }
-
         // Attack / mine actions
         if (canInteract && attackCooldown <= 0) {
             if (focusTarget instanceof LivingEntity living && living.isAlive()) {
