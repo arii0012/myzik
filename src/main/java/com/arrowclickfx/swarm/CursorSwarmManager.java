@@ -186,7 +186,7 @@ public final class CursorSwarmManager {
         float t = (System.currentTimeMillis() % 100000) / 1000f;
         float countFactor = 1f + Math.min(0.55f, Math.max(0, alive - 1) * 0.012f);
         float speed = 0.65f * cfg.swarmSpeed * stamina * countFactor;
-        double orbitR = 1.35 + (player.isSprinting() ? 0.35 : 0) + AudioReactiveEngine.orbitScale() * 0.15;
+        double orbitR = cfg.swarmOrbitRadius + (player.isSprinting() ? 0.18 : 0) + AudioReactiveEngine.orbitScale() * 0.10;
 
         for (int i = 0; i < alive; i++) {
             phase[i] += 0.12f + i * 0.002f;
@@ -197,6 +197,19 @@ public final class CursorSwarmManager {
             double ox = Math.cos(angle) * orbitR;
             double oy = Math.sin(angle * 1.7 + i) * 0.45 + layer * 0.25;
             double oz = Math.sin(angle) * orbitR;
+
+            // Quiet companion formation: helpers travel behind the player instead of filling the screen.
+            if (cfg.swarmFollowBehind && focusTarget == null && miningPos == null) {
+                Vec3d look = player.getRotationVec(1f);
+                double flatLength = Math.sqrt(look.x * look.x + look.z * look.z);
+                double fx = flatLength < 1.0e-4 ? 0 : look.x / flatLength;
+                double fz = flatLength < 1.0e-4 ? 1 : look.z / flatLength;
+                int row = i / 6;
+                int col = (i % 6) - 2;
+                ox = -fx * (2.0 + row * 0.48) + fz * col * 0.34;
+                oz = -fz * (2.0 + row * 0.48) - fx * col * 0.34;
+                oy = 0.20 + (i % 3) * 0.16 + Math.sin(angle * 0.55 + i) * 0.08;
+            }
 
             // Dive on target
             if (focusTarget != null && (i % 3) == ((int) (t * 4) % 3)) {
@@ -473,7 +486,7 @@ public final class CursorSwarmManager {
     public static double getX(int i) { return x[i]; }
     public static double getY(int i) { return y[i]; }
     public static double getZ(int i) { return z[i]; }
-    public static float getSize(int i) { return size[i]; }
+    public static float getSize(int i) { return size[i] * (ArrowClickFXClient.CONFIG != null ? ArrowClickFXClient.CONFIG.swarmCursorScale : 1f); }
     public static int getColor(int i) { return color[i]; }
     public static float getPhase(int i) { return phase[i]; }
 }
