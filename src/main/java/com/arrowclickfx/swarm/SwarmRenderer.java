@@ -102,8 +102,8 @@ public final class SwarmRenderer {
                 }
             }
 
-            if (cfg.swarmAscensionTier >= 4 && MinecraftClient.getInstance().player != null) {
-                renderAscension(matrices, consumers, cam, time, cfg.swarmAscensionTier);
+            if ((cfg.swarmAscensionTier >= 4 || SwarmLiftAssist.isActive()) && MinecraftClient.getInstance().player != null) {
+                renderAscension(matrices, consumers, cam, time, Math.max(4, cfg.swarmAscensionTier));
             }
 
             LaserWebMode.render(matrices, consumers, cam, time);
