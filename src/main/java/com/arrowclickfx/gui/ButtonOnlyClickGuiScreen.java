@@ -198,6 +198,13 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                         () -> c.autoSaveIntervalSeconds = Math.max(10, c.autoSaveIntervalSeconds - 10),
                         d -> c.autoSaveIntervalSeconds = (int) Math.max(10, Math.min(300,
                                 c.autoSaveIntervalSeconds + (d > 0 ? 10 : -10))), null);
+                addToggle("threatwarn", () -> "Threat alerts  " + onOff(c.threatWarningsEnabled),
+                        () -> c.threatWarningsEnabled = !c.threatWarningsEnabled, null);
+                addWheel("threatdistance", () -> "Threat radius  §e" + (int) c.threatWarningRadius + "m",
+                        () -> c.threatWarningRadius = Math.min(48f, c.threatWarningRadius + 2f),
+                        () -> c.threatWarningRadius = Math.max(6f, c.threatWarningRadius - 2f),
+                        d -> c.threatWarningRadius = Math.max(6f, Math.min(48f,
+                                c.threatWarningRadius + (d > 0 ? 2f : -2f))), null);
             }
             case 5 -> {
                 // Help is rendered as a compact guide instead of interactive controls.
@@ -276,7 +283,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
 
         // title block
         ctx.drawText(textRenderer, "§lArrowClickFX", x + 16, y + 12, 0xFFFFFFFF, true);
-        String themeName = c.masterTheme != null ? c.masterTheme.label : "Custom";
+        String themeName = RussianLocalization.translate(c.masterTheme != null ? c.masterTheme.label : "Custom");
         ctx.drawText(textRenderer, "§8" + themeName, x + 16 + textRenderer.getWidth("ArrowClickFX") + 14, y + 13, 0xFF9AA3B2, false);
 
         // version chip
