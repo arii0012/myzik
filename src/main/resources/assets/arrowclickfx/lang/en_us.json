@@ -9,5 +9,7 @@
   "key.arrowclickfx.cinematic": "Cinematic Mode",
   "key.arrowclickfx.swarm_toggle": "Toggle Swarm",
   "key.arrowclickfx.swarm_remote": "Swarm Remote Work",
-  "key.arrowclickfx.combat_pulse": "Radar Pulse"
+  "key.arrowclickfx.combat_pulse": "Radar Pulse",
+  "key.arrowclickfx.ability_wheel": "Hold to Open Ability Wheel",
+  "key.arrowclickfx.ability_use": "Use Selected Swarm Ability"
 }
