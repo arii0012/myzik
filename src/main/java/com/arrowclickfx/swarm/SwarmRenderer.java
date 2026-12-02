@@ -36,12 +36,16 @@ public final class SwarmRenderer {
             if (cam == null) return;
 
             float time = (System.currentTimeMillis() % 100000) / 1000f;
-            float glow = cfg.audioReactive ? AudioReactiveEngine.glowBoost() : 1f;
+            // More helpers make the visual swarm feel livelier without changing world interactions.
+            float density = Math.max(0, count - 1);
+            float visualTempo = 1f + Math.min(0.65f, density * 0.014f);
+            float glow = (cfg.audioReactive ? AudioReactiveEngine.glowBoost() : 1f)
+                    * (1f + Math.min(0.32f, density * 0.0065f));
 
             if (count > 0) {
                 if (cfg.swarmRibbonTrails) {
                     RibbonTrailRenderer.capture();
-                    RibbonTrailRenderer.render(matrices, consumers, cam, time);
+                    RibbonTrailRenderer.render(matrices, consumers, cam, time * visualTempo);
                 }
 
                 VertexConsumer buffer = consumers.getBuffer(RenderLayers.lines());
@@ -60,7 +64,8 @@ public final class SwarmRenderer {
                     float b = (col & 0xFF) / 255f;
                     float a = Math.max(0.5f, ((col >> 24) & 0xFF) / 255f);
 
-                    float pulse = 1f + 0.15f * (float) Math.sin(CursorSwarmManager.getPhase(i) * 2);
+                    float pulse = 1f + (0.15f + Math.min(0.08f, density * 0.0016f))
+                            * (float) Math.sin(CursorSwarmManager.getPhase(i) * 2 * visualTempo);
                     float stretch = cfg.swarmBanking ? 1f + 0.25f * pulse : 1f;
                     if (style == SwarmVisualStyle.SPIRIT && cfg.additiveGlow) stretch *= 1.12f;
 
@@ -77,7 +82,7 @@ public final class SwarmRenderer {
                         default -> drawCrystal(buffer, mat, r, g, b, a);
                     }
                     if (cfg.additiveGlow) {
-                        drawHalo(buffer, mat, time, CursorSwarmManager.getPhase(i), r, g, b, a);
+                        drawHalo(buffer, mat, time * visualTempo, CursorSwarmManager.getPhase(i), r, g, b, a);
                     }
                     matrices.pop();
                 }
