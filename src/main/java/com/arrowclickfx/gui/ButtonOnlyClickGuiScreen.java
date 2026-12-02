@@ -373,6 +373,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                     "ПРАВЫЙ SHIFT  Открыть или закрыть меню",
                     "ПРАВЫЙ ALT  Сменить визуальный пресет",
                     "ПРАВЫЙ CTRL  Очистить временные эффекты",
+                    "F8  Включить или выключить кинорежим",
                     "",
                     "МЫШЬ",
                     "ЛКМ  Включить или изменить функцию",
@@ -407,7 +408,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
         ctx.fill(x + 3, y + panelH - 26, x + panelW - 3, y + panelH - 3, 0x66060A10);
         ctx.fill(x + 14, y + panelH - 26, x + panelW - 14, y + panelH - 25, 0x14FFFFFF);
         String footer = KeybindRegistry.isListening()
-                ? "§e●  Press any key…   ESC / DEL to clear"
+                ? "§e●  Нажми клавишу…   ESC / DEL — очистить"
                 : "§8СКМ — клавиша  ·  Колесо — настройка  ·  ESC — закрыть";
         ctx.drawText(textRenderer, footer, x + 16, y + panelH - 17, 0xFFB0B8C4, false);
 
