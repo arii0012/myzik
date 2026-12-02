@@ -79,7 +79,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
     }
 
     private void buildPage(int p) {
-        page = Math.max(0, Math.min(9, p));
+        page = Math.max(0, Math.min(2, p));
         pageSlide = 0f;
         contentScroll = 0f;
         targetScroll = 0f;
@@ -388,18 +388,11 @@ public class ButtonOnlyClickGuiScreen extends Screen {
 
         // Quiet vertical navigation. Each page has one clear purpose.
         ctx.fill(x + 10, y + 48, x + 112, y + panelH - 34, 0x4418202D);
-        String[] pages = {"Главная", "Рой", "Действия", "Защита", "Магнит", "Полёт", "Визуал", "Галерея", "Идеи", "Помощь"};
+        String[] pages = {"Главная", "Рой", "Действия"};
         String[] subtitles = {
-                "Общие настройки и сохранение",
-                "Поведение и построение курсоров",
-                "Автоматизация и взаимодействия",
-                "Клатч и предупреждения",
-                "Подбор предметов и опыта",
-                "Временный подъём и снижение",
-                "Частицы, шлейфы и кинорежим",
-                "Превью стилей курсоров",
-                "Пять концепций следующего этапа",
-                "Управление и подсказки"
+                "Основные настройки и сохранение",
+                "Как курсоры двигаются рядом с вами",
+                "Добыча и помощь против мобов"
         };
         for (int i = 0; i < pages.length; i++) {
             int itemY = y + 56 + i * 28;
@@ -661,9 +654,9 @@ public class ButtonOnlyClickGuiScreen extends Screen {
             return true;
         }
         if (mouseX >= x + 10 && mouseX <= x + 112
-                && mouseY >= y + 52 && mouseY <= y + 52 + 10 * 28) {
+                && mouseY >= y + 52 && mouseY <= y + 52 + 3 * 28) {
             int selectedPage = (int) ((mouseY - (y + 53)) / 28);
-            if (selectedPage >= 0 && selectedPage < 10) {
+            if (selectedPage >= 0 && selectedPage < 3) {
                 buildPage(selectedPage);
                 selectedInfoId = null;
                 return true;
