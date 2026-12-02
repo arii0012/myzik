@@ -168,7 +168,9 @@ public final class CursorSwarmManager {
 
         if (canInteract && mineCooldown <= 0 && focusTarget == null) {
             tryMine(client, player, world, cfg);
-            mineCooldown = 2;
+            // More cursors coordinate more frequent mining progress updates in singleplayer.
+            // Cap at one update per game tick to avoid an unbounded interaction loop.
+            mineCooldown = Math.max(0, 2 - Math.min(2, alive / 16));
         } else if (mineCooldown > 0) {
             mineCooldown--;
         }
