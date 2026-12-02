@@ -61,7 +61,7 @@ public final class SwarmMagnet {
                 List<ItemEntity> items = world.getEntitiesByClass(
                         ItemEntity.class, search, ItemEntity::isAlive);
                 for (ItemEntity item : items) {
-                    Vec3d delta = target.subtract(item.getPos());
+                    Vec3d delta = target.subtract(new Vec3d(item.getX(), item.getY(), item.getZ()));
                     double distance = delta.length();
                     if (distance < 0.65 || distance > radius) continue;
                     if (nearbyOnly && (Math.abs(delta.y) > 3.5
@@ -74,7 +74,7 @@ public final class SwarmMagnet {
                 List<ExperienceOrbEntity> orbs = world.getEntitiesByClass(
                         ExperienceOrbEntity.class, search, ExperienceOrbEntity::isAlive);
                 for (ExperienceOrbEntity orb : orbs) {
-                    Vec3d delta = target.subtract(orb.getPos());
+                    Vec3d delta = target.subtract(new Vec3d(orb.getX(), orb.getY(), orb.getZ()));
                     double distance = delta.length();
                     if (distance < 0.45 || distance > radius) continue;
                     if (nearbyOnly && (Math.abs(delta.y) > 3.5
