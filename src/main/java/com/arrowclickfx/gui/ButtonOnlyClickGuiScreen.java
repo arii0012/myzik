@@ -249,6 +249,14 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                         () -> c.particleAura = !c.particleAura, null);
                 addToggle("pkill", () -> "On Kill  " + onOff(c.particleOnKill),
                         () -> c.particleOnKill = !c.particleOnKill, null);
+                addToggle("singularityfx", () -> "Гравитационная аномалия  " + onOff(c.singularityVisualEnabled),
+                        () -> c.singularityVisualEnabled = !c.singularityVisualEnabled, "singularity_visual");
+                addToggle("environmentfx", () -> "Реакция на окружение  " + onOff(c.environmentalResonance),
+                        () -> c.environmentalResonance = !c.environmentalResonance, null);
+                addToggle("stepaura", () -> "Неоновые следы шагов  " + onOff(c.stepAuraEnabled),
+                        () -> c.stepAuraEnabled = !c.stepAuraEnabled, null);
+                addToggle("riftfx", () -> "Пространственный след  " + onOff(c.dimensionalRiftEnabled),
+                        () -> c.dimensionalRiftEnabled = !c.dimensionalRiftEnabled, null);
                 addAction("pclear", () -> "§c✕  Clear Particles", CustomParticleEngine::clear, null);
             }
             case 4 -> {
@@ -269,6 +277,12 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                         () -> c.reduceParticlesWhenLowFps = !c.reduceParticlesWhenLowFps, null);
                 addToggle("audio", () -> "Audio Reactive  " + onOff(c.audioReactive),
                         () -> c.audioReactive = !c.audioReactive, null);
+                addWheel("ascension", () -> "Эволюция роя  §dTier " + c.swarmAscensionTier,
+                        () -> c.swarmAscensionTier = Math.min(5, c.swarmAscensionTier + 1),
+                        () -> c.swarmAscensionTier = Math.max(1, c.swarmAscensionTier - 1),
+                        d -> c.swarmAscensionTier = Math.max(1, Math.min(5, c.swarmAscensionTier + (d > 0 ? 1 : -1))), null);
+                addToggle("letterbox", () -> "Кино-полосы  " + onOff(c.cinematicLetterbox),
+                        () -> c.cinematicLetterbox = !c.cinematicLetterbox, null);
                 addToggle("bridge", () -> "Blueprint Assist  " + onOff(c.blueprintAssistEnabled),
                         () -> c.blueprintAssistEnabled = !c.blueprintAssistEnabled, null);
                 addToggle("autosave", () -> "Auto-save  " + onOff(Boolean.TRUE.equals(c.autoSaveEnabled)),
