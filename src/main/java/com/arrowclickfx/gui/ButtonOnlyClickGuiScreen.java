@@ -301,7 +301,7 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                 addToggle("threatwarn", () -> "Threat alerts  " + onOff(c.threatWarningsEnabled),
                         () -> c.threatWarningsEnabled = !c.threatWarningsEnabled, null);
                 addWheel("threatdistance", () -> "Threat radius  §e" + (int) c.threatWarningRadius + "m",
-                        () -> c.threatWarningRadius = Math.min(48f, c.threatWarningRadius + 2f),
+                        () -> c.threatWarningRadius = Math.min(100f, c.threatWarningRadius + 2f),
                         () -> c.threatWarningRadius = Math.max(6f, c.threatWarningRadius - 2f),
                         d -> c.threatWarningRadius = Math.max(6f, Math.min(48f,
                                 c.threatWarningRadius + (d > 0 ? 2f : -2f))), null);
