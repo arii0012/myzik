@@ -83,6 +83,9 @@ public final class SwarmRenderer {
                             case WIREFRAME -> drawWire(buffer, mat, r, g, b, a);
                             case RETRO -> drawRetro(buffer, mat, r, g, b, a);
                             case SPIRIT -> drawSpirit(buffer, mat, r, g, b, a);
+                            case MINIMAL -> drawMinimal(buffer, mat, r, g, b, a);
+                            case AURORA -> drawAurora(buffer, mat, r, g, b, a);
+                            case ORBITAL -> drawOrbital(buffer, mat, time, r, g, b, a);
                             default -> drawCrystal(buffer, mat, r, g, b, a);
                         }
                     }
@@ -270,6 +273,40 @@ public final class SwarmRenderer {
         bufLine(buf, mat, 0, 1.6f, 0, -0.35f, 0.8f, 0, r, g, b, a * 0.8f);
         bufLine(buf, mat, 0, -0.5f, 0, 0.25f, -1.0f, 0, r, g, b, a * 0.6f);
         bufLine(buf, mat, 0, -0.5f, 0, -0.25f, -1.0f, 0, r, g, b, a * 0.6f);
+    }
+
+    private static void drawMinimal(VertexConsumer buf, Matrix4f mat,
+                                     float r, float g, float b, float a) {
+        bufLine(buf, mat, 0, 0.9f, 0, 0.48f, 0, 0, r, g, b, a);
+        bufLine(buf, mat, 0.48f, 0, 0, 0, -0.9f, 0, r, g, b, a);
+        bufLine(buf, mat, 0, -0.9f, 0, -0.48f, 0, 0, r, g, b, a);
+        bufLine(buf, mat, -0.48f, 0, 0, 0, 0.9f, 0, r, g, b, a);
+        bufLine(buf, mat, 0, 0.25f, 0.04f, 0, -0.25f, 0.04f, 1f, 1f, 1f, a * 0.65f);
+    }
+
+    private static void drawAurora(VertexConsumer buf, Matrix4f mat,
+                                   float r, float g, float b, float a) {
+        bufLine(buf, mat, 0, 1.25f, 0, 0, -0.95f, 0, r, g, b, a);
+        bufLine(buf, mat, 0, 1.0f, 0, 0.72f, 0.25f, 0, r, g, b, a);
+        bufLine(buf, mat, 0.72f, 0.25f, 0, 0.35f, -0.45f, 0, r, g, b, a * 0.72f);
+        bufLine(buf, mat, 0, 1.0f, 0, -0.72f, 0.25f, 0, r, g, b, a);
+        bufLine(buf, mat, -0.72f, 0.25f, 0, -0.35f, -0.45f, 0, r, g, b, a * 0.72f);
+        bufLine(buf, mat, -0.35f, -0.45f, 0, 0, -0.95f, 0, r, g, b, a * 0.55f);
+    }
+
+    private static void drawOrbital(VertexConsumer buf, Matrix4f mat, float time,
+                                    float r, float g, float b, float a) {
+        int segments = 16;
+        float rotation = time * 1.1f;
+        for (int i = 0; i < segments; i++) {
+            float a0 = rotation + (float) (i * Math.PI * 2.0 / segments);
+            float a1 = rotation + (float) ((i + 1) * Math.PI * 2.0 / segments);
+            bufLine(buf, mat, (float) Math.cos(a0) * 0.68f, (float) Math.sin(a0) * 0.68f, 0,
+                    (float) Math.cos(a1) * 0.68f, (float) Math.sin(a1) * 0.68f, 0,
+                    r, g, b, a);
+        }
+        bufLine(buf, mat, 0, 1.0f, 0, 0, -1.0f, 0, 1f, 1f, 1f, a * 0.55f);
+        bufLine(buf, mat, -0.45f, 0, 0, 0.45f, 0, 0, 1f, 1f, 1f, a * 0.55f);
     }
 
     private static void bufLine(VertexConsumer buf, Matrix4f mat,
