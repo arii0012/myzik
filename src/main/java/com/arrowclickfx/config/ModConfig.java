@@ -110,6 +110,7 @@ public class ModConfig {
     public boolean hudWidgetRadar = true;
     public int hudX = 8;
     public int hudY = 8;
+    public float hudScale = 1.0f;
 
     // ===== Cinematic =====
     public boolean cinematicMode = false;
@@ -299,6 +300,7 @@ public class ModConfig {
                     // Defaults for new fields if loading old config
                     if (cfg.autoSaveEnabled == null) cfg.autoSaveEnabled = Boolean.TRUE;
                     cfg.profileSlot = Math.max(0, Math.min(2, cfg.profileSlot));
+                    cfg.hudScale = Math.max(0.65f, Math.min(1.60f, cfg.hudScale));
                     cfg.lowFpsThreshold = Math.max(20, Math.min(120, cfg.lowFpsThreshold));
                     if (cfg.autoSaveIntervalSeconds < 5 || cfg.autoSaveIntervalSeconds > 600) cfg.autoSaveIntervalSeconds = 30;
                     cfg.swarmMiningRadius = Math.max(2, Math.min(12, cfg.swarmMiningRadius));
