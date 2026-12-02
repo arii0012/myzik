@@ -35,6 +35,7 @@ public final class RadialAbilityWheelScreen extends Screen {
         hoveredAbility = -1;
         if (distance >= 104.0f && distance <= 174.0f) {
             hoveredCategory = sector(dx, dy, AbilityCategory.values().length);
+            selectedCategory = AbilityCategory.values()[hoveredCategory];
         } else if (distance >= 34.0f && distance <= 96.0f) {
             hoveredAbility = sector(dx, dy, Math.max(1, selectedCategory.abilities().size()));
         }
