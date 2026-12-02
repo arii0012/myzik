@@ -1,9 +1,12 @@
 package com.arrowclickfx.client;
 
 import com.arrowclickfx.action.ActionManager;
+import com.arrowclickfx.ability.CursorAbilityManager;
+import com.arrowclickfx.ability.SwarmEnergyManager;
 import com.arrowclickfx.config.ModConfig;
 import com.arrowclickfx.fx.ComboSystem;
 import com.arrowclickfx.gui.CustomClickGuiScreen;
+import com.arrowclickfx.gui.RadialAbilityWheelScreen;
 import com.arrowclickfx.particle.CustomParticleRenderer;
 import com.arrowclickfx.particle.CustomParticleEngine;
 import com.arrowclickfx.input.KeybindRegistry;
@@ -61,6 +64,8 @@ public class ArrowClickFXClient implements ClientModInitializer {
     public static KeyBinding swarmToggleKey;
     public static KeyBinding swarmRemoteKey;
     public static KeyBinding combatPulseKey;
+    public static KeyBinding abilityWheelKey;
+    public static KeyBinding abilityUseKey;
 
     private static boolean wasLeftPressed = false;
     private static boolean wasRightPressed = false;
@@ -95,12 +100,24 @@ public class ArrowClickFXClient implements ClientModInitializer {
                 "key.arrowclickfx.swarm_remote", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F10, KEY_CATEGORY));
         combatPulseKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.arrowclickfx.combat_pulse", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F7, KEY_CATEGORY));
+        abilityWheelKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.arrowclickfx.ability_wheel", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_V, KEY_CATEGORY));
+        abilityUseKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.arrowclickfx.ability_use", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_R, KEY_CATEGORY));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             AutoSaveManager.tick(client);
             if (client.player == null || client.world == null) return;
             try {
             ThreatAwareness.tick(client, CONFIG);
+
+            // Hold V to open the radial wheel; releasing V commits the highlighted sector.
+            if (abilityWheelKey.isPressed() && client.currentScreen == null) {
+                client.setScreen(new RadialAbilityWheelScreen());
+            } else if (!abilityWheelKey.isPressed() && client.currentScreen instanceof RadialAbilityWheelScreen wheel) {
+                wheel.commitSelection();
+                client.setScreen(null);
+            }
 
             // GUI
             while (menuKey.wasPressed()) {
@@ -207,6 +224,7 @@ public class ArrowClickFXClient implements ClientModInitializer {
                 EchoGhostReplay.tick(client);
                 ParkourAssist.tick(client);
                 SwarmAmbientEffects.tick(client);
+                CursorAbilityManager.tick(client);
             }
 
             // Emergency clutch and scaffold must remain active even when the visual swarm is disabled.
@@ -242,8 +260,27 @@ public class ArrowClickFXClient implements ClientModInitializer {
             WorldComboRenderer.renderHud(context);
             ToastManager.render(context, client.getWindow().getScaledWidth(), client.getWindow().getScaledHeight());
             CinematicOverlay.render(context);
+            if (CONFIG.swarmEnabled) renderEnergyHud(context, client);
             } catch (Throwable ignored) {}
         });
+    }
+
+
+    private void renderEnergyHud(DrawContext ctx, MinecraftClient client) {
+        int width = client.getWindow().getScaledWidth();
+        int height = client.getWindow().getScaledHeight();
+        int barWidth = 94;
+        int x = width - barWidth - 12;
+        int y = height - 58;
+        float energy = SwarmEnergyManager.getDisplayedEnergy();
+        ctx.fill(x - 7, y - 15, x + barWidth + 7, y + 10, 0xA90A1220);
+        ctx.drawText(client.textRenderer, "SWARM CHARGE", x, y - 12, 0xFFB7DFFF, false);
+        ctx.drawText(client.textRenderer, String.format(java.util.Locale.ROOT, "%.0f / %.0f", energy,
+                SwarmEnergyManager.MAX), x + barWidth - 42, y - 12, 0xFFFFFFFF, false);
+        ctx.fill(x, y, x + barWidth, y + 5, 0xFF263448);
+        int fill = (int) (barWidth * SwarmEnergyManager.getProgress());
+        if (fill > 0) ctx.fill(x, y, x + fill, y + 5, 0xFF46D9FF);
+        ctx.fill(x, y + 6, x + barWidth, y + 7, 0x663B91B8);
     }
 
     private void renderHud(DrawContext ctx, MinecraftClient client) {
