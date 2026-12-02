@@ -22,6 +22,7 @@ import com.arrowclickfx.swarm.BlueprintAssist;
 import com.arrowclickfx.swarm.ParkourAssist;
 import com.arrowclickfx.swarm.SwarmAmbientEffects;
 import com.arrowclickfx.swarm.CinematicOverlay;
+import com.arrowclickfx.swarm.SwarmLiftAssist;
 
 import com.arrowclickfx.swarm.KillDeathFxRenderer;
 import com.arrowclickfx.swarm.RemoteWorkerController;
@@ -169,6 +170,7 @@ public class ArrowClickFXClient implements ClientModInitializer {
             ComboSystem.tick();
             KillDeathFxRenderer.tick();
             KeybindRegistry.tick(client);
+            SwarmLiftAssist.tick(client);
             AudioReactiveEngine.tick(client);
             if (CONFIG.particlesEnabled) CustomParticleEngine.tick(client);
 
