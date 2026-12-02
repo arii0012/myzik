@@ -89,148 +89,45 @@ public class ButtonOnlyClickGuiScreen extends Screen {
             case 0 -> {
                 addToggle("enabled", () -> "Мод  " + onOff(c.enabled),
                         () -> c.enabled = !c.enabled, "toggle_mod");
-                addToggle("swarm", () -> "Рой курсоров  " + onOff(c.swarmEnabled),
+                addToggle("swarm", () -> "Курсоры  " + onOff(c.swarmEnabled),
                         () -> { c.swarmEnabled = !c.swarmEnabled; if (!c.swarmEnabled) CursorSwarmManager.reset(); },
                         "toggle_swarm");
-                addToggle("visuals", () -> "Визуальные эффекты  " + onOff(c.showVisuals),
+                addToggle("visuals", () -> "Свечение и эффекты  " + onOff(c.showVisuals),
                         () -> c.showVisuals = !c.showVisuals, "toggle_visuals");
+                addCycle("theme", () -> "Цветовая тема  §b" + safe(c.masterTheme != null ? c.masterTheme.label : "?"),
+                        () -> { if (c.masterTheme != null) { c.masterTheme = c.masterTheme.next(); c.applyMasterTheme(); } }, null);
                 addToggle("autosave", () -> "Автосохранение  " + onOff(Boolean.TRUE.equals(c.autoSaveEnabled)),
                         () -> c.autoSaveEnabled = !Boolean.TRUE.equals(c.autoSaveEnabled), null);
-                addWheel("saveinterval", () -> "Интервал сохранения  §e" + c.autoSaveIntervalSeconds + "с",
-                        () -> c.autoSaveIntervalSeconds = Math.min(600, c.autoSaveIntervalSeconds + 10),
-                        () -> c.autoSaveIntervalSeconds = Math.max(5, c.autoSaveIntervalSeconds - 10),
-                        d -> c.autoSaveIntervalSeconds = (int) Math.max(5, Math.min(600,
-                                c.autoSaveIntervalSeconds + (d > 0 ? 10 : -10))), null);
-                addCycle("theme", () -> "Тема  §b" + safe(c.masterTheme != null ? c.masterTheme.label : "?"),
-                        () -> { if (c.masterTheme != null) { c.masterTheme = c.masterTheme.next(); c.applyMasterTheme(); } },
-                        "next_theme");
-                addAction("themeExport", () -> "§aЭкспортировать цветовую тему",
-                        com.arrowclickfx.config.ThemePresetManager::exportCurrent, null);
-                addAction("themeImport", () -> "§bИмпортировать сохранённую тему",
-                        com.arrowclickfx.config.ThemePresetManager::importSaved, null);
-                addCycle("clickfx", () -> "Эффект клика  §d" + safe(c.clickAnimStyle != null ? c.clickAnimStyle.label : "?"),
-                        () -> { if (c.clickAnimStyle != null) c.clickAnimStyle = c.clickAnimStyle.next(); }, "next_click_style");
-                addCycle("uianim", () -> "Анимация меню  §e" + safe(c.uiAnimPreset != null ? c.uiAnimPreset.label : "?"),
-                        () -> { if (c.uiAnimPreset != null) c.uiAnimPreset = c.uiAnimPreset.next(); }, null);
-                addToggle("font", () -> "Жирные подписи  " + onOff(c.uiBoldLabels),
-                        () -> c.uiBoldLabels = !c.uiBoldLabels, null);
-                addToggle("savesettings", () -> "Сохранять настройки  " + onOff(c.autoSaveSettings),
-                        () -> c.autoSaveSettings = !c.autoSaveSettings, null);
-                addToggle("savepoints", () -> "Сохранять точки  " + onOff(c.autoSaveActionPoints),
-                        () -> c.autoSaveActionPoints = !c.autoSaveActionPoints, null);
-                addToggle("saveexit", () -> "Сохранять при выходе  " + onOff(c.autoSaveOnWorldExit),
-                        () -> c.autoSaveOnWorldExit = !c.autoSaveOnWorldExit, null);
-                addCycle("profileslot", () -> "Профиль  §b" + ProfileManager.name(c.profileSlot),
-                        () -> c.profileSlot = (c.profileSlot + 1) % 3, null);
-                addAction("profilesave", () -> "§aСохранить текущий профиль",
-                        () -> ProfileManager.save(c.profileSlot, c), null);
-                addAction("profileload", () -> "§eЗагрузить профиль  §7(" +
-                                (ProfileManager.exists(c.profileSlot) ? "сохранён" : "пустой") + ")",
-                        () -> ProfileManager.load(c.profileSlot, c), null);
-                addToggle("toasts", () -> "Уведомления  " + onOff(c.toastNotificationsEnabled),
-                        () -> c.toastNotificationsEnabled = !c.toastNotificationsEnabled, null);
-                addToggle("eventfx", () -> "Эффекты игровых событий  " + onOff(c.eventEffectsEnabled),
-                        () -> c.eventEffectsEnabled = !c.eventEffectsEnabled, null);
-                addToggle("diagnosticsEnabled", () -> "Журнал диагностики  " + onOff(c.diagnosticsEnabled),
-                        () -> c.diagnosticsEnabled = !c.diagnosticsEnabled, null);
-                addAction("diagnostics", () -> "§bЗапустить проверку конфигурации",
-                        com.arrowclickfx.diagnostics.DiagnosticsManager::runConfigCheck, null);
+                addAction("saveNow", () -> "§aСохранить настройки сейчас",
+                        () -> { c.save(); com.arrowclickfx.client.AutoSaveManager.saveNow(); }, null);
             }
             case 1 -> {
-                addCycle("behavior", () -> "Поведение  §b" + c.swarmBehavior.displayName,
-                        () -> c.swarmBehavior = c.swarmBehavior.next(), null);
-                addCycle("aggr", () -> "Стиль роя  §c" + c.swarmAggression.displayName,
-                        () -> c.swarmAggression = c.swarmAggression.next(), null);
-                addCycle("diff", () -> "Сложность  §e" + c.swarmDifficulty.displayName,
-                        () -> c.swarmDifficulty = c.swarmDifficulty.next(), null);
+                addCycle("formation", () -> "Режим роя  §b" + (c.swarmFormation != null ? c.swarmFormation.label : "Рядом со мной"),
+                        () -> c.swarmFormation = (c.swarmFormation == null
+                                ? com.arrowclickfx.swarm.SwarmFormation.ORBIT : c.swarmFormation.next()), null);
                 addWheel("count", () -> "Количество курсоров  §a" + c.swarmCount,
                         () -> c.swarmCount = Math.min(250, c.swarmCount + 1),
                         () -> c.swarmCount = Math.max(1, c.swarmCount - 1),
                         d -> { int step = isShiftHeld() ? 5 : 1;
                             c.swarmCount = Math.max(1, Math.min(250, c.swarmCount + (d > 0 ? step : -step))); }, null);
-                addCycle("vstyle", () -> "Вид курсоров  §d" + (c.swarmVisualStyle != null ? c.swarmVisualStyle.label : "?"),
+                addCycle("vstyle", () -> "Внешний вид  §d" + (c.swarmVisualStyle != null ? c.swarmVisualStyle.label : "?"),
                         () -> { if (c.swarmVisualStyle != null) c.swarmVisualStyle = c.swarmVisualStyle.next(); }, null);
-                addCycle("formation", () -> "Построение роя  §b" + (c.swarmFormation != null ? c.swarmFormation.label : "Орбита"),
-                        () -> c.swarmFormation = (c.swarmFormation == null
-                                ? com.arrowclickfx.swarm.SwarmFormation.ORBIT : c.swarmFormation.next()), null);
-                addToggle("followbehind", () -> "Строй позади игрока  " + onOff(c.swarmFollowBehind),
-                        () -> c.swarmFollowBehind = !c.swarmFollowBehind, null);
-                addToggle("compact", () -> "Компактное построение  " + onOff(c.swarmCompactMode),
-                        () -> c.swarmCompactMode = !c.swarmCompactMode, null);
                 addWheel("cursorscale", () -> "Размер курсоров  §e" + String.format(java.util.Locale.ROOT, "%.2f", c.swarmCursorScale),
                         () -> c.swarmCursorScale = Math.min(1.5f, c.swarmCursorScale + 0.05f),
                         () -> c.swarmCursorScale = Math.max(0.25f, c.swarmCursorScale - 0.05f),
                         d -> c.swarmCursorScale = Math.max(0.25f, Math.min(1.5f, c.swarmCursorScale + (d > 0 ? 0.05f : -0.05f))), null);
-                addWheel("orbitradius", () -> "Радиус построения  §e" + String.format(java.util.Locale.ROOT, "%.2f", c.swarmOrbitRadius),
-                        () -> c.swarmOrbitRadius = Math.min(2.5f, c.swarmOrbitRadius + 0.05f),
-                        () -> c.swarmOrbitRadius = Math.max(0.45f, c.swarmOrbitRadius - 0.05f),
-                        d -> c.swarmOrbitRadius = Math.max(0.45f, Math.min(2.5f, c.swarmOrbitRadius + (d > 0 ? 0.05f : -0.05f))), null);
-                addToggle("ribbons", () -> "Ленточные шлейфы  " + onOff(c.swarmRibbonTrails),
-                        () -> c.swarmRibbonTrails = !c.swarmRibbonTrails, null);
-                addToggle("banking", () -> "Наклон при поворотах  " + onOff(c.swarmBanking),
-                        () -> c.swarmBanking = !c.swarmBanking, null);
-                addToggle("laser", () -> "Соединения между курсорами  " + onOff(c.laserWebEnabled),
-                        () -> c.laserWebEnabled = !c.laserWebEnabled, null);
             }
             case 2 -> {
-                addToggle("combat", () -> "Автодействия по мобам  " + onOff(c.combatEnabled),
+                addToggle("combat", () -> "Помощь против мобов  " + onOff(c.combatEnabled),
                         () -> c.combatEnabled = !c.combatEnabled, "toggle_combat");
-                addCycle("prio", () -> "Приоритет цели  §c" + c.combatPriority.label,
-                        () -> c.combatPriority = c.combatPriority.next(), null);
-                addWheel("radius", () -> "Радиус обнаружения  §e" + (int) c.combatScanRadius,
-                        () -> c.combatScanRadius = Math.min(48, c.combatScanRadius + 1),
-                        () -> c.combatScanRadius = Math.max(8, c.combatScanRadius - 1),
-                        d -> c.combatScanRadius = (float) Math.max(8, Math.min(48, c.combatScanRadius + (d > 0 ? 1 : -1))), null);
-                addToggle("chain", () -> "Переключать цель после удара  " + onOff(c.combatChainKill),
-                        () -> c.combatChainKill = !c.combatChainKill, null);
-                addToggle("critassist", () -> "Приоритет критов при падении  " + onOff(Boolean.TRUE.equals(c.combatCriticalAssist)),
-                        () -> c.combatCriticalAssist = !Boolean.TRUE.equals(c.combatCriticalAssist), null);
-                addToggle("mining", () -> "Автодобыча роя  " + onOff(c.swarmMiningEnabled),
+                addToggle("mining", () -> "Автодобыча  " + onOff(c.swarmMiningEnabled),
                         () -> c.swarmMiningEnabled = !c.swarmMiningEnabled, null);
-                addWheel("mineradius", () -> "Радиус добычи  §e" + c.swarmMiningRadius,
-                        () -> c.swarmMiningRadius = Math.min(12, c.swarmMiningRadius + 1),
-                        () -> c.swarmMiningRadius = Math.max(2, c.swarmMiningRadius - 1),
-                        d -> c.swarmMiningRadius = Math.max(2, Math.min(12, c.swarmMiningRadius + (d > 0 ? 1 : -1))), null);
-                addToggle("mineclearance", () -> "Не копать рядом с игроком  " + onOff(c.swarmMiningAvoidPlayer),
-                        () -> c.swarmMiningAvoidPlayer = !c.swarmMiningAvoidPlayer, null);
-                addToggle("mineores", () -> "Выбирать руды  " + onOff(c.swarmMineOres),
+                addToggle("mineores", () -> "В первую очередь руды  " + onOff(c.swarmMineOres),
                         () -> c.swarmMineOres = !c.swarmMineOres, null);
-                addToggle("minelogs", () -> "Выбирать дерево  " + onOff(c.swarmMineLogs),
-                        () -> c.swarmMineLogs = !c.swarmMineLogs, null);
-                addToggle("minestone", () -> "Выбирать камень  " + onOff(c.swarmMineStone),
-                        () -> c.swarmMineStone = !c.swarmMineStone, null);
-                addToggle("mineterrain", () -> "Выбирать землю и песок  " + onOff(c.swarmMineTerrain),
-                        () -> c.swarmMineTerrain = !c.swarmMineTerrain, null);
-                addToggle("minecrops", () -> "Выбирать растения  " + onOff(c.swarmMineCrops),
-                        () -> c.swarmMineCrops = !c.swarmMineCrops, null);
-                addToggle("mineall", () -> "Любые блоки  " + onOff(c.swarmMineAllBlocks),
-                        () -> c.swarmMineAllBlocks = !c.swarmMineAllBlocks, null);
-                addWheel("mineheight", () -> "Высота поиска  §e" + c.swarmMiningVerticalRange,
-                        () -> c.swarmMiningVerticalRange = Math.min(6, c.swarmMiningVerticalRange + 1),
-                        () -> c.swarmMiningVerticalRange = Math.max(1, c.swarmMiningVerticalRange - 1),
-                        d -> c.swarmMiningVerticalRange = Math.max(1, Math.min(6, c.swarmMiningVerticalRange + (d > 0 ? 1 : -1))), null);
-                addWheel("mineclearanceradius", () -> "Безопасный отступ  §e" + String.format(java.util.Locale.ROOT, "%.1f", c.swarmMiningPlayerClearance),
-                        () -> c.swarmMiningPlayerClearance = Math.min(8f, c.swarmMiningPlayerClearance + 0.5f),
-                        () -> c.swarmMiningPlayerClearance = Math.max(1f, c.swarmMiningPlayerClearance - 0.5f),
-                        d -> c.swarmMiningPlayerClearance = Math.max(1f, Math.min(8f, c.swarmMiningPlayerClearance + (d > 0 ? 0.5f : -0.5f))), null);
-                addToggle("forwardbridge", () -> "Строить дорожку впереди  " + onOff(c.blueprintForwardBridge),
-                        () -> c.blueprintForwardBridge = !c.blueprintForwardBridge, null);
-                addWheel("bridgedistance", () -> "Длина дорожки  §e" + c.blueprintBridgeDistance,
-                        () -> c.blueprintBridgeDistance = Math.min(5, c.blueprintBridgeDistance + 1),
-                        () -> c.blueprintBridgeDistance = Math.max(1, c.blueprintBridgeDistance - 1),
-                        d -> c.blueprintBridgeDistance = Math.max(1, Math.min(5, c.blueprintBridgeDistance + (d > 0 ? 1 : -1))), null);
-                addWheel("bridgeinterval", () -> "Интервал строительства  §e" + c.blueprintBridgeIntervalTicks + " т.",
-                        () -> c.blueprintBridgeIntervalTicks = Math.min(10, c.blueprintBridgeIntervalTicks + 1),
-                        () -> c.blueprintBridgeIntervalTicks = Math.max(0, c.blueprintBridgeIntervalTicks - 1),
-                        d -> c.blueprintBridgeIntervalTicks = Math.max(0, Math.min(10, c.blueprintBridgeIntervalTicks + (d > 0 ? 1 : -1))), null);
-                addToggle("parkourjump", () -> "Автопрыжок через препятствия  " + onOff(c.parkourAutoJump),
-                        () -> c.parkourAutoJump = !c.parkourAutoJump, null);
-                addToggle("parkoursprint", () -> "Автопрыжок только в спринте  " + onOff(c.parkourSprintOnly),
-                        () -> c.parkourSprintOnly = !c.parkourSprintOnly, null);
-                addWheel("parkourcooldown", () -> "Задержка автопрыжка  §e" + c.parkourJumpCooldownTicks + " т.",
-                        () -> c.parkourJumpCooldownTicks = Math.min(20, c.parkourJumpCooldownTicks + 1),
-                        () -> c.parkourJumpCooldownTicks = Math.max(3, c.parkourJumpCooldownTicks - 1),
-                        d -> c.parkourJumpCooldownTicks = Math.max(3, Math.min(20, c.parkourJumpCooldownTicks + (d > 0 ? 1 : -1))), null);
+                addWheel("radius", () -> "Обнаружение мобов  §e" + (int) c.combatScanRadius,
+                        () -> c.combatScanRadius = Math.min(32, c.combatScanRadius + 1),
+                        () -> c.combatScanRadius = Math.max(6, c.combatScanRadius - 1),
+                        d -> c.combatScanRadius = (float) Math.max(6, Math.min(32, c.combatScanRadius + (d > 0 ? 1 : -1))), null);
             }
             case 3 -> {
                 addToggle("bridge", () -> "Помощник строительства  " + onOff(c.blueprintAssistEnabled),
