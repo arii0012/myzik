@@ -293,6 +293,8 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                         d -> c.swarmLiftCooldownTicks = Math.max(60, Math.min(600, c.swarmLiftCooldownTicks + (d > 0 ? 20 : -20))), null);
             }
             case 6 -> {
+                addAction("particleLab", () -> "§dОткрыть Particle Laboratory",
+                        () -> MinecraftClient.getInstance().setScreen(new ParticleLabScreen(this)), null);
                 addToggle("parts", () -> "Частицы  " + onOff(c.particlesEnabled),
                         () -> c.particlesEnabled = !c.particlesEnabled, "toggle_particles");
                 addCycle("shape", () -> "Форма частиц  §b" + safe(c.particleShape != null ? c.particleShape.label : "?"),
@@ -337,6 +339,16 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                         () -> c.showCps = !c.showCps, null);
                 addToggle("showperf", () -> "HUD: статистика  " + onOff(c.showPerformanceStats),
                         () -> c.showPerformanceStats = !c.showPerformanceStats, null);
+                addToggle("hudfps", () -> "Виджет HUD: FPS  " + onOff(c.hudWidgetFps),
+                        () -> c.hudWidgetFps = !c.hudWidgetFps, null);
+                addToggle("hudcps", () -> "Виджет HUD: CPS  " + onOff(c.hudWidgetCps),
+                        () -> c.hudWidgetCps = !c.hudWidgetCps, null);
+                addToggle("hudcombo", () -> "Виджет HUD: комбо  " + onOff(c.hudWidgetCombo),
+                        () -> c.hudWidgetCombo = !c.hudWidgetCombo, null);
+                addToggle("hudswarm", () -> "Виджет HUD: рой  " + onOff(c.hudWidgetSwarm),
+                        () -> c.hudWidgetSwarm = !c.hudWidgetSwarm, null);
+                addToggle("hudradar", () -> "Виджет HUD: радар  " + onOff(c.hudWidgetRadar),
+                        () -> c.hudWidgetRadar = !c.hudWidgetRadar, null);
                 addAction("hudEditor", () -> "§bОткрыть редактор HUD (перетаскивание)",
                         () -> MinecraftClient.getInstance().setScreen(new HUDLayoutEditorScreen(this)), null);
                 addAction("timelineStudio", () -> "§dОткрыть Timeline Studio — визуальная шкала",
