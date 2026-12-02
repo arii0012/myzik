@@ -181,6 +181,7 @@ public class ModConfig {
     public boolean combatExecuteEnabled = true;
     public float combatExecuteThreshold = 0.20f;
     public boolean combatChainKill = true;
+    public Boolean combatCriticalAssist = Boolean.TRUE;
     public boolean combatCombo3D = true;
     public float combatComboScale = 1.0f;
     public boolean combatDamageNumbers = true;
@@ -305,6 +306,7 @@ public class ModConfig {
                     if (cfg.swarmDifficulty == null) cfg.swarmDifficulty = SwarmDifficultyMode.STAMINA;
                     if (cfg.swarmRemoteTask == null) cfg.swarmRemoteTask = RemoteWorkerController.TaskFilter.MOBS;
                     if (cfg.combatPriority == null) cfg.combatPriority = HostileMobScanner.PriorityMode.NEAREST;
+                    if (cfg.combatCriticalAssist == null) cfg.combatCriticalAssist = Boolean.TRUE;
                     if (cfg.uiAnimPreset == null) cfg.uiAnimPreset = UiAnimationPreset.APPLE_SPRING;
                     if (cfg.clickAnimStyle == null) cfg.clickAnimStyle = ClickAnimationStyle.SHOCKWAVE;
                     if (cfg.masterTheme == null) cfg.masterTheme = MasterThemePreset.NEON_CYBER;
