@@ -14,5 +14,7 @@
   "key.arrowclickfx.ability_use": "Use Selected Swarm Ability",
   "key.arrowclickfx.shield": "Hold B to Raise Cursor Shield",
   "key.arrowclickfx.attack_all": "Attack All Visible Targets",
-  "key.arrowclickfx.scaffold": "Hold Z to Place Blocks Underfoot"
+  "key.arrowclickfx.scaffold": "Hold Z to Place Blocks Underfoot",
+  "key.arrowclickfx.ability_activate": "Activate Selected Ability (R)",
+  "key.arrowclickfx.shield_b": "Hold B to Raise Cursor Shield"
 }
