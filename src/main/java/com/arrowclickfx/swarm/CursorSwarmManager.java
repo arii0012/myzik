@@ -471,7 +471,6 @@ public final class CursorSwarmManager {
                     false
             );
             client.interactionManager.interactBlock(client.player, Hand.MAIN_HAND, hit);
-            player.swingHand(Hand.MAIN_HAND);
             placeCooldown = 1; // extremely fast
             CustomParticleEngine.spawnBurst(under.getX() + 0.5, under.getY() + 0.5, under.getZ() + 0.5, 4, 0xFF66FFAA);
         } catch (Throwable ignored) {
