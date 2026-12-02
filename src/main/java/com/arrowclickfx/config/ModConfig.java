@@ -231,6 +231,8 @@ public class ModConfig {
     public boolean dimensionalRiftEnabled = true;
     public int swarmAscensionTier = 2;
     public boolean cinematicLetterbox = true;
+    public float cinematicBarScale = 1.0f;
+    public boolean showPerformanceStats = true;
 
     public String getPresetDisplayName() {
         return switch (preset) {
@@ -301,6 +303,7 @@ public class ModConfig {
                     cfg.swarmGlideFallSpeed = Math.max(0.035f, Math.min(0.12f, cfg.swarmGlideFallSpeed));
                     cfg.parkourJumpCooldownTicks = Math.max(3, Math.min(20, cfg.parkourJumpCooldownTicks));
                     cfg.swarmAscensionTier = Math.max(1, Math.min(5, cfg.swarmAscensionTier));
+                    cfg.cinematicBarScale = Math.max(0.5f, Math.min(1.8f, cfg.cinematicBarScale));
                     cfg.swarmMiningVerticalRange = Math.max(1, Math.min(6, cfg.swarmMiningVerticalRange));
                     cfg.swarmMiningPlayerClearance = Math.max(1.0f, Math.min(8.0f, cfg.swarmMiningPlayerClearance));
                     cfg.swarmMiningMaxHardness = Math.max(0.5f, Math.min(50.0f, cfg.swarmMiningMaxHardness));
