@@ -8,6 +8,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.TitleScreen;
+import net.minecraft.text.Text;
 
 public final class MainMenuStyle {
 
@@ -45,18 +46,21 @@ public final class MainMenuStyle {
         ctx.fill(0, 0, w, 2, 0xFF000000 | accent);
         ctx.fill(0, 2, w, 3, 0x55000000 | accent);
 
-        // brand chip
-        String badge = "ArrowClickFX";
-        int bw = client.textRenderer.getWidth(badge) + 20;
+        // Rounded MYZIK identity card: compact enough not to cover vanilla menu controls.
+        String brand = "MYZIK";
+        String sub = "ARROWCLICKFX  /  CURSOR SWARM";
+        int bw = Math.max(client.textRenderer.getWidth(brand) + 24,
+                client.textRenderer.getWidth(sub) + 24);
         int bx = w - bw - 14;
-        int by = 9;
-        ctx.fill(bx + 1, by + 2, bx + bw + 1, by + 16, 0x33000000);
-        ctx.fill(bx, by, bx + bw, by + 14, 0xCC0A0C14);
-        ctx.fill(bx, by, bx + 3, by + 14, 0xFF000000 | accent);
-        ctx.drawText(client.textRenderer, badge, bx + 10, by + 3, 0xFFF0F4FA, false);
+        int by = 7;
+        roundedPanel(ctx, bx, by, bw, 30, 0xE90A101B, 0xFF000000 | accent);
+        ctx.drawText(client.textRenderer,
+                Text.literal(brand).styled(style -> style.withBold(true)),
+                bx + 10, by + 4, 0xFFF5FAFF, false);
+        ctx.drawText(client.textRenderer, sub, bx + 10, by + 17, 0xFF9CAFC2, false);
 
         // bottom hint
-        String hint = "Right Shift  ·  open settings in world";
+        String hint = "MYZIK MOD  ·  Right Shift: settings  ·  F9: swarm";
         int hw = client.textRenderer.getWidth(hint);
         int alpha = (int) (pulse * 150);
         ctx.drawText(client.textRenderer, hint, (w - hw) / 2, h - 20, (alpha << 24) | 0x00B8C0CC, false);
@@ -65,5 +69,16 @@ public final class MainMenuStyle {
         int edge = (int) (pulse * 35);
         ctx.fill(0, 0, 2, h, (edge << 24) | accent);
         ctx.fill(w - 2, 0, w, h, (edge << 24) | accent);
+    }
+
+    private static void roundedPanel(DrawContext ctx, int x, int y, int width, int height,
+                                     int fill, int edge) {
+        ctx.fill(x + 3, y, x + width - 3, y + height, fill);
+        ctx.fill(x + 1, y + 2, x + width - 1, y + height - 2, fill);
+        ctx.fill(x, y + 4, x + width, y + height - 4, fill);
+        ctx.fill(x + 5, y, x + width - 5, y + 1, edge);
+        ctx.fill(x + 5, y + height - 1, x + width - 5, y + height, edge);
+        ctx.fill(x, y + 5, x + 1, y + height - 5, edge);
+        ctx.fill(x + width - 1, y + 5, x + width, y + height - 5, edge);
     }
 }
