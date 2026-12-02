@@ -33,11 +33,15 @@ public final class RussianLocalization {
         Map.entry("Blueprint Assist  ", "Помощник схем  "), Map.entry("Auto-save  ", "Автосохранение  "),
         Map.entry("Save interval  ", "Интервал сохранения  "),
         Map.entry("toggle", "переключатель"), Map.entry("cycle", "выбор"), Map.entry("scroll", "регулировка"), Map.entry("run", "действие"),
-        Map.entry("Passive", "Пассивный"), Map.entry("Defensive", "Защитный"), Map.entry("Aggressive", "Агрессивный"),
+        Map.entry("Passive", "Пассивный"), Map.entry("Neutral", "Нейтральный"), Map.entry("Defensive", "Защитный"),
+        Map.entry("Berserk", "Неистовый"), Map.entry("PvP Hunter", "Охотник PvP"), Map.entry("Aggressive", "Агрессивный"),
         Map.entry("Curious", "Любопытный"), Map.entry("Loyal", "Верный"), Map.entry("Lazy", "Спокойный"),
         Map.entry("Hyperactive", "Активный"), Map.entry("Tactical", "Тактический"),
         Map.entry("Arcade", "Аркадный"), Map.entry("Stamina", "Выносливость"), Map.entry("Hardcore", "Сложный"),
-        Map.entry("Crystal", "Кристалл"), Map.entry("Spirit", "Дух")
+        Map.entry("Crystal", "Кристалл"), Map.entry("3D Crystal", "3D-кристалл"),
+        Map.entry("Anime Cel", "Аниме"), Map.entry("Cyber Wire", "Кибер-сетка"),
+        Map.entry("Retro 8-Bit", "Ретро 8-бит"), Map.entry("Spirit Blades", "Клинки духа"),
+        Map.entry("Spirit", "Дух")
     );
 
     public static String translate(String source) {
