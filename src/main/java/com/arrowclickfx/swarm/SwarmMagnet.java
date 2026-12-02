@@ -68,7 +68,7 @@ public final class SwarmMagnet {
                     // Close drops are inserted on the integrated-server thread. The
                     // remaining stack stays in the entity when the inventory is full,
                     // so this cannot duplicate or silently delete items.
-                    if (distance <= 1.15 && item.getPickupDelay() <= 0) {
+                    if (distance <= 1.15) {
                         ItemStack moving = item.getStack().copy();
                         int before = moving.getCount();
                         player.getInventory().insertStack(moving);
