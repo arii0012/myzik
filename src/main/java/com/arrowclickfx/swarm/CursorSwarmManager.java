@@ -402,11 +402,13 @@ public final class CursorSwarmManager {
             // preserve momentum and clamp speed. This removes sharp direction
             // changes and the "teleporting cursor" look without extra objects.
             double playerSpeed = player.getVelocity().length();
-            double maxSp = Math.max(0.34, Math.min(1.65, speed * 0.48 + playerSpeed * 1.35))
+            double response = 0.075 + Math.min(0.10, playerSpeed * 0.025);
+            double damping = 0.82 - Math.min(0.12, playerSpeed * 0.025);
+            double maxSp = Math.max(0.34, Math.min(8.0, speed * 0.48 + playerSpeed * 1.35))
                     * (state[i] == 1 ? 1.12 : 1.0);
-            vx[i] = (vx[i] + dx * 0.075) * 0.82;
-            vy[i] = (vy[i] + dy * 0.075) * 0.82;
-            vz[i] = (vz[i] + dz * 0.075) * 0.82;
+            vx[i] = (vx[i] + dx * response) * damping;
+            vy[i] = (vy[i] + dy * response) * damping;
+            vz[i] = (vz[i] + dz * response) * damping;
             double velocity = Math.sqrt(vx[i] * vx[i] + vy[i] * vy[i] + vz[i] * vz[i]);
             if (velocity > maxSp) {
                 double scale = maxSp / velocity;
