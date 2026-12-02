@@ -293,6 +293,13 @@ public class ButtonOnlyClickGuiScreen extends Screen {
                         d -> c.swarmLiftCooldownTicks = Math.max(60, Math.min(600, c.swarmLiftCooldownTicks + (d > 0 ? 20 : -20))), null);
             }
             case 6 -> {
+                addCycle("sceneSlot", () -> "Визуальная сцена  §b" + (c.sceneSlot + 1) + "/3",
+                        () -> c.sceneSlot = (c.sceneSlot + 1) % 3, null);
+                addAction("sceneSave", () -> "§aСохранить визуальную сцену",
+                        () -> com.arrowclickfx.config.ScenePresetManager.save(c.sceneSlot), null);
+                addAction("sceneLoad", () -> "§eЗагрузить визуальную сцену  §7(" +
+                                (com.arrowclickfx.config.ScenePresetManager.exists(c.sceneSlot) ? "сохранена" : "пусто") + ")",
+                        () -> com.arrowclickfx.config.ScenePresetManager.load(c.sceneSlot), null);
                 addAction("particleLab", () -> "§dОткрыть Particle Laboratory",
                         () -> MinecraftClient.getInstance().setScreen(new ParticleLabScreen(this)), null);
                 addToggle("parts", () -> "Частицы  " + onOff(c.particlesEnabled),
